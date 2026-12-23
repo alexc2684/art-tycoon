@@ -1,0 +1,35 @@
+# Local state
+.DS_Store
+._*
+.idea/
+.vscode/
+.env
+.env.*
+*.log
+*.pem
+*.p12
+*.mobileprovision
+.vercel/
+node_modules/
+# Unreal and desktop build outputs
+/Binaries/
+/DerivedDataCache/
+/Intermediate/
+/Saved/
+/Build/
+/Content/Developers/
+/Content/Collections/
+*.xcworkspace/
+*.xcodeproj/
+*.sln
+/Desktop/Mac/build/
+/Desktop/Windows/.cache/
+/Desktop/Windows/dist/
+*.app/
+*.zip
+# Generated game bundles and test artifacts
+/Content/Gallery/gallery3d.js
+/Content/Gallery/prints.js
+/QA/proofs/
+/Art Tycoon.html
+/dist/

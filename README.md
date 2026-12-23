@@ -1,0 +1,70 @@
+# Art Tycoon
+
+[Play Art Tycoon](https://art-tycoon.vercel.app/) · Manage a New York gallery, curate five works, negotiate with visitors and keep your lease.
+
+## Run from source
+
+With Node 24 and npm, run these commands in the repository root.
+
+```sh
+npm ci
+npm run build
+```
+
+Open `Content/Gallery/index.html` in Chrome after building. Serve `dist/` over HTTP for web hosting. The build generates the Three.js bundle and local print textures. Run the build before using the desktop wrappers or Unreal. `npm run offline` also creates a self-contained HTML file.
+
+The offline game, the macOS and Windows apps and the Unreal project share the same campaign in `Content/Gallery`. The default game uses a real-time Three.js world in WebGL 2. An illustrated view is available in the game menu and loads automatically if WebGL 2 is unavailable. Unreal also has a native guided exhibition. The project runs without a backend.
+
+## Play
+
+**On a phone**, tap the floor or use the thumbstick to walk. Drag to look around and pinch to zoom. In Build, drag with two fingers to pan. Tap a portrait to approach a visitor. Tap the speed to cycle among 1×, 2× and 4×. Tap the date to review the month. The fair offers direct access through Booths and a Reset position button.
+
+Start the Mac app, open the standalone HTML in Chrome, or extract the whole Windows folder and run **Art Tycoon.exe**. Keep the packaged files together. Local autosaves use three slots. Each host keeps its own saves. Moving or renaming the standalone HTML may change which saves the browser sees.
+
+Choose five works or use **Auto-pick five**. Open the doors, select a visitor, ask a question, then match their taste and budget. You get one question per visit. Open **My notes** in a conversation or under **People** to record what you learn. Notes autosave in this gallery on this device. A pushy pitch can end a relationship for good. Under **People**, switch to **Assistants** to hire. **Collection** includes a monthly guest show and a **Sold** archive. Older saves retain sold counts. Receipts start with the update. **Goals** shows your progress, monthly brief and story journal.
+
+**Walk** with WASD, drag to turn, scroll to zoom, hold Shift to run or tap a destination. Press E near a person or object. Selecting a name or portrait walks over to them. C centers the camera. R resets your position to the gallery entrance or the fair aisle. The gallery menu lets you change your character under Your look.
+
+**Build** with B. Time pauses. Select a numbered work to set it on a freestanding wall. Use Furnish to buy an item, then drag or tap the floor. R rotates the selection, Enter confirms and Esc cancels. Select a portable wall and use Rehang to return the print to its original location. The game checks access to the entrance and viewing positions before accepting the layout.
+
+**At the fair**, walk up to artists or use Booths to speak to them directly. Reset position returns you to the aisle without spending a pitch or paying another fee. Leave fair ends this month’s visit.
+
+Use Space to pause, 1, 2 or 4 for speed, O for the door, M for mail, F for the fair, L for the ledger, G for goals and Esc to step back. Music starts muted. The speaker switches it on. Windowed desktop play works best at 1280 × 720 or larger.
+
+Cleo adds one observation every two open days with a guest. At $1,400, $2,400 or $3,400 per month, she can add one, two or three clues per visit, up to three per person. Omar costs $2,100 a month and can close two sales for visitors you questioned or Cleo observed that visit. Existing contracts keep the old rate until the next bill unless you promote Cleo.
+
+## Unreal Engine 5.9
+
+On a Mac with Unreal Engine installed, open **Play Mac.command** for game mode. For editing, open **ArtTycoon.uproject** in Unreal 5.9 and press Play. The editor map starts empty. The controller creates the desk on play and builds the native room on demand. Choose **Unreal exhibition** in the gallery menu for the separate native presentation. This presentation displays the five works in a fixed room. The interactive walk and build views run in WebGL. Use Previous and Next to visit the hanging works and Back to gallery desk to resume.
+
+The project includes the source of the Mac editor module. Use **Build Mac.command** after a C++ change or for another compatible Mac. Set UE_ROOT if the engine is outside /Users/Shared/Epic Games/UE_5.9. Unreal plus Xcode and the Metal toolchain are required for the Mac editor build. Other targets need their own local Unreal build. No editor binaries are in either Steam depot.
+
+## Edit
+
+- `World/` contains the 3D environment, character rigs, movement, interactions, furniture and collision tests. Run `npm run world` to regenerate the browser bundle and offline textures after edits. The Three.js license is in `Content/Gallery/THREE-LICENSE.txt`.
+
+- `Content/Gallery/cast.js` defines the founders, original visitors, chapter choices and endings.
+- `ensemble.js` adds the other studios, clients and works. The IDs join catalog records to images. Preserve existing IDs when updating a saved game.
+- `voices.js` contains answers and visual clues for visitor interviews.
+- `sim.js` handles days, visitors, sales, mail, artist agreements and the ledger.
+- `campaign.js` includes monthly exhibitions, personal invitations and room atmosphere.
+- `ui.js`, `game.css` and `sound.js` drive the interface, decisions, autosaves and audio.
+- `Source/ArtTycoon/TycoonGameMode.cpp` provides the Unreal runtime bridge and 3D room. The title IDs passed in are checked against the 96 local textures.
+
+## Rebuild from this folder
+
+Use Node 24 or a compatible current version and install the pinned development dependencies with `npm ci`. The game itself does not need npm. The first Windows build downloads the matching Electron runtime and checks its archive hash.
+
+```sh
+npm test
+npm run test:mobile
+npm run offline
+zsh Desktop/Mac/build.sh
+bash Desktop/Windows/build-win-x64.sh Content/Gallery
+```
+
+Install Google Chrome for the Playwright tests. The mobile suite emulates touch, checks layout from 320-pixel phones to tablets, and exercises zoom, simultaneous movement and camera controls, sales, saved notes and the fair. To check with an installed Playwright WebKit engine, run `node QA/phone.cjs Content/Gallery/index.html webkit wk` with WEBKIT_PATH set when needed. The automated year tests run the illustrated interface, accelerate the in-game clock and use known preferences. Separate 3D tests verify real-time movement, placement, visitors, sales, fair navigation, recovery and reloading. They exercise branching and accounting. The separate player runs used visible controls. The optional Unreal development flag `-ATSmoke` runs through opening, gallery view, tour and return, then exits. Use it on a test profile.
+
+## Scope
+
+The game is a single-player 3D management campaign with a continuing simulation after the first year. Local accolades and save slots are independent of Steam. There is no online account, live AI, cloud synchronization or Steam achievement service. Player-facing visuals, text and the original music were created with AI assistance. Bundled font licenses are in the art folder. Review the release kit before distributing.

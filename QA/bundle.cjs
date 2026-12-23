@@ -1,0 +1,15 @@
+
+const fs=require('fs'), path=require('path');
+const dir='Content/Gallery/';
+const read=n=>fs.readFileSync(dir+n,'utf8');
+const uri=(n,mime)=>'data:'+mime+';base64,'+fs.readFileSync(dir+n).toString('base64');
+let pack={};for(const x of fs.readdirSync(dir+'art'))if(/\.(jpg|png)$/.test(x)){
+  pack[path.parse(x).name]=uri('art/'+x,x.endsWith('.jpg')?'image/jpeg':'image/png')
+}
+const fonts=read('game.css').replace(/url\((art\/[a-z-]+\.woff2)\)/g,(_,url)=>'url('+uri(url,'font/woff2')+')');
+const copyright=read('THREE-LICENSE.txt')+'\n'+['fraunces','dm-sans'].map(n=>read(`art/${n}-LICENSE.txt`)).join('\n');
+let page=read('index.html')
+ .replace(/<link rel="manifest"[^>]*>/g,'')
+ .replace('href="touch-icon.png"',()=>'href="'+uri('touch-icon.png','image/png')+'"')
+ .replace('<link rel="stylesheet" href="game.css">',()=>`<style>${fonts}</style>\n<!-- ${copyright} -->`).replace('<body>',()=>`<body><script>window.artSong=${JSON.stringify(uri("art/score.mp3","audio/mpeg"))};window.artPack=${JSON.stringify(pack)}</script>`).replace(/<script src="(.*?)"><\/script>/g,(_,src)=>`<script>\n${read(src)}\n</script>`);
+fs.writeFileSync('Art Tycoon.html',page);console.log('Packed assets',Object.keys(pack).length);

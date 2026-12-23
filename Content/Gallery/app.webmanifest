@@ -1,0 +1,15 @@
+{
+ "name":"Art Tycoon",
+ "short_name":"Art Tycoon",
+ "description":"Build and run your own art gallery on the Lower East Side.",
+ "display":"standalone",
+ "start_url":"./",
+ "scope":"./",
+ "theme_color":"#16332e",
+ "background_color":"#fcf5e4",
+ "icons":[
+  {"src":"icon192.png","sizes":"192x192","type":"image/png","purpose":"any"},
+  {"src":"icon512.png","sizes":"512x512","type":"image/png","purpose":"any"},
+  {"src":"icon512.png","sizes":"512x512","type":"image/png","purpose":"maskable"}
+ ]
+}

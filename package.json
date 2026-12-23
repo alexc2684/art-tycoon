@@ -1,0 +1,21 @@
+{
+  "name": "art-tycoon",
+  "version": "1.2.0",
+  "private": true,
+  "description": "Art Tycoon \u2014 a single-player 3D gallery management game on the Lower East Side",
+  "scripts": {
+    "test": "node World/path.test.mjs && node QA/deep.cjs && node QA/contacts.cjs && node QA/exhibitions.cjs && node QA/full.cjs && node QA/play3d.cjs && node QA/nav3d.cjs && node QA/fair.cjs",
+    "offline": "npm run world && node QA/bundle.cjs",
+    "world": "node QA/world.cjs",
+    "build": "npm run world && node QA/site.cjs",
+    "pretest": "npm run world",
+    "test:mobile": "npm run world && node QA/touch.cjs && node QA/phone.cjs && node QA/viewports.cjs"
+  },
+  "devDependencies": {
+    "pe-library": "2.0.3",
+    "resedit": "3.1.1",
+    "playwright-core": "1.66.1",
+    "three": "0.188.0",
+    "esbuild": "0.28.2"
+  }
+}
