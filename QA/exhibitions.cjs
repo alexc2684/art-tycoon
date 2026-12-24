@@ -1,5 +1,5 @@
 const fs=require('fs'),vm=require('vm'),assert=require('assert');
-const source=['cast','ensemble','voices','sim','campaign'].map(k=>fs.readFileSync('Content/Gallery/'+k+'.js','utf8')).join('\n');
+const source=['cast','ensemble','voices','sim','cameos','backstories','negotiation','encounters','conversation','campaign'].map(k=>fs.readFileSync('Content/Gallery/'+k+'.js','utf8')).join('\n');
 const test=()=>{
 function* walls(placed,stock){
  if(placed.length===5){yield placed;return}

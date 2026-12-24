@@ -21,11 +21,13 @@ The offline game, the macOS and Windows apps and the Unreal project share the sa
 
 Start the Mac app, open the standalone HTML in Chrome, or extract the whole Windows folder and run **Art Tycoon.exe**. Keep the packaged files together. Local autosaves use three slots. Each host keeps its own saves. Moving or renaming the standalone HTML may change which saves the browser sees.
 
-Choose five works or use **Auto-pick five**. Open the doors, select a visitor, ask a question, then match their taste and budget. You get one question per visit. Open **My notes** in a conversation or under **People** to record what you learn. Notes autosave in this gallery on this device. A pushy pitch can end a relationship for good. Under **People**, switch to **Assistants** to hire. **Collection** includes a monthly guest show and a **Sold** archive. Older saves retain sold counts. Receipts start with the update. **Goals** shows your progress, monthly brief and story journal.
+Choose five works or use **Auto-pick five**. Open the doors and watch where visitors stop. Browsers have one collecting question per visit. Ask a personal follow-up to hear more of their story. Guests can also bid, request a two-day hold, ask to compare neighboring pieces, look for a work from storage or ask a favor. Taking a reserved title off view cancels that sale. Look for replies in **Mail**. Open **My notes** in a conversation or under **People** to record what you learn. Notes autosave in this gallery on this device. A pushy pitch can end a relationship for good. Under **People**, switch to **Assistants** to hire. **Collection** includes a monthly guest show and a **Sold** archive. Older saves retain sold counts. Receipts start with the update. **Goals** shows your progress, monthly brief and story journal.
 
 **Walk** with WASD, drag to turn, scroll to zoom, hold Shift to run or tap a destination. Press E near a person or object. Selecting a name or portrait walks over to them. C centers the camera. R resets your position to the gallery entrance or the fair aisle. The gallery menu lets you change your character under Your look.
 
 **Build** with B. Time pauses. Select a numbered work to set it on a freestanding wall. Use Furnish to buy an item, then drag or tap the floor. R rotates the selection, Enter confirms and Esc cancels. Select a portable wall and use Rehang to return the print to its original location. The game checks access to the entrance and viewing positions before accepting the layout.
+
+**In Mail**, sign, counter or decline. Artists will negotiate freight and their share of future sales for up to two rounds. An agreement still needs your signature. Buyers allow one counter and may walk away. Watch the proceeds preview before sending.
 
 **At the fair**, walk up to artists or use Booths to speak to them directly. Reset position returns you to the aisle without spending a pitch or paying another fee. Leave fair ends this month’s visit.
 
@@ -45,7 +47,8 @@ The project includes the source of the Mac editor module. Use **Build Mac.comman
 
 - `Content/Gallery/cast.js` defines the founders, original visitors, chapter choices and endings.
 - `ensemble.js` adds the other studios, clients and works. The IDs join catalog records to images. Preserve existing IDs when updating a saved game.
-- `voices.js` contains answers and visual clues for visitor interviews.
+- `voices.js`, `backstories.js` and `cameos.js` contain the written dialogue. `conversation.js` tracks topics and replies across visits.
+- `encounters.js` selects visits, resolves holds and remembers outcomes. `negotiation.js` handles offers and commissions. `deals-ui.js` renders them.
 - `sim.js` handles days, visitors, sales, mail, artist agreements and the ledger.
 - `campaign.js` includes monthly exhibitions, personal invitations and room atmosphere.
 - `ui.js`, `game.css` and `sound.js` drive the interface, decisions, autosaves and audio.
@@ -67,4 +70,4 @@ Install Google Chrome for the Playwright tests. The mobile suite emulates touch,
 
 ## Scope
 
-The game is a single-player 3D management campaign with a continuing simulation after the first year. Local accolades and save slots are independent of Steam. There is no online account, live AI, cloud synchronization or Steam achievement service. Player-facing visuals, text and the original music were created with AI assistance. Bundled font licenses are in the art folder. Review the release kit before distributing.
+The game is a single-player 3D management campaign with a continuing simulation after the first year. Local accolades and save slots are independent of Steam. Dialogue is written into the game and works offline. There is no online account, cloud synchronization or Steam achievement service. Player-facing visuals, text and the original music were created with AI assistance. Bundled font licenses are in the art folder. Review the release kit before distributing.

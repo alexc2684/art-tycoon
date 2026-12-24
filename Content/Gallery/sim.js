@@ -21,7 +21,7 @@ function loadCampaign(s){
     c.note??='';c.observations??=[];
   }
   s.saleBook??=[];
-  return s;
+  return upgradeVisits(s);
 }
 const countBy=(s,a)=>total(works.filter(w=>w.a===a).map(w=>s.volumes[w.id]));
 const firstWork=i=>i<8?2*i:32+2*(i-8), seriesStart=i=>i<8?16+i*2:64+2*(i-8);
@@ -36,7 +36,7 @@ function startGame(mode,name,wall){
   return {version:1,mode,name,wall:[...wall],cash:modes[mode][1],open:false,day:1,month:1,clock:0,speed:1,rep:0,sold:0,
     volumes:works.map(()=>0),roster:[0,1,2,3],visitors:[],staff:[],leaving:[],items:[],log:[],choices:[],inbox:[],joins:[],history:[],placements:[],
     contacts:people.map(()=>({seen:0,known:false,lost:false,bought:[],rapport:0,note:'',observations:[]})),pointer:0,until:0,fair:false,staffSales:0,
-    hostLevel:0,legacyPay:{},saleBook:[],
+    hostLevel:0,legacyPay:{},saleBook:[],arrivals:0,stories:{},contracts:{},followups:[],
     state:'playing',awarded:false,report:null,mailIndex:0,firstOpen:false,begin:modes[mode][1]};
 }
 function post(s,label,value,category){
@@ -54,19 +54,20 @@ function reputation(s,n){
     }
   });
 }
-function signArtist(s,a,viaFair){
+function signArtist(s,a,viaFair,terms={freight,share:50}){
   if(s.roster.includes(a)||a<4||a>=artists.length)return false;
   if(!viaFair){
-    if(!s.joins.includes(a)||!cover(s,freight))return false;
-    post(s,`Shipping · ${artists[a].name}`,-freight,'Program');
+    if(!s.joins.includes(a)||!cover(s,terms.freight)||!Number.isInteger(terms.freight)||terms.freight<0||terms.freight>freight||![45,50,55,60,65].includes(terms.share))return false;
+    post(s,`Shipping · ${artists[a].name}`,-terms.freight,'Program');
   }
+  s.contracts[a]=viaFair?{share:50,freight:0,from:'fair'}:{...terms,from:'mail'};
   s.roster.push(a);
-  for(const msg of s.inbox)if(msg.type==='artist'&&msg.a===a){msg.done=true;msg.read=true}
+  for(const msg of s.inbox)if(msg.type==='artist'&&msg.a===a&&!msg.done){msg.done=true;msg.read=true;msg.status=viaFair?'Signed at the fair':'Signed'}
   reputation(s,3);return true;
 }
 function order(s,kind){
   // Advisors and collectors write independently of the walk-in cast.
-  const names=kind==='advisor'?['Ira Bloom · Advisory','Ada Li · Advisory','Mika West · Advisory']:['June Farrow · Collector','Wes Hall · Collector','Ari Sanz · Collector'];
+  const names=kind==='advisor'?whoBuys.slice(0,3):whoBuys.slice(3);
   const seq=s.mailIndex+s.month*2;
   const placed=s.placements||[];
   for(let offset=0;offset<names.length;offset++){
@@ -84,10 +85,10 @@ function compatible(s,i,w){
 }
 function recordSale(s,id,price,buyer,local){
   const w=works[id];s.volumes[id]++;s.sold++;
-  s.saleBook.push({id,edition:s.volumes[id],buyer,price,month:s.month,day:s.day});
+  s.saleBook.push({id,edition:s.volumes[id],buyer,price,share:studioRate(s,w.a),month:s.month,day:s.day});
   if(countBy(s,w.a)===2)send(s,{type:'studio',a:w.a});
   post(s,`${w.name} #${s.volumes[id]} · ${buyer}`,price,'Sales');
-  post(s,artists[w.a].name,-price/2,'Artist shares');
+  post(s,artists[w.a].name,galleryCut(s,w,price)-price,'Artist shares');
   reputation(s,1+(local&&s.items.includes(3)?1:0));
 }
 function mailSale(s,msg){
@@ -97,14 +98,12 @@ function mailSale(s,msg){
 }
 function arrive(s){
   if(!s.open||s.visitors.length>=3||s.until>0)return;
-  for(let n=0;n<people.length;n++){
-    const i=s.pointer++%people.length,c=s.contacts[i];
-    if(c.lost||s.visitors.some(v=>v.id===i))continue;
-    const place=[0,1,2].find(x=>!s.visitors.some(v=>v.place===x));
-    c.seen++;
-    s.visitors.push({id:i,ttl:s.items.includes(0)?11:8,place,heard:false});
-    s.until=(s.items.includes(1)?3:4)-(s.rep>=50?1:0);return;
-  }
+  const i=candidate(s);
+  if(i===undefined)return;
+  const pos=[0,1,2].find(x=>!s.visitors.some(v=>v.place===x));
+  plannedVisit(s,i,pos);
+  s.pointer=(i+1)%people.length;
+  s.until=(s.items.includes(1)?3:4)-(s.rep>=50?1:0);
 }
 function switchDoor(s){
   s.open=!s.open;
@@ -117,21 +116,11 @@ function listen(s,i,topic='pace'){
   const v=s.visitors.find(g=>g.id===i);
   if(!v||v.heard||!['pace','art','price'].includes(topic))return false;
   if(!s.contacts[i].known){s.contacts[i].known=true;reputation(s,1)}
-  v.heard=true;v.topic=topic;
+  v.heard=true;v.topic=topic;v.response=newReply(v);
   return true;
 }
 const budgetBand=p=>p.cap<4000?0:p.cap<5000?1:p.cap<6000?2:3;
-const priceReply=p=>[
-  'I’ve saved a little over three thousand. Four would be a stretch.',
-  'I have room in the low four thousands. Five is out.',
-  'Somewhere in the fives. I’d have to think about anything more.',
-  'I’ve set aside six thousand, with a little room for the right piece.'
-][budgetBand(p)];
-function guestReply(v){
-  const voice=buyerVoices[v.id];
-  if(v.topic==='price')return priceReply(people[v.id]);
-  return v.topic==='art'?voice.art:voice.pace;
-}
+function guestReply(v){return v.response||newReply(v)}
 const canObserve=(s,v)=>s.open&&s.staff.includes(0)&&
   (v.findings||0)<hostPlan(s).limit&&s.contacts[v.id].observations.length<3;
 function observe(s,v){
@@ -162,21 +151,27 @@ function observe(s,v){
 }
 function pitch(s,i,id,tone){
   const p=people[i],c=s.contacts[i],w=works[id],v=s.visitors.find(g=>g.id===i);
-  if(!v||c.lost||!s.wall.includes(id))return null;
-  depart(s,i);
+  if(!v||c.lost||!s.wall.includes(id)||v.kind!=='browse')return null;
   if(tone===2&&p.style!==2){
-    c.lost=true;reputation(s,-4);
+    finishVisit(s,v,'lost',id);c.lost=true;reputation(s,-4);
     return ['Lost contact',p.leave,'Permanent departure · −4 reputation','warning'];
   }
-  if(c.bought.includes(id))return ['Already collected','I have this one. I’d rather see the next piece.','Try another title on their next visit.','click'];
-  if(w.price>p.cap)return ['Over budget','I can’t quite stretch to that price.','They may be back.','click'];
-  if(!p.likes.includes(w.a))return ['A different eye','It isn’t the one I’d want to live with. I’ll look in again.','Try a favorite artist next time.','click'];
-  if(tone!==p.style){
-    c.rapport++;
-    return ['Maybe next time','The piece is interesting. I’m going to leave it for today.','They may be back.','click'];
+  if(c.bought.includes(id))return null;
+  if(w.price>p.cap){
+    finishVisit(s,v,'budget',id);
+    return ['Over budget',[`At ${cash(w.price)} I’d have to leave it here.`,`I like ${w.name}. I can’t justify that much today.`,`I should have asked the price before I fell for it.`][v.turn%3],'Their visit is in your address book.','click']
   }
-  c.bought.push(id);c.rapport+=2;recordSale(s,id,w.price,p.name,true);
-  return ['Sold',p.buy,`${w.name} · ${cash(w.price/2)} to the gallery`,'sale'];
+  if(!p.likes.includes(w.a)){
+    finishVisit(s,v,'passed',id);
+    return ['A different eye',[`I keep looking past ${w.name} at the next wall.`,`I’m afraid ${w.name} would stay in the wrapping.`,`I know someone who’d love ${w.name}. It isn’t me.`][(i+v.turn)%3],'Try another work when they return.','click']
+  }
+  if(tone!==p.style){
+    finishVisit(s,v,'passed',id);
+    return ['Maybe next time',v.turn%2?p.clue:buyerVoices[i].pace,'The piece caught their eye. Your approach didn’t.','click'];
+  }
+  if(!cashOut(s,v,id,w.price))return null;
+  const response=c.bought.length===1?p.buy:[`I know exactly where ${w.name} is going.`,`I’ll make room beside ${works[c.bought.at(-2)].name}.`,`You remembered. I’ll pick up ${w.name} on Friday.`][v.turn%3];
+  return ['Sold',response,`${w.name} · ${cash(galleryCut(s,w))} to the gallery`,'sale'];
 }
 function advanceDay(s){
   if(s.state!=='playing')return;
@@ -184,7 +179,7 @@ function advanceDay(s){
     if(pendingStory(s))s.state='decision';else settle(s);
     return;
   }
-  s.day++;
+  s.day++;deliverFollowups(s);
   if(s.day===8&&s.rep>=3)order(s,'collector');
   if(s.day===16&&s.items.includes(2))order(s,'collector');
   if(s.day===22&&s.rep>=15)order(s,'advisor');
@@ -192,12 +187,12 @@ function advanceDay(s){
   if(s.until>0)s.until--;
   for(const v of [...s.visitors]){
     observe(s,v);
-    if(--v.ttl>0)continue;
+    if(--v.ttl>0){thinkAgain(s,v);continue}
     const id=v.id;
-    if(s.staff.includes(1)&&s.staffSales<2&&(v.heard||v.daysWithHost>=2)){
-      const w=s.wall.map(i=>works[i]).find(t=>compatible(s,id,t));
+    if(s.staff.includes(1)&&s.staffSales<2){
+      const w=omarMatch(s,v);
       if(w){
-        s.staffSales++;s.contacts[id].bought.push(w.id);
+        s.staffSales++;s.contacts[id].bought.push(w.id);remember(s,v,'sold',w.id);
         recordSale(s,w.id,w.price,`Omar for ${people[id].name}`,true);
       }
     }
@@ -215,7 +210,7 @@ function choose(s,k){
 }
 function settle(s){
   if(s.state!=='playing'&&s.state!=='decision')return;
-  s.day=monthDays;
+  s.day=monthDays;deliverFollowups(s);
   post(s,'Monthly rent',-rent,'Rent');post(s,'Utilities & insurance',-utilities,'Operations');
   for(const i of s.staff)post(s,staff[i].name,-wage(s,i),'Payroll');
   s.report={month:yearMonth(s),net:s.cash-s.begin,end:s.cash,sales:s.log.filter(x=>x.category==='Sales').length};
@@ -231,7 +226,7 @@ function nextMonth(s){
   if(!s.staff.includes(0))s.hostLevel=0;
   s.inbox=s.inbox.filter(m=>m.type==='artist'&&!m.done||m.m>=s.month-2);
   for(const m of s.inbox)if(m.buyer)m.read=true;
-  s.open=false;s.speed=0;s.clock=0;
+  s.open=false;s.speed=0;s.clock=0;deliverFollowups(s);
   if(s.rep>=8)order(s,'advisor');
   if(s.rep>=20){let a=artists.findIndex((_,j)=>j>=8&&!s.roster.includes(j)&&!s.joins.includes(j));if(a>=8){s.joins.push(a);send(s,{type:'artist',a})}}
 }

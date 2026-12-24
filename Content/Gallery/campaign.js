@@ -27,19 +27,16 @@ function submitShow(s){
 }
 function invite(s,i){
   let c=s.contacts[i];
-  if(!c||!c.seen||c.lost||s.appointment===s.month||s.visitors.length>=3||s.visitors.some(v=>v.id===i))return false;
+  if(!c||!c.seen||c.lost||s.followups.some(t=>t.i===i)||s.appointment===s.month||s.visitors.length>=3||s.visitors.some(v=>v.id===i))return false;
   if(!s.open||!s.firstOpen)return false;
   const place=[0,1,2].find(j=>!s.visitors.some(v=>v.place===j));
-  c.seen++;s.visitors.push({id:i,ttl:s.items.includes(0)?11:8,place,heard:false});s.appointment=s.month;return true;
+  plannedVisit(s,i,place,true);s.appointment=s.month;return true;
 }
 function renderBrief(){
   const [title,desc,pass]=assignment(s),done=s.show===s.month;
   return `<div class="brief"><div class="micro">Guest exhibition · ${done?'Complete':'By day 27'}</div><h3>${title}</h3><p>${desc}</p>${done?'<small>Published in the Orchard Street arts calendar.</small>':`<small>3 days closed · ${community(s)<=s.choices.length-4?'$950':'$750'} & ${bonusRep(s)} reputation</small>
   <div class="showtools">${btn('works','Arrange wall','outline')}${btn('submit',s.day>27?'Deadline passed':pass(s)?'Host show':'Hang requested works','outline',dis(!pass(s)||s.day>27))}</div>`}</div>`;
 }
-const personalPitch=[
- 'I want a say in how the work is described.','I need to know exactly when I get paid.','I’d love a roomful of people asking questions.'
-];
 function tourPage(at=0){
   const id=s.wall[at],w=works[id],a=artists[w.a];
   modal(`Exhibition   /   ${at+1} of 5`,w.name,`<div class="focus"><div class="mat">${img(id)}</div><div>

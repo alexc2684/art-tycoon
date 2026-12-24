@@ -18,10 +18,23 @@ const {chromium}=require('playwright-core'),fs=require('fs'),path=require('path'
       a('door');
       while(s.day<28){
         for(const v of [...s.visitors]){
-          let i=v.id,w=unlocked(s).find(w=>compatible(s,i,w));
-          if(w&&!s.wall.includes(w.id)){a('works');a('available:'+w.id);a('swap:0:'+w.id)}
-          a('talk:'+i);a('listen:'+i);
+          const i=v.id;
+          const hang=(piece,slot)=>{
+            if(s.wall[slot]===piece)return;
+            a('works');
+            if(s.wall.includes(piece)){a('piece:'+slot);a('replace:'+slot);a('swap:'+slot+':'+piece)}
+            else {a('available:'+piece);a('swap:'+slot+':'+piece)}
+          };
+          if(v.kind==='hunt')hang(v.focus,1);
+          if(v.kind==='pair'){hang(v.focus,0);hang(v.mate,1)}
+          a('talk:'+i);
+          if(v.kind==='favor'){a('favor:'+i);dismiss();continue}
+          if(v.kind==='hold'){a('pass:'+i);continue}
+          if(v.kind==='offer'){a('finishBid:'+i);dismiss();continue}
+          if(v.kind==='hunt'||v.kind==='pair'){a('match:'+i);dismiss();continue}
+          const w=s.wall.map(k=>works[k]).find(w=>compatible(s,i,w));
           if(!w){a('pass:'+i);continue}
+          click('.askBlock button');
           a('offer:'+i+':'+w.id);a('pitch:'+i+':'+w.id+':'+people[i].style);dismiss();
         }
         if(s.day>12&&s.day<16&&month===1&&s.items.length===0){a('shop');a('buy:0');a('buy:2');dismiss()}

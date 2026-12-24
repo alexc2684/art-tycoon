@@ -1,7 +1,7 @@
 
 const fs=require('fs'),vm=require('vm'),assert=require('assert');
 const dir='Content/Gallery/';
-const code=['cast','ensemble','voices','sim'].map(f=>fs.readFileSync(dir+f+'.js','utf8')).join('\n');
+const code=['cast','ensemble','voices','sim','cameos','backstories','negotiation','encounters','conversation'].map(f=>fs.readFileSync(dir+f+'.js','utf8')).join('\n');
 vm.runInNewContext(code+`
 assert.equal(artists.length,24);
 assert.equal(people.length,24);

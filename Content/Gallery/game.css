@@ -672,3 +672,29 @@ svg{display:block;flex-shrink:0}.ic{vertical-align:middle}.row,.actions,.identit
  .touch .dialog .inside .choices{margin-top:8px}
  .touch .dialog .inside .choices button{padding:10px}
 }
+
+/* Conversations, reservations and consignment terms */
+.actorTag.intent{background:#ffe0a0}.actorTag.intent svg{color:#8b3118}
+.dealCard{border-bottom:1px solid var(--line);padding:18px 0}.dealCard:first-of-type{padding-top:0}.dealCard:last-child{border-bottom:0;padding-bottom:0}
+.dealCard h3{margin-top:4px}.dealCard p{margin:11px 0 6px;font:460 16px/1.45 var(--serif)}
+.dealCard .stamp,.identity .stamp,.wanted .stamp{width:64px;height:64px;object-fit:cover;border-radius:4px;flex:none}
+.dealCard .pair{font-size:14px;gap:7px;flex-wrap:wrap}.dealCard .pair b{white-space:normal}
+.dealLabel{margin:10px 0 4px;font:700 12px var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--red)}
+.dealBtns,.offerField,.wanted{display:flex;align-items:center;gap:12px}
+.dealBtns{margin-top:12px;gap:10px;flex-wrap:wrap}.dealBtns .outline{font-weight:700;min-height:42px;padding-inline:18px}
+.dealBtns .acceptDeal{background:var(--ink);color:var(--paper)}.dealBtns .textbtn{margin-left:auto;font-size:14px}
+.offerField{margin:17px 0;justify-content:space-between;font-weight:650}
+.offerField input,.offerField select{font:500 16px DM,sans-serif;padding:10px;border-radius:5px;border:1px solid #b9b7a0;background:#fffdf7;color:var(--ink);width:132px;min-height:44px;max-width:52%}
+#dealMath .pair{flex-wrap:wrap}.wanted{margin:18px 0 12px}.wanted small{display:block;margin-top:6px}.payLine{font-weight:700;color:var(--ink);margin-top:12px}
+.pledge{background:#efe7d2;border-left:3px solid #c24923;padding:10px 13px;margin:10px 0;font-size:14px}.memory{display:block;margin-block:8px}
+.asideTalk{border-left:2px solid #c89a52;margin:13px 0;padding-left:12px}
+.asideTalk button{display:flex;align-items:center;justify-content:space-between;gap:9px;width:100%;text-align:left;background:none;border:0;color:var(--ink);font-weight:600;padding:8px 0;min-height:36px;font-size:14px;line-height:1.35}
+.asideTalk button+button{border-top:1px solid var(--line)}
+.asideTalk button:hover{color:var(--red)}.asideTalk .ic{color:var(--red);flex:none}
+.asideTalk small{display:block;font-size:13px}.dialog .asideTalk .asideReply{margin:4px 0 0;font:480 16px/1.42 var(--serif);color:var(--ink)}
+.touch .asideTalk button{min-height:44px}
+@media(max-width:570px){.dealBtns{gap:7px}.dealBtns .outline{padding:10px 15px}.dealCard p{font-size:15.5px}.offerField input,.offerField select{width:117px}.wanted .stamp{width:54px;height:54px}.actorTag.intent{max-width:134px}}
+@media(min-width:580px) and (max-height:540px) and (orientation:landscape){
+ .touch .conversation .guestNotes{grid-column:1}
+ .touch .speaker .inside:has(.duo)>.asideTalk{grid-column:1;grid-row:4/6}
+}

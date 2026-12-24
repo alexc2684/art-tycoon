@@ -1,6 +1,6 @@
 
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
-const source=['cast','ensemble','voices','sim','campaign'].map(f=>fs.readFileSync(`Content/Gallery/${f}.js`,'utf8')).join('\n');
+const source=['cast','ensemble','voices','sim','cameos','backstories','negotiation','encounters','conversation','campaign'].map(f=>fs.readFileSync(`Content/Gallery/${f}.js`,'utf8')).join('\n');
 function checks(){
  const base=()=>startGame(1,'Test',[0,2,4,6,1]),days=(s,n)=>{for(let d=0;d<n;d++)advanceDay(s)};
  assert.equal(buyerVoices.length,people.length);
