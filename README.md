@@ -21,7 +21,7 @@ The offline game, the macOS and Windows apps and the Unreal project share the sa
 
 Start the Mac app, open the standalone HTML in Chrome, or extract the whole Windows folder and run **Art Tycoon.exe**. Keep the packaged files together. Local autosaves use three slots. Each host keeps its own saves. Moving or renaming the standalone HTML may change which saves the browser sees.
 
-Choose five works or use **Auto-pick five**. Open the doors and watch where visitors stop. Browsers have one collecting question per visit. Ask a personal follow-up to hear more of their story. Guests can also bid, request a two-day hold, ask to compare neighboring pieces, look for a work from storage or ask a favor. Taking a reserved title off view cancels that sale. Look for replies in **Mail**. Open **My notes** in a conversation or under **People** to record what you learn. Notes autosave in this gallery on this device. A pushy pitch can end a relationship for good. Under **People**, switch to **Assistants** to hire. **Collection** includes a monthly guest show and a **Sold** archive. Older saves retain sold counts. Receipts start with the update. **Goals** shows your progress, monthly brief and story journal.
+Choose five works or use **Auto-pick five**. Open the doors and watch where visitors stop. Browsers have one collecting question per visit. Guests can also bid, request a two-day hold, ask to compare neighboring pieces, look for a work from storage or ask a favor. Taking a reserved title off view cancels that sale. Look for replies in **Mail**. Open **My notes** in a conversation or under **People** to record what you learn. Notes autosave in this gallery on this device. A pushy pitch can end a relationship for good. Under **People**, switch to **Assistants** to hire. **Collection** includes a monthly guest show and a **Sold** archive. Older saves retain sold counts. Receipts start with the update. **Goals** shows your progress, monthly brief and story journal.
 
 **Walk** with WASD, drag to turn, scroll to zoom, hold Shift to run or tap a destination. Press E near a person or object. Selecting a name or portrait walks over to them. C centers the camera. R resets your position to the gallery entrance or the fair aisle. The gallery menu lets you change your character under Your look.
 
@@ -47,7 +47,7 @@ The project includes the source of the Mac editor module. Use **Build Mac.comman
 
 - `Content/Gallery/cast.js` defines the founders, original visitors, chapter choices and endings.
 - `ensemble.js` adds the other studios, clients and works. The IDs join catalog records to images. Preserve existing IDs when updating a saved game.
-- `voices.js`, `backstories.js` and `cameos.js` contain the written dialogue. `conversation.js` tracks topics and replies across visits.
+- `voices.js`, `backstories.js` and `cameos.js` contain the written dialogue. `conversation.js` handles staff responses to the current gallery situation.
 - `encounters.js` selects visits, resolves holds and remembers outcomes. `negotiation.js` handles offers and commissions. `deals-ui.js` renders them.
 - `sim.js` handles days, visitors, sales, mail, artist agreements and the ledger.
 - `campaign.js` includes monthly exhibitions, personal invitations and room atmosphere.

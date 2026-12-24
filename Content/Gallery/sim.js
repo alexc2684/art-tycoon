@@ -36,7 +36,7 @@ function startGame(mode,name,wall){
   return {version:1,mode,name,wall:[...wall],cash:modes[mode][1],open:false,day:1,month:1,clock:0,speed:1,rep:0,sold:0,
     volumes:works.map(()=>0),roster:[0,1,2,3],visitors:[],staff:[],leaving:[],items:[],log:[],choices:[],inbox:[],joins:[],history:[],placements:[],
     contacts:people.map(()=>({seen:0,known:false,lost:false,bought:[],rapport:0,note:'',observations:[]})),pointer:0,until:0,fair:false,staffSales:0,
-    hostLevel:0,legacyPay:{},saleBook:[],arrivals:0,stories:{},contracts:{},followups:[],
+    hostLevel:0,legacyPay:{},saleBook:[],arrivals:0,contracts:{},followups:[],
     state:'playing',awarded:false,report:null,mailIndex:0,firstOpen:false,begin:modes[mode][1]};
 }
 function post(s,label,value,category){

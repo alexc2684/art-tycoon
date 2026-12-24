@@ -29,8 +29,7 @@ function mailEntry(m){
        ${btn('accept:'+m.id,buy?'Sell':m.status==='Agreed'?'Sign deal':'Sign','outline acceptDeal',dis(!buy&&!cover(s,t.freight)))}
        ${m.final?'':btn('counter:'+m.id,'Counter','outline')}
        ${btn('decline:'+m.id,'Decline','textbtn')}</div>
-       ${!buy&&!cover(s,t.freight)?'<small>Freight exceeds your balance.</small>':''}
-       ${s.inbox.find(x=>dealNow(s,x)&&dealParty(x)===dealParty(m))===m?dialogue(dealParty(m)):''}`;
+       ${!buy&&!cover(s,t.freight)?'<small>Freight exceeds your balance.</small>':''}`;
    }
  }
  return `<section class="dealCard"><div class="identity">${picture}<div class="grow"><small>${when} · ${small}</small><h3>${esc(person)}</h3></div></div><p>${esc(message)}</p>${terms}${buttons}</section>`;
@@ -125,7 +124,7 @@ function specificVisit(i,v,p){
  if(v.kind!=='offer'&&v.prev)intro=[memoryLine(s,v),intro].filter(Boolean).join(' ');
  modal(`${visitTypes[v.kind]}   /   ${left}`,p.name,
   `<div class="identity large">${face(portrait(i),76)}<p class="quote">“${esc(intro)}”</p></div>${artwork}
-  ${actions}${dialogue('v'+i)}${observations(i,true)}${notebook(i)}
+  ${actions}${observations(i,true)}${notebook(i)}
   <div class="actions">${wait}${leave}</div>`,'speaker encounter')
 }
 function visitChoice(k,i){

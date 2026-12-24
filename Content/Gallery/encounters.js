@@ -61,7 +61,7 @@ function plannedVisit(s,i,place,invited=false){
 }
 function upgradeVisits(s){
  s.arrivals??=total(s.contacts.map(c=>c.seen));
- s.contracts??={};s.followups??=[];s.stories??={};
+ s.contracts??={};s.followups??=[];
  for(const v of s.visitors){
    if(v.kind)continue;
    v.kind='browse';v.focus=s.wall.find(w=>compatible(s,v.id,works[w]))??s.wall[0];v.turn=s.contacts[v.id].seen;

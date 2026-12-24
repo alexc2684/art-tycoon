@@ -196,8 +196,8 @@ function help(){
   modal('Guide','How to play',`<div class="guide">
   <h3>Earn a place in New York</h3><p>Finish a year with 80 reputation, six artists, 24 sales and enough cash to pay the last bill. You can renew until you qualify.</p>
   <h3>First day</h3><p>Open, select a visitor, and ask a question before you pitch. Find staff under People. Use ${touchUI?'Art':'Collection'} for exhibitions, Mail for buyers and Goals to track your progress.</p><h3>Set the pace</h3><p>Hang five works and open the door. Select a visitor to talk. The clock pauses inside panels. Closing sends your guests home. Time still passes until you pause it.</p>
-  <h3>Listen before selling</h3><p>Watch where guests linger. Some bid, ask for a hold or want a new hang. Ask browsers one collecting question. Follow up on a personal detail or recommend a work. Keep your own notes in the conversation or under People. Cleo can add up to three observations per visitor over time. An invitation gives you another chance to ask. Push the wrong buyer and you lose them forever. A red dot records a sale. The next signed print goes up immediately.</p>
-  <h3>Build a following</h3><p>Read mail, change the hang, and make a story choice each month. Talk to artists in Mail, in People, or at the monthly fair by day 28. Two sales by one artist unlock two more works. Meet your monthly brief for a bonus.</p>
+  <h3>Listen before selling</h3><p>Watch where guests linger. Some bid, ask for a hold or want a new hang. Ask one collecting question per visit, then recommend a work. Keep your own notes in the conversation or under People. Cleo can add up to three observations per visitor over time. An invitation gives you another chance to ask. Push the wrong buyer and you lose them forever. A red dot records a sale. The next signed print goes up immediately.</p>
+  <h3>Build a following</h3><p>Read mail, change the hang, and make a story choice each month. Negotiate in Mail or pitch an artist at the monthly fair by day 28. Two sales by one artist unlock two more works. Meet your monthly brief for a bonus.</p>
   <h3>Watch the ledger</h3><p>Artists start at 50%. A counteroffer can change the split. Rent, overhead and wages post on day 30. Negative cash after settlement ends your lease, except in Sandbox.</p>
   ${touchUI?'<p class="hint">Tap the speed to cycle through 1×, 2× and 4×. Tap the date to review the bill and end a month.</p>':'<p class="hint">Space · Pause &nbsp; / &nbsp; 1, 2, 4 · Speed &nbsp; / &nbsp; O · Door &nbsp; / &nbsp; Esc · Back</p>'}</div>`);
 }
@@ -258,7 +258,6 @@ function talk(i){
   const expanded=!!layer.querySelector(`details[open] textarea[data-note="${i}"]`);
   if(focusArt!==null&&!s.wall.includes(focusArt))focusArt=null;
   const q=v.heard?guestReply(v):introFor(s,v);
-  const conversational=v.heard?dialogue('v'+i):'';
   const listenTo=btn('listen:'+i,prompts.pace+icon('arrow',15));
   const artQ=btn('ask:'+i+':art',prompts.art+icon('arrow',15));
   const priceQ=btn('ask:'+i+':price',prompts.price+icon('arrow',15));
@@ -268,7 +267,7 @@ function talk(i){
   modal(`${p.job}   /   Visit ${c.seen}`,p.name,
   `<div class="identity large">${face(portrait(i),78)}<div class="grow"><p class="quote">“${q}”</p></div></div>
   ${!v.heard?`<div class="askBlock"><h4>Choose one question</h4>${options}</div>`:''}
-  <div class="guestNotes">${conversational}${observations(i,true)}${notebook(i,expanded)}</div>
+  <div class="guestNotes">${observations(i,true)}${notebook(i,expanded)}</div>
   <h4>Recommend a work</h4><div class="wallmini">${s.wall.map(k=>{const w=works[k];return btn('offer:'+i+':'+k,`${img(k)}<small>${nameOf(w.a).split(' ')[0]}</small><b>${c.bought.includes(k)?'Owned':cash(w.price)}</b>`,focusArt===k?'chosen':'',`title="${w.name}" ${dis(c.bought.includes(k))}`)}).join('')}</div>
   ${focusArt===null?'':`<h4>${works[focusArt].name} · Your approach</h4><div class="choices compact">
   ${pitchLines(i,focusArt).map((t,j)=>btn(`pitch:${i}:${focusArt}:${j}`,`<span>“${t}”</span><small>${['Give space','Explain','Pressure'][j]}</small>`,j===2?'risk':'')).join('')}</div>`}
@@ -303,7 +302,7 @@ function peopleBook(group=0){
   const tabs=['Visitors','Artists','Assistants'].map((t,i)=>btn('group:'+i,t,i===group?'active':'')).join('');
   let body='';
   if(!group)body=s.contacts.map(visitorRow).join('')||'<p>Your first visitors will appear here when you open.</p>';
-  if(group===1)body=s.roster.map(i=>`<div class="entry">${face(headshot(i))}<div class="grow"><h3>${nameOf(i)}</h3><small>${artists[i].home} · ${artists[i].medium} · ${studioRate(s,i)}% artist share</small><p>${artists[i].bio}</p><b>${countBy(s,i)} sold · ${countBy(s,i)>=2?'Both series unlocked':'2 sales unlock a new series'}</b>${dialogue('a'+i)}</div></div>`).join('');
+  if(group===1)body=s.roster.map(i=>`<div class="entry">${face(headshot(i))}<div class="grow"><h3>${nameOf(i)}</h3><small>${artists[i].home} · ${artists[i].medium} · ${studioRate(s,i)}% artist share</small><p>${artists[i].bio}</p><b>${countBy(s,i)} sold · ${countBy(s,i)>=2?'Both series unlocked':'2 sales unlock a new series'}</b></div></div>`).join('');
   if(group===2)body=staffing();
   modal('Address book','People',`<div class="tabs">${tabs}</div>${group===0?'<p class="hint">Invite one past visitor each month while open. Keep a place free.</p>':''}${body}`);
 }
@@ -355,7 +354,7 @@ function meet(i){
   let a=artists[i],j=firstWork(i);
   const slot=(s.month+i)%3;
   let opts=fairLines(a,slot).map((t,k)=>[k,t]);opts=opts.slice(slot).concat(opts.slice(0,slot));
-  modal(a.medium+'   /   '+a.home,a.name,`<div class="duo">${img(j)}${img(j+1)}</div><p><small>${works[j].name} · ${works[j+1].name}</small></p><p class="quote">“${a.quote}”</p>${dialogue('a'+i)}<div class="choices compact">${opts.map(([k,t])=>btn('pitchFair:'+i+':'+k,t+icon('arrow',17))).join('')}</div> ${btn(world?'dismiss':'fairboard','See other booths','textbtn')}`,world?'speaker':'required');
+  modal(a.medium+'   /   '+a.home,a.name,`<div class="duo">${img(j)}${img(j+1)}</div><p><small>${works[j].name} · ${works[j+1].name}</small></p><p class="quote">“${a.quote}”</p><div class="choices compact">${opts.map(([k,t])=>btn('pitchFair:'+i+':'+k,t+icon('arrow',17))).join('')}</div> ${btn(world?'dismiss':'fairboard','See other booths','textbtn')}`,world?'speaker':'required');
 }
 
 
@@ -457,14 +456,6 @@ function act(a){
     else{const v=document.querySelector('[data-act="sound"]');if(v)v.outerHTML=audioBtn()}return
   }
   if(k!=='speed')ATSound.play('select');
-  if(k==='aside'){
-    const key=args[0],box=el('aside-'+key);
-    if(box&&tellStory(s,key,j)){
-      box.outerHTML=dialogue(key);save();
-      el('aside-'+key)?.scrollIntoView({block:'nearest'});
-    }
-    return
-  }
   if(k==='title'){title();return}
   if(k==='help'){help();return}
   if(k==='dismiss'){hide();return}
