@@ -87,6 +87,7 @@ function mesh(parent,geo,m,x,y,z,ry=0,rx=0,rz=0){
 function box(p,m,x,y,z,w,h,d,ry=0,rx=0,rz=0){const a=mesh(p,unitCube,m,x,y,z,ry,rx,rz);a.scale.set(w,h,d);return a}
 function plane(p,m,x,y,z,w,h,ry=0,rx=0){const a=mesh(p,unitPlane,m,x,y,z,ry,rx);a.scale.set(w,h,1);a.castShadow=false;return a}
 export function group(p,x=0,y=0,z=0,ry=0){const g=new T.Group();p.add(g);g.position.set(x,y,z);g.rotation.y=ry;return g}
+export {collapse,box,mesh,plane,material,lettering,basic,texture,texMat};
 function collapse(g){
  const batches=new Map();g.updateWorldMatrix(true,true);
  const m=new T.Matrix4().copy(g.matrixWorld).invert();
@@ -186,6 +187,10 @@ export function barriers(fair){
  for(let side of [-1,1]){
   out.push({x:side*11.5,z:0,w:5.4,d:14.2});
   out.push({x:side*5.125,z:6.92,w:7.94,d:.32});
+  // Shop fronts sit on the boundary; leave a one-metre opening at each door
+  // (approximately x=±11, z=7.4) so the sidewalk targets remain walkable.
+  out.push({x:side*12.15,z:7.42,w:1.7,d:.28});
+  out.push({x:side*9.58,z:7.42,w:1.45,d:.28});
   for(let j=0;j<9;j++)out.push({x:side*(8.87-j*.2),z:-5.3-j*.2,w:.74+j*.4,d:3.5-j*.4});
  }
  if(fair){
@@ -376,12 +381,49 @@ export function venue(renderer,api){
  box(placard,wood,0,.68,0,1,1.25,.16);
  lettering(placard,0,.7,.099,.94,1.1,'FAIR',{back:'#e64f26',size:.87,sub:'NYC   /   01'});
  box(placard,ink,0,.08,0,1.13,.16,.43);
- for(let i of [-1,1]){
-   box(facade,brickMat,i*13.6,3.14,6.45,9.1,6.3,1.1);
-   box(facade,teal,i*13.65,1.73,7.04,8.8,3.45,.11);
-   for(let j=0;j<6;j++)box(facade,0x507577,i*(9.94+1.43*j),1.68,7.12,1.32,2.64,.069);
-   box(facade,clay,i*13.62,3.46,7.33,9,.12,.95,0,.16);
-   for(let j=0;j<16;j++)box(facade,ivory,i*(9.37+j*.559),3.47,7.33,.236,.123,.99,0,.16)
+ // Two small businesses make the gallery edge feel like a real block: the
+ // left cafe and right grocer face the walkable sidewalk at z=7.4.
+ const shopGlass=new T.MeshStandardMaterial({color:0x8ba7a0,roughness:.2,metalness:.08,emissive:0xffa34b,emissiveIntensity:.42,transparent:true,opacity:.82});
+ const cafeBrick=material(0x6e3e39,.9), groceryBrick=material(0x51705d,.86);
+ const shopTrim=material(0xecd3a6,.58), shopDark=material(0x233b3a,.62,.12);
+ const cafeAwning=material(0xc35d43,.7), pear=material(0xc4d85a,.62), leaf=material(0x537a45,.72);
+ for(const side of [-1,1]){
+   const cafe=side<0, cx=side*13.58;
+   const shop=group(facade,cx,0,0);
+   box(shop,cafe?cafeBrick:groceryBrick,0,3.02,6.43,9.05,6.05,1.04);
+   box(shop,shopTrim,0,.24,7.02,8.98,.23,.14);
+   box(shop,shopDark,0,5.35,7.02,9.08,.22,.18);
+   // Glowing shop windows, with a solid doorway close to the requested target.
+   for(const x of [-3.1,-.95,1.85,3.85]){
+     box(shop,shopDark,x,2.68,7.00,1.96,2.63,.09);
+     box(shop,shopGlass,x,2.72,7.055,1.72,2.22,.035);
+     box(shop,shopTrim,x,1.58,7.10,1.84,.075,.08);
+   }
+   const doorX=side<0?2.57:-2.57;
+   box(shop,shopDark,doorX,2.05,7.04,1.18,3.45,.14);
+   box(shop,shopGlass,doorX,2.18,7.115,.82,2.96,.04);
+   box(shop,gold,doorX-side*.42,1.9,7.18,.045,.32,.025);
+   // Distinctive projecting blade sign and broad striped awning.
+   const title=cafe?'HALF MOON COFFEE':'LUCKY PEAR GROCERY';
+   lettering(shop,0,4.78,7.40,4.15,.68,title,{back:cafe?'#173f3b':'#b74531',color:'#fff0c7',type:'Georgia',size:cafe?.82:.67,logo:cafe});
+   for(let j=0;j<7;j++)box(shop,cafe?(j%2?ivory:cafeAwning):(j%2?ivory:pear),-3.0+j*.96,4.17,7.45,.91,.16,.74);
+   box(shop,shopDark,0,4.27,7.39,7.1,.12,.86);
+   if(cafe){
+     lettering(shop,-2.96,3.55,7.16,1.55,.34,'ESPRESSO',{back:null,color:'#ffe9b2',type:'Arial',size:.72});
+     for(const x of [-2.25,-1.2]){
+       mesh(shop,new T.CylinderGeometry(.16,.13,.08,16),ivory,x,.43,7.38,0,0,PI/2);
+       box(shop,wood,x,.66,7.36,.3,.035,.3);
+     }
+   }else{
+     lettering(shop,0,3.54,7.16,2.15,.34,'FRESH DAILY',{back:null,color:'#f5edc3',type:'Arial',size:.72});
+     // Fruit crates and bright pear display at the grocer entrance.
+     for(const x of [-3.4,-2.55,-1.7]){
+       box(shop,wood,x,.48,7.38,.64,.42,.5);
+       for(const q of [-.18,.18])mesh(shop,new T.SphereGeometry(.13,12,8),pear,x+q,.78,7.39);
+       mesh(shop,new T.CylinderGeometry(.025,.025,.13,8),leaf,x,.94,7.39);
+     }
+   }
+   shadow(facade,cx,7.48,8.6,1.9,.28);
  }
  for(const s of [-1,1]){
    box(architecture,0x927256,0,.008,s*6.77,17.7,.014,.05);
@@ -396,7 +438,12 @@ export function venue(renderer,api){
    box(fairFixed,ivory,x-1.94,1.976,-4.04,.145,3.95,2.28);
    const art=[-.863,.863].map(dx=>portrait(fair,x+dx,-5.085,0,1.34,2.18));
    const label=group(fair,x,3.45,-5.064);
-   return {art,label}
+   const prize=group(fair,x+1.49,2.97,-4.97);
+   for(const side of [-1,1])box(prize,0x294d96,side*.062,-.187,0,.096,.314,.028,0,0,side*.26);
+   mesh(prize,new T.CylinderGeometry(.208,.208,.047,16),0x20418c,0,0,.024,0,PI/2);
+   mesh(prize,new T.CylinderGeometry(.14,.14,.047,16),gold,0,0,.058,0,PI/2);
+   lettering(prize,0,0,.084,.19,.19,'1',{back:null,size:1.35,color:'#1d3355'});
+   return {art,label,prize}
  });
  function red(){return 0xae4326}
  box(fairFixed,ivory,7.8,1.976,-4.04,.15,3.95,2.28);
@@ -408,6 +455,18 @@ export function venue(renderer,api){
    shadow(fair,7.67*s,2.42,2.16,4)
  }
  for(let i=-2;i<=2;i++)box(fairFixed,steel,i*3.89,3.953,-4.013,.19,.058,2.3);
+ // Swags float above the aisle. Keep the entrance behind the camera.
+ for(let row of [-1.95,2.65]){
+   for(let n=0;n<27;n++){
+     const x=(n-13)*.627,y=4.38-.36*Math.sin(Math.PI*(n%9)/9);
+     box(fairFixed,ink,x,y,row,.65,.016,.016,0,0,-.19*Math.cos(Math.PI*(n%9)/9));
+     if(n%3===0){
+       mesh(fairFixed,new T.SphereGeometry(.145,12,8),bulb,x,y-.17,row);
+       box(fairFixed,brass,x,y-.044,row,.112,.083,.108);
+     }else mesh(fairFixed,new T.ConeGeometry(.23,.36,3),[clay,0xf2bf57,teal,0x4777a8][n%4],x,y-.185,row,PI/2,0,PI);
+   }
+ }
+ lettering(fairFixed,0,3.12,6.69,2.08,.44,'EXIT  ·  ORCHARD ST',{back:'#b74325',type:'Arial',angle:PI,size:.77});
  collapse(roof);collapse(architecture);collapse(frontObjects);collapse(facade);collapse(fixtures);collapse(fairFixed);
  let lastFair='',lastName='',brand,banner,entry=0,currentFair=false;
  function sync(s){
@@ -421,6 +480,7 @@ export function venue(renderer,api){
   }
   s.wall.forEach((id,i)=>frames[i].set(api.work(id),api.image(id),s.volumes[id]));
   if(currentFair&&s.booths){
+   booths.forEach((b,j)=>{b.prize.visible=s.ribbon?.month===s.month&&s.ribbon.artist===s.booths[j]});
    const key=s.booths.join('-');
    if(key!==lastFair){
     lastFair=key;

@@ -14,7 +14,7 @@ const {chromium}=require('playwright-core'),fs=require('fs'),path=require('path'
     for(let month=1;month<=12;month++){
       a('story');a('choice:'+(style===1?month%2:style===2?1:0));dismiss();
       if(month===1){a('works');a('submit');dismiss()}
-      a('fair');a('attend');const f=s.booths[0];a('meet:'+f);a('pitchFair:'+f+':'+artists[f].want);dismiss();
+      a('fair');a('attend');const f=s.booths[0];a('meet:'+f);a('pitchFair:'+f+':'+artists[f].want);a('exitfair');
       a('door');
       while(s.day<28){
         for(const v of [...s.visitors]){

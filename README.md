@@ -21,13 +21,17 @@ The offline game, the macOS and Windows apps and the Unreal project share the sa
 
 Start the Mac app, open the standalone HTML in Chrome, or extract the whole Windows folder and run **Art Tycoon.exe**. Keep the packaged files together. Local autosaves use three slots. Each host keeps its own saves. Moving or renaming the standalone HTML may change which saves the browser sees.
 
-Choose five works or use **Auto-pick five**. Open the doors, select a visitor, ask a question, then match their taste and budget. You get one question per visit. Open **My notes** in a conversation or under **People** to record what you learn. Notes autosave in this gallery on this device. A pushy pitch can end a relationship for good. Under **People**, switch to **Assistants** to hire. **Collection** includes a monthly guest show and a **Sold** archive. Older saves retain sold counts. Receipts start with the update. **Goals** shows your progress, monthly brief and story journal.
+Choose five works or use **Auto-pick five**. Open the doors, select a visitor, ask a question, then match their taste and budget. You get one question per visit. Drinking coffee lets you ask one extra question that day. Open **My notes** in a conversation or under **People** to record what you learn. Notes autosave in this gallery on this device. A pushy pitch can end a relationship for good. Under **People**, switch to **Assistants** to hire. **Collection** includes a monthly guest show and a **Sold** archive. On the same host, an earlier 24-buyer save gains four blank contacts. This version writes to its own slots and keeps the original saves intact. Older saves retain sold counts. Receipts start with the update. **Goals** shows your progress, monthly brief and story journal.
 
 **Walk** with WASD, drag to turn, scroll to zoom, hold Shift to run or tap a destination. Press E near a person or object. Selecting a name or portrait walks over to them. C centers the camera. R resets your position to the gallery entrance or the fair aisle. The gallery menu lets you change your character under Your look.
 
 **Build** with B. Time pauses. Select a numbered work to set it on a freestanding wall. Use Furnish to buy an item, then drag or tap the floor. R rotates the selection, Enter confirms and Esc cancels. Select a portable wall and use Rehang to return the print to its original location. The game checks access to the entrance and viewing positions before accepting the layout.
 
-**At the fair**, walk up to artists or use Booths to speak to them directly. Reset position returns you to the aisle without spending a pitch or paying another fee. Leave fair ends this month’s visit.
+**Around Orchard Street**, choose **Nearby** (**Town** on a phone), press N, or walk out of the gallery and turn left for Half Moon Coffee or right for Lucky Pear Grocery. Shop visits pause the clock. The crowd changes each day. Buy a $4 coffee or a $3 bag of pears, one treat per day. Every fifth coffee is free. Share your treat, drink the coffee yourself, or put pears in the gallery fruit bowl to keep your next walk-in browsing for two extra days. Biscuit the shop cat picks a favorite work every day.
+
+**Meet the neighbors.** Get to know 12 regulars, including four new buyers. Answer a question and catch up another day, or share a treat. Show a postcard from your wall. When someone likes the work and can afford it, walk back together for a private viewing. The buyer can collect it at full price, with the usual artist split. Each neighbor gets one private viewing per month. Check Mail the next day and People for notes, past purchases, and where to find them.
+
+**At the fair**, the first trip costs $450 and two days. Walk up to people or use Booths to meet artists and visitors. Ask each artist about a show to earn a stamp, then give your favorite a blue ribbon for one reputation point. You can pitch one artist per month. After pitching, keep exploring or leave and return free through day 30. Traveling to the fair closes your gallery and sends visitors home. Reset position returns you to the aisle.
 
 Use Space to pause, 1, 2 or 4 for speed, O for the door, M for mail, F for the fair, L for the ledger, G for goals and Esc to step back. Music starts muted. The speaker switches it on. Windowed desktop play works best at 1280 × 720 or larger.
 
@@ -45,6 +49,7 @@ The project includes the source of the Mac editor module. Use **Build Mac.comman
 
 - `Content/Gallery/cast.js` defines the founders, original visitors, chapter choices and endings.
 - `ensemble.js` adds the other studios, clients and works. The IDs join catalog records to images. Preserve existing IDs when updating a saved game.
+- `neighbors.js` contains the neighborhood cast and branching stories. `block.js` manages recurring encounters, treats and private viewings. `outing-ui.js` handles the local map and conversations. `World/shops.js` builds the walkable shops.
 - `voices.js` contains answers and visual clues for visitor interviews.
 - `sim.js` handles days, visitors, sales, mail, artist agreements and the ledger.
 - `campaign.js` includes monthly exhibitions, personal invitations and room atmosphere.
@@ -63,7 +68,7 @@ zsh Desktop/Mac/build.sh
 bash Desktop/Windows/build-win-x64.sh Content/Gallery
 ```
 
-Install Google Chrome for the Playwright tests. The mobile suite emulates touch, checks layout from 320-pixel phones to tablets, and exercises zoom, simultaneous movement and camera controls, sales, saved notes and the fair. To check with an installed Playwright WebKit engine, run `node QA/phone.cjs Content/Gallery/index.html webkit wk` with WEBKIT_PATH set when needed. The automated year tests run the illustrated interface, accelerate the in-game clock and use known preferences. Separate 3D tests verify real-time movement, placement, visitors, sales, fair navigation, recovery and reloading. They exercise branching and accounting. The separate player runs used visible controls. The optional Unreal development flag `-ATSmoke` runs through opening, gallery view, tour and return, then exits. Use it on a test profile.
+Install Google Chrome for the Playwright tests. The mobile suite emulates touch, checks layout from 320-pixel phones to tablets, and exercises zoom, simultaneous movement and camera controls, sales, saved notes and the fair. To check with an installed Playwright WebKit engine, run `node QA/phone.cjs Content/Gallery/index.html webkit wk` with WEBKIT_PATH set when needed. Run `node QA/outings.cjs "Art Tycoon.html"` after bundling to play through the neighborhood in the offline build. The automated year tests run the illustrated interface, accelerate the in-game clock and use known preferences. Separate 3D tests verify real-time movement, placement, visitors, sales, fair navigation, recovery and reloading. They exercise branching and accounting. The separate player runs used visible controls. The optional Unreal development flag `-ATSmoke` runs through opening, gallery view, tour and return, then exits. Use it on a test profile.
 
 ## Scope
 

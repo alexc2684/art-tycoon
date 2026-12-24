@@ -10,9 +10,16 @@ const cover=(s,n)=>s.mode===3||s.cash>=n;
 const hostPlan=s=>hostPlans[s.hostLevel||0];
 const wage=(s,i)=>s.legacyPay?.[i]??(i===0?hostPlan(s).cost:staff[i].cost);
 const bill=s=>rent+utilities+total(s.staff.map(i=>wage(s,i)));
-// Keep a player's current signed contracts intact until the next rent bill.
+function emptyContact(){return {seen:0,known:false,lost:false,bought:[],rapport:0,note:'',observations:[]}}
 function loadCampaign(s){
-  if(!s||s.version!==1||s.wall?.length!==5||s.contacts?.length!==people.length)return null;
+  if(!s||s.version!==1||s.wall?.length!==5||!Array.isArray(s.contacts))return null;
+  if(s.contacts.length!==people.length){
+    if(typeof originalBuyers==='undefined'||s.contacts.length!==originalBuyers)return null;
+    while(s.contacts.length<people.length)s.contacts.push(emptyContact());
+  }
+  // Earlier versions ended the fair on exit, so don't issue a second pitch.
+  if(s.fair&&s.fairPitched===undefined)s.fairPitched=!s.meeting;
+  // Keep current signed contracts intact until the next rent bill.
   if(s.hostLevel===undefined){
     s.hostLevel=0;
     s.legacyPay=Object.fromEntries(s.staff.map(i=>[i,[850,1250][i]]));
@@ -23,6 +30,7 @@ function loadCampaign(s){
   s.saleBook??=[];
   return s;
 }
+const blockDay=s=>(s.month-1)*monthDays+s.day;
 const countBy=(s,a)=>total(works.filter(w=>w.a===a).map(w=>s.volumes[w.id]));
 const firstWork=i=>i<8?2*i:32+2*(i-8), seriesStart=i=>i<8?16+i*2:64+2*(i-8);
 const unlocked=s=>works.filter(w=>s.roster.includes(w.a)&&(w.id===firstWork(w.a)||w.id===firstWork(w.a)+1||countBy(s,w.a)>=2));
@@ -35,7 +43,7 @@ function startGame(mode,name,wall){
   if(wall.length!==5||new Set(wall).size!==5||wall.some(w=>!works[w]||w>7))throw Error('Five opening works required');
   return {version:1,mode,name,wall:[...wall],cash:modes[mode][1],open:false,day:1,month:1,clock:0,speed:1,rep:0,sold:0,
     volumes:works.map(()=>0),roster:[0,1,2,3],visitors:[],staff:[],leaving:[],items:[],log:[],choices:[],inbox:[],joins:[],history:[],placements:[],
-    contacts:people.map(()=>({seen:0,known:false,lost:false,bought:[],rapport:0,note:'',observations:[]})),pointer:0,until:0,fair:false,staffSales:0,
+    contacts:people.map(emptyContact),pointer:0,until:0,fair:false,staffSales:0,
     hostLevel:0,legacyPay:{},saleBook:[],
     state:'playing',awarded:false,report:null,mailIndex:0,firstOpen:false,begin:modes[mode][1]};
 }
@@ -82,8 +90,10 @@ function compatible(s,i,w){
   const p=people[i];
   return p.likes.includes(w.a)&&w.price<=p.cap&&!s.contacts[i].bought.includes(w.id);
 }
-function recordSale(s,id,price,buyer,local){
+function recordSale(s,id,price,buyer,local,guest){
   const w=works[id];s.volumes[id]++;s.sold++;
+  const m=s.contacts[guest]?.social;
+  if(m)m.letter={work:id,day:blockDay(s)};
   s.saleBook.push({id,edition:s.volumes[id],buyer,price,month:s.month,day:s.day});
   if(countBy(s,w.a)===2)send(s,{type:'studio',a:w.a});
   post(s,`${w.name} #${s.volumes[id]} · ${buyer}`,price,'Sales');
@@ -102,7 +112,9 @@ function arrive(s){
     if(c.lost||s.visitors.some(v=>v.id===i))continue;
     const place=[0,1,2].find(x=>!s.visitors.some(v=>v.place===x));
     c.seen++;
-    s.visitors.push({id:i,ttl:s.items.includes(0)?11:8,place,heard:false});
+    const extra=s.fruitBowl?2:0;
+    s.visitors.push({id:i,ttl:(s.items.includes(0)?11:8)+extra,place,heard:false,fruit:!!extra});
+    if(extra)s.fruitBowl=false;
     s.until=(s.items.includes(1)?3:4)-(s.rep>=50?1:0);return;
   }
 }
@@ -113,9 +125,16 @@ function switchDoor(s){
   arrive(s);
 }
 function depart(s,i){s.visitors=s.visitors.filter(v=>v.id!==i)}
+function secondQuestion(s,v){
+  return v.heard&&s.coffee===blockDay(s)&&!v.second;
+}
 function listen(s,i,topic='pace'){
   const v=s.visitors.find(g=>g.id===i);
-  if(!v||v.heard||!['pace','art','price'].includes(topic))return false;
+  if(!v||!['pace','art','price'].includes(topic))return false;
+  if(v.heard){
+    if(!secondQuestion(s,v)||topic===v.topic)return false;
+    v.second=true;s.coffee=null;
+  }
   if(!s.contacts[i].known){s.contacts[i].known=true;reputation(s,1)}
   v.heard=true;v.topic=topic;
   return true;
@@ -175,16 +194,24 @@ function pitch(s,i,id,tone){
     c.rapport++;
     return ['Maybe next time','The piece is interesting. I’m going to leave it for today.','They may be back.','click'];
   }
-  c.bought.push(id);c.rapport+=2;recordSale(s,id,w.price,p.name,true);
+  c.bought.push(id);c.rapport+=2;recordSale(s,id,w.price,p.name,true,i);
   return ['Sold',p.buy,`${w.name} · ${cash(w.price/2)} to the gallery`,'sale'];
 }
+function deliverLetters(s){
+  s.contacts.forEach((c,i)=>{
+    const note=c.social?.letter;
+    if(!note||note.day>=blockDay(s))return;
+    delete c.social.letter;
+    if(!c.lost)send(s,{type:'postcard',guest:i,w:note.work,done:true});
+  });
+}
 function advanceDay(s){
-  if(s.state!=='playing')return;
+  if(s.state!=='playing'||s.meeting||s.outing)return;
   if(s.day===monthDays){
     if(pendingStory(s))s.state='decision';else settle(s);
     return;
   }
-  s.day++;
+  s.day++;deliverLetters(s);
   if(s.day===8&&s.rep>=3)order(s,'collector');
   if(s.day===16&&s.items.includes(2))order(s,'collector');
   if(s.day===22&&s.rep>=15)order(s,'advisor');
@@ -198,7 +225,7 @@ function advanceDay(s){
       const w=s.wall.map(i=>works[i]).find(t=>compatible(s,id,t));
       if(w){
         s.staffSales++;s.contacts[id].bought.push(w.id);
-        recordSale(s,w.id,w.price,`Omar for ${people[id].name}`,true);
+        recordSale(s,w.id,w.price,`Omar for ${people[id].name}`,true,id);
       }
     }
     depart(s,id);
@@ -226,19 +253,19 @@ function settle(s){
 }
 function nextMonth(s){
   if(!['report','premier'].includes(s.state))return;
-  s.staff=s.staff.filter(i=>!s.leaving.includes(i));s.leaving=[];s.month++;s.day=1;s.staffSales=0;s.fair=false;s.until=0;s.state='playing';s.log=[];s.begin=s.cash;
+  s.staff=s.staff.filter(i=>!s.leaving.includes(i));s.leaving=[];s.month++;s.day=1;s.staffSales=0;s.fair=false;s.fairPitched=false;s.meeting=false;s.outing=null;s.until=0;s.state='playing';s.log=[];s.begin=s.cash;
   s.legacyPay={};
   if(!s.staff.includes(0))s.hostLevel=0;
   s.inbox=s.inbox.filter(m=>m.type==='artist'&&!m.done||m.m>=s.month-2);
   for(const m of s.inbox)if(m.buyer)m.read=true;
-  s.open=false;s.speed=0;s.clock=0;
+  s.open=false;s.speed=0;s.clock=0;deliverLetters(s);
   if(s.rep>=8)order(s,'advisor');
   if(s.rep>=20){let a=artists.findIndex((_,j)=>j>=8&&!s.roster.includes(j)&&!s.joins.includes(j));if(a>=8){s.joins.push(a);send(s,{type:'artist',a})}}
 }
 function attend(s){
-  if(s.fair||s.day>28||!cover(s,fairFee))return false;
+  if(s.state!=='playing'||s.outing||s.fair||s.day>28||!cover(s,fairFee))return false;
   post(s,fairs[(s.month-1)%12],-fairFee,'Program');
-  s.fair=true;s.visitors=[];s.open=false;s.until=0;advanceDay(s);advanceDay(s);
+  s.fair=true;s.fairPitched=false;s.visitors=[];s.open=false;s.until=0;advanceDay(s);advanceDay(s);
   s.meeting=true;return true;
 }
 function fixture(s,i){

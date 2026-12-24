@@ -672,3 +672,55 @@ svg{display:block;flex-shrink:0}.ic{vertical-align:middle}.row,.actions,.identit
  .touch .dialog .inside .choices{margin-top:8px}
  .touch .dialog .inside .choices button{padding:10px}
 }
+
+/* Orchard Street */
+.neighborFace{display:inline-block;background:url(art/neighbors.png) 0 0 / 200% 200% no-repeat}
+.figure .neighborFace{position:absolute;bottom:5%;left:50%;translate:-50%;border:4px solid var(--paper);box-shadow:0 6px 16px #27150855}
+.galleryGuests .face{flex:none}
+.shopSign{width:65px;height:68px;display:grid;place-items:center;background:#215549;color:var(--paper);border-radius:3px;position:relative;overflow:hidden;padding-top:7px}
+.shopSign:before{content:'';position:absolute;inset:0 0 auto;height:9px;background:repeating-linear-gradient(to right,var(--paper) 0 7px,transparent 7px 14px);opacity:.9}
+.shopSign.grocery{background:#b83f21}.shopSign.market{background:var(--gold);color:var(--ink)}
+.walkLink,.neighborList button{display:flex;align-items:center;text-align:left;gap:15px}
+.walkLink{width:100%;padding:15px 0;border-bottom:1px solid var(--line)}
+.walkLink:first-child{padding-top:0}
+.walkLink b{font:650 23px var(--serif);letter-spacing:-.035em}
+.walkLink small,.neighborList small{display:block;font-weight:500;margin-top:4px}
+.walkLink:hover b,.neighborList button:hover b{color:var(--red)}
+.locals{display:flex}.locals .face{margin-left:-8px;border:2px solid var(--paper)}
+.neighborList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.neighborList button{padding:9px;gap:10px;border:1px solid var(--line);border-radius:5px;font-size:15px}
+.neighborList button:hover{background:var(--paper2)}
+.outing .quote{margin:16px 0}.outing .myNotes{margin:14px 0 0}
+.outing .identity p{font-size:16px}
+.recollection,.inside .recollection{padding:12px 14px;background:#f1e7cf;border-left:3px solid var(--gold);font-size:15px;line-height:1.45;margin:13px 0}
+.recollection p{margin:5px 0}.recollection .textbtn{padding:5px 0 0}
+.stamps,.wish{display:flex;align-items:center;gap:7px;margin-top:14px}
+.stamps i{font:22px Georgia;width:28px;height:28px;background:var(--paper2);color:#c6b392;display:grid;place-items:center;border-radius:50%}
+.stamps .inked{color:var(--red)}.stamps small{margin-left:5px}
+.purchase b{font:650 21px var(--serif)}.purchase p{margin:6px 0}
+.wish{gap:16px}.wish img{width:74px}
+.fairGuide .booths{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.fairGuide .booths h3{font-size:17px}
+.fairGuide .booths button{padding:12px 4px}
+.fairGuide .booths img{margin-bottom:8px}
+.touch .loft.atFair .galleryGuests{display:flex}
+@media(max-width:760px){
+ .touch .studio #nav{grid-template-columns:repeat(8,minmax(0,1fr))}
+ .touch .studio .tool{font-size:clamp(10px,2.75vw,12px)}
+ .walkLink{gap:10px}.walkLink b{font-size:20px}.locals{display:none}
+ .shopSign{width:49px;height:55px;flex-shrink:0}.shopSign svg{width:28px}
+ .neighborList{gap:6px}.neighborList button{gap:7px;padding:8px 6px;font-size:14px}
+ .neighborList .face{width:36px!important;height:36px!important}.neighborList small{font-size:11px}
+ .fairGuide .booths{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .outing .actions{gap:10px;flex-wrap:wrap}.outing .actions button{font-size:14px}
+ .galleryGuests .face{width:34px!important;height:34px!important}
+ .touch .galleryGuests .face{width:38px!important;height:38px!important}
+ .touch .loft.atFair .floorHint{max-width:calc(100% - 24px)}
+}
+@media(max-width:380px){.neighborList{grid-template-columns:1fr}}
+@media(max-height:500px){
+ .fairGuide .booths{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .touch .loft.atFair .floorHint{max-width:48vw}
+}
+.fairStamps{padding:8px 0;margin:0}.fairStamps i{flex:none}
+.ballot .booths img{width:85%}.prize{display:flex;align-items:center;gap:9px;color:#24457c;font-weight:650;padding:8px 0}

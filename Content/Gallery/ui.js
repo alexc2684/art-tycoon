@@ -2,9 +2,13 @@
 'use strict';
 const el=id=>document.getElementById(id), app=el('app'), layer=el('overlay');
 const art=id=>window.artPack?window.artPack[id]:'art/'+id+(['d','v'].includes(id[0])?'.png':'.jpg');
-const face=(id,size=58)=>`<img alt="" class="face" style="width:${size}px;height:${size}px" src="${art('p'+id)}">`;
+const face=(id,size=58)=>id>=48?
+  `<i class="face neighborFace" aria-hidden="true" style="width:${size}px;height:${size}px;background-position:${(id%2)*100}% ${id<50?0:100}%"></i>`:`<img alt="" class="face" style="width:${size}px;height:${size}px" src="${art('p'+id)}">`;
 const img=(w,cls='')=>`<img class="${cls}" alt="${works[w].name}" src="${art('w'+w)}">`;
 const ico={
+ nearby:'M2 6l7-3 6 3 7-3v15l-7 3-6-3-7 3zM9 3v15m6-12v15',
+ cafe:'M3 9h14v5a6 6 0 0 1-6 6H9a6 6 0 0 1-6-6zM17 10h2a3 3 0 1 1 0 6h-2M6 6c-2-2 2-2 0-4m5 4c-2-2 2-2 0-4M2 22h17',
+ grocery:'M12 7c-4-1-4 4-6 6-5 6 0 9 6 9s11-3 6-9c-2-2-2-7-6-6zm0 0-2-5m2 5q1-5 7-5-1 5-7 5z',
  arrow:'M3 12h17m-6-6 6 6-6 6',back:'M21 12H4m6-6-6 6 6 6',down:'m6 9 6 6 6-6',
  x:'m6 6 12 12M18 6 6 18',check:'m4 13 5 5L20 6',question:'M9 9a3 3 0 1 1 5 2c-2 1-2 2-2 3m0 3v.2M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0',
  mute:'M11 4 6 9H3v6h3l5 5zM16 9l6 6m0-6-6 6',volume:'M11 4 6 9H3v6h3l5 5zM15 8q4 4 0 8m3-11q7 7 0 14',
@@ -59,13 +63,16 @@ if(touchUI){
 const touchCopy=(normal,short)=>'<span class="longText">'+normal+'</span><span class="shortText">'+short+'</span>';
 
 let slot=1;
-const keyFor=i=>'arttycoon-les-save-'+i;
-try{slot=Number(localStorage.getItem('at-slot'))||1}catch{}
+// Keep earlier builds playable. Read an original slot until its first
+// neighborhood autosave, then keep the two campaigns independent.
+const keyFor=i=>'arttycoon-orchard-save-'+i;
+const slotData=i=>localStorage.getItem(keyFor(i))??localStorage.getItem('arttycoon-les-save-'+i);
+try{slot=Number(localStorage.getItem('at-orchard-slot')??localStorage.getItem('at-slot'))||1}catch{}
 let storageKey=keyFor(slot),fresh=false;
 let closingMonth=false,s=null,mode=1,custom='Side Street',selection=[],screen='',tab='',focusArt=null,fairPick=null,clockTick=0,soundOn=false,toastTimer,touring=false,lastSave=true;
 const audioBtn=()=>ib('sound',soundOn?'volume':'mute',soundOn?'Sound off':'Sound on');
 function readGame(){
-  try{const g=JSON.parse(localStorage.getItem(storageKey));return loadCampaign(g)}catch{return null}
+  try{const g=JSON.parse(slotData(slot));return loadCampaign(g)}catch{return null}
 }
 function save(){
   if(!s||screen!=='game')return;
@@ -78,7 +85,7 @@ function title(){
   leaveWorld();scrollTo(0,0);
   screen='title';forceHide();
   const old=fresh?null:readGame();
-  const hasSaves=[1,2,3].some(i=>{try{return !!localStorage.getItem(keyFor(i))}catch{return false}});
+  const hasSaves=[1,2,3].some(i=>{try{return !!slotData(i)}catch{return false}});
   app.innerHTML=`<section class="jacket">
   <div class="cover"><div class="jackethead"><div class="row">${mark}<span class="micro">Lower East Side &nbsp; / &nbsp; NYC</span></div><div class="row">${audioBtn()}${ib('help','question','How to play')}</div></div>
   <div class="coverinner">
@@ -112,13 +119,14 @@ function modal(label,t,body,opts=''){
 }
 function hide(){
   if(layer.querySelector('.required'))return;
+  if(!world&&screen==='game'&&(s.meeting||s.outing))return returnToFloor();
   closingMonth=false;
   layer.innerHTML='';tab='';ATSound.dialogue(false);app.inert=false;
   if(screen==='game')refresh();
 }
 function forceHide(){layer.innerHTML='';tab='';ATSound.dialogue(false);app.inert=false}
 const news=()=>s.inbox.filter(m=>!m.read).length;
-const currentSpeed=()=>tab||touring||world?.busy()||s.state!=='playing'||!s.firstOpen?0:s.speed;
+const currentSpeed=()=>tab||touring||s.outing||s.meeting||world?.busy()||s.state!=='playing'||!s.firstOpen?0:s.speed;
 function clocks(){
   const speed=s.speed||s.lastSpeed||1,next=speed===1?2:speed===2?4:1;
   el('clock').innerHTML=`${btn('pause',icon(currentSpeed()?'pause':'play',17),'clockbtn',`title="${currentSpeed()?'Pause':'Play'}" aria-label="${currentSpeed()?'Pause':'Play'}"`)}
@@ -141,13 +149,13 @@ function refresh(){
   let peeps=el('people');
   [...peeps.children].forEach(n=>{if(!s.visitors.some(x=>x.id===+n.dataset.id))n.remove()});
   for(let v of s.visitors){
-    if(!el('visit'+v.id))peeps.insertAdjacentHTML('beforeend',btn('talk:'+v.id,`<span class="ground"></span><span class="figure"><img alt="" src="${art('v'+v.id)}"></span><span class="nameTag">${people[v.id].name.split(' ')[0]} <b>···</b></span>`,'guest pos'+v.place,`data-id="${v.id}" id="visit${v.id}" aria-label="Speak with ${people[v.id].name}"`));
+    if(!el('visit'+v.id))peeps.insertAdjacentHTML('beforeend',btn('talk:'+v.id,`<span class="ground"></span><span class="figure">${v.id<originalBuyers?'<img alt="" src="'+art('v'+v.id)+'">':face(portrait(v.id),82)}</span><span class="nameTag">${people[v.id].name.split(' ')[0]} <b>···</b></span>`,'guest pos'+v.place,`data-id="${v.id}" id="visit${v.id}" aria-label="Speak with ${people[v.id].name}"`));
     el('visit'+v.id).title=`${people[v.id].name} · ${v.ttl} days left`;
   }
   el('floor').classList.toggle('shut',!s.open);
   el('first').innerHTML=!s.firstOpen?`<div class="openingTip">${btn('door','Open gallery '+icon('arrow'),'primary')}${btn('help','First day guide','textbtn')}</div>`:!s.open?btn('door','Reopen gallery '+icon('arrow'),'primary'):!s.visitors.length?`<div class="wait">${s.contacts.every(c=>c.lost)?'Check your mail for new business.':currentSpeed()?'Waiting for visitors…':'Time paused'}</div>`:'';
   }
-  el('nav').innerHTML=[['works','Collection'],['staff','People'],['shop','Furnish'],['mail','Mail'],['fair','Art fair'],['ledger','Ledger'],['trophy','Goals']].map(([k,t])=>btn(k,`${icon(k,23)}${touchCopy(t,k==='works'?'Art':k==='fair'?'Fair':t)}${k==='mail'&&news()?`<em>${news()}</em>`:k==='fair'&&s.fair?`<em class="used">✓</em>`:''}`,'tool')).join('');
+  el('nav').innerHTML=[['works','Collection'],['staff','People'],['shop','Furnish'],['mail','Mail'],['nearby','Nearby'],['fair','Art fair'],['ledger','Ledger'],['trophy','Goals']].map(([k,t])=>btn(k,`${icon(k,23)}${touchCopy(t,k==='works'?'Art':k==='fair'?'Fair':k==='nearby'?'Town':t)}${k==='mail'&&news()?`<em>${news()}</em>`:k==='fair'&&s.fair?`<em class="used">✓</em>`:''}`,'tool')).join('');
   if(!world){
   el('floor').classList.toggle('live',!!currentSpeed());
   el('floor').classList.toggle('late',s.day>21);
@@ -174,6 +182,7 @@ function gallery(){
   </section>`;
   mountWorld();refresh();
   if(s.meeting&&!world)fairBoard();
+  else if(s.outing&&!world)counterMenu();
   else if(s.state==='decision')story();
   else if(s.state!=='playing')report();
 }
@@ -195,8 +204,9 @@ function help(){
   modal('Guide','How to play',`<div class="guide">
   <h3>Earn a place in New York</h3><p>Finish a year with 80 reputation, six artists, 24 sales and enough cash to pay the last bill. You can renew until you qualify.</p>
   <h3>First day</h3><p>Open, select a visitor, and ask a question before you pitch. Find staff under People. Use ${touchUI?'Art':'Collection'} for exhibitions, Mail for buyers and Goals to track your progress.</p><h3>Set the pace</h3><p>Hang five works and open the door. Select a visitor to talk. The clock pauses inside panels. Closing sends your guests home. Time still passes until you pause it.</p>
-  <h3>Listen before selling</h3><p>Ask one question each visit. Keep your own notes in the conversation or under People. Cleo can add up to three observations per visitor over time. An invitation gives you another chance to ask. Push the wrong buyer and you lose them forever. A red dot records a sale. The next signed print goes up immediately.</p>
+  <h3>Listen before selling</h3><p>Ask one question per visit, plus a second after coffee. Keep your own notes in the conversation or under People. Cleo can add up to three observations per visitor over time. An invitation gives you another chance to ask. Push the wrong buyer and you lose them forever. A red dot records a sale. The next signed print goes up immediately.</p>
   <h3>Build a following</h3><p>Read mail, change the hang, and make a story choice each month. Artists join through letters or one fair by day 28. Two sales by one artist unlock two more works. Meet your monthly brief for a bonus.</p>
+  <h3>Orchard Street</h3><p>Choose ${touchUI?'Town':'Nearby'} or walk to a shop. Talk on two different days or share a treat. Show a postcard and a neighbor might follow you to the gallery. Keep your fair pass all month for one pitch and as many chats as you like.</p>
   <h3>Watch the ledger</h3><p>The artist gets half of every sale. Rent, overhead and wages post on day 30. Negative cash after settlement ends your lease, except in Sandbox.</p>
   ${touchUI?'<p class="hint">Tap the speed to cycle through 1×, 2× and 4×. Tap the date to review the bill and end a month.</p>':'<p class="hint">Space · Pause &nbsp; / &nbsp; 1, 2, 4 · Speed &nbsp; / &nbsp; O · Door &nbsp; / &nbsp; Esc · Back</p>'}</div>`);
 }
@@ -213,7 +223,7 @@ function menu(){
 function slots(){
   let body='';
   for(let i=1;i<=3;i++){
-    let old;try{old=JSON.parse(localStorage.getItem(keyFor(i)))}catch{}
+    let old;try{old=JSON.parse(slotData(i))}catch{}
     body+=`<div class="slot"><div class="grow"><div class="micro">Gallery ${i}${slot===i?' · Current':''}</div><h3>${old?esc(old.name):'Vacant'}</h3>${old?`<small>${dateText(old)} · ${balance(old)}${old.state==='bankrupt'?' · Closed':''}</small>`:''}</div>${old?btn('load:'+i,'Load','outline'):''}${btn('new:'+i,'New','outline')}</div>`;
   }
   modal('Local saves','Saved galleries',body,'small');
@@ -255,13 +265,21 @@ function talk(i){
   const expanded=!!layer.querySelector(`details[open] textarea[data-note="${i}"]`);
   if(focusArt!==null&&!s.wall.includes(focusArt))focusArt=null;
   const intro=c.bought.length?`I’m still looking at ${works[c.bought.at(-1)].name} every day. What else is here?`:p.intro;
+  const request=requestedWork(s,i);
+  if(request){
+    return modal(p.job+' · '+neighborRank(c),p.name,`<div class="identity large">${face(portrait(i),78)}<p class="quote">“There it is! I’ll take it.”</p></div>
+      <div class="wish">${img(request.id)}<div><h3>${request.name}</h3><small>${nameOf(request.a)} · ${cash(request.price/2)} to the gallery</small></div></div>
+      ${btn('wrap:'+i+':'+request.id,'Sell for '+cash(request.price)+icon('arrow'),'primary wrapOrder')}
+      ${notebook(i,expanded)}<div class="actions">${btn('dismiss','Let them browse','textbtn')}${btn('pass:'+i,'Say goodbye','textbtn')}</div>`,'speaker');
+  }
   const q=v.heard?guestReply(v):intro;
   modal(`${p.job}   /   Visit ${c.seen}`,p.name,
   `<div class="identity large">${face(portrait(i),78)}<div class="grow"><p class="quote">“${q}”</p></div></div>
-  ${!v.heard?`<div class="askBlock"><h4>One question this visit</h4>
-  ${btn('listen:'+i,asks[i]+icon('arrow',15))}
-  ${btn('ask:'+i+':art','What catches your eye?'+icon('arrow',15))}
-  ${btn('ask:'+i+':price','What are you looking to spend?'+icon('arrow',15))}</div>`:''}
+  ${c.social&&!v.heard?`<div class="recollection">${neighborMemory(s,i)||neighborStories[i].habit}</div>`:''}
+  ${!v.heard||secondQuestion(s,v)?`<div class="askBlock"><h4>${v.heard?'Over coffee · One more question':'One question this visit'}</h4>
+  ${v.topic==='pace'?'':btn('listen:'+i,asks[i]+icon('arrow',15))}
+  ${v.topic==='art'?'':btn('ask:'+i+':art','What catches your eye?'+icon('arrow',15))}
+  ${v.topic==='price'?'':btn('ask:'+i+':price','What are you looking to spend?'+icon('arrow',15))}</div>`:''}
   ${observations(i,true)}${notebook(i,expanded)}
   <h4>Recommend a work</h4><div class="wallmini">${s.wall.map(k=>{const w=works[k];return btn('offer:'+i+':'+k,`${img(k)}<small>${nameOf(w.a).split(' ')[0]}</small><b>${c.bought.includes(k)?'Owned':cash(w.price)}</b>`,focusArt===k?'chosen':'',`title="${w.name}" ${dis(c.bought.includes(k))}`)}).join('')}</div>
   ${focusArt===null?'':`<h4>${works[focusArt].name} · Your approach</h4><div class="choices compact">
@@ -269,12 +287,12 @@ function talk(i){
   <div class="actions">${btn('dismiss','Let them browse','textbtn')}${btn('pass:'+i,'Say goodbye','textbtn')}</div>`,'conversation');
 }
 function visitorRow(c,i){
-  if(!c.seen)return '';
+  if(!c.seen&&!c.social)return '';
   const p=people[i];
-  const status=c.lost?'<b class="red">Lost</b>':byId(i)?btn('talk:'+i,'Talk','outline'):s.appointment===s.month?'':btn('invite:'+i,'Invite','outline',dis(!s.open||s.visitors.length>=3));
-  return `<section class="contact"><div class="identity">${face(portrait(i))}<div class="grow"><h3>${p.name}</h3><small>${p.job} · ${c.seen} visit${c.seen===1?'':'s'}</small></div>${status}</div>
+  const status=c.lost?'<b class="red">Lost</b>':byId(i)?btn('talk:'+i,'Talk','outline'):!canInvite(c)||s.appointment===s.month?'':btn('invite:'+i,'Invite','outline',dis(!s.open||s.visitors.length>=3));
+  return `<section class="contact"><div class="identity">${face(portrait(i))}<div class="grow"><h3>${p.name}</h3><small>${p.job}${c.seen?' · '+c.seen+' visit'+(c.seen===1?'':'s'):''}</small></div>${status}</div>
   ${c.bought.length?`<div class="pastBuys"><small>Purchased</small> ${c.bought.map(k=>works[k].name).join(' · ')}</div>`:''}
-  ${observations(i)}${notebook(i)}</section>`;
+  ${neighborNote(i)}${observations(i)}${notebook(i)}</section>`;
 }
 function staffing(){
   const host=s.staff.includes(0),pending=s.leaving.includes(0),omar=s.staff.includes(1);
@@ -297,7 +315,7 @@ function peopleBook(group=0){
   if(!group)body=s.contacts.map(visitorRow).join('')||'<p>Your first visitors will appear here when you open.</p>';
   if(group===1)body=s.roster.map(i=>`<div class="entry">${face(headshot(i))}<div class="grow"><h3>${nameOf(i)}</h3><small>${artists[i].home} · ${artists[i].medium}</small><p>${artists[i].bio}</p><b>${countBy(s,i)} sold · ${countBy(s,i)>=2?'Both series unlocked':'2 sales unlock a new series'}</b></div></div>`).join('');
   if(group===2)body=staffing();
-  modal('Address book','People',`<div class="tabs">${tabs}</div>${group===0?'<p class="hint">Invite one past visitor each month while open. Keep a place free.</p>':''}${body}`);
+  modal('Address book','People',`<div class="tabs">${tabs}</div>${group===0?'<p class="hint">Invite one past visitor or familiar neighbor each month while open.</p>':''}${body}`);
 }
 function saleTabs(sold){
   return `<div class="tabs">${btn('works','Collection',sold?'':'active')}${btn('archive','Sold · '+s.sold,sold?'active':'')}</div>`;
@@ -325,6 +343,10 @@ function shop(){
 function mailbox(){
   let m=s.inbox;
   modal('Correspondence','Mail',`<p class="hint">Each buyer collects a title once. Purchase offers expire on day 30.</p>${s.stale===s.month?btn('works','These buyers need a new hang · Change works','listen'):''}`+(m.map(msg=>{
+    if(msg.type==='postcard'){
+      const text=neighborStories[msg.guest].collector.replace('{title}',works[msg.w].name);
+      return `<div class="entry">${face(portrait(msg.guest))}<div class="grow"><small>${months[(msg.m-1)%12]} ${msg.d} · Postcard</small><h3>${people[msg.guest].name}</h3><p>${text}</p></div>${img(msg.w,'stamp')}</div>`;
+    }
     let a=artists[msg.a],w=works[msg.w],studio=msg.type==='studio',expired=msg.buyer&&msg.m!==s.month;
     return `<div class="entry">${msg.buyer?img(msg.w,'stamp'):face(headshot(msg.a))}<div class="grow"><small>${months[(msg.m-1)%12]} ${msg.d} · ${['advisor','collector'].includes(msg.type)?'Purchase inquiry':studio?'Studio visit':'Consignment'}</small><h3>${msg.buyer||a.name}</h3><p>${msg.buyer?`May I reserve ${w.name} for ${cash(msg.amount)}? Your share is ${cash(msg.amount/2)}.`:studio?`Two pieces found homes. I’ve sent ${works[seriesStart(msg.a)].name} and ${works[seriesStart(msg.a)+1].name} for the next show.`:`I’d like to show my ${a.medium.toLowerCase()} work on Orchard Street. Can you cover ${cash(freight)} for freight?`}</p></div>
     ${msg.done?'<b>Accepted</b>':expired?'<small>Expired</small>':studio?btn('works','View','outline'):btn('accept:'+msg.id,msg.buyer?'Sell':'Sign','outline',dis(!msg.buyer&&!cover(s,freight)))}</div>`;
@@ -332,10 +354,16 @@ function mailbox(){
   for(const t of m)t.read=true;save();
 }
 function fairStart(){
-  modal('Art fair   /   '+months[(s.month-1)%12],fairs[(s.month-1)%12],`<img class="sceneImg" src="${art('s4')}" alt="A busy art fair"><p>${s.fair?'You attended this month’s fair. The next fair opens on day 1.':s.day>28?'There isn’t time to travel. Book by day 28 next month.':'Close the gallery for two days. You have time for one pitch. Read the artist’s cues and make an offer.'}</p>
-  ${s.fair||s.day>28?'':btn('attend','Attend · $450 '+icon('arrow'),'primary',dis(!cover(s,fairFee)))}`);
+  if(s.meeting)return fairBoard();
+  const returning=s.fair,late=s.day>28;
+  const line=returning?
+    `Your pass is good through day 30. ${s.fairPitched?'You’ve used your pitch. The booths and visitors are still here.':'You still have one artist pitch.'} Returning closes the gallery and sends visitors home.`:
+    late?'Book by day 28 next month.':'Close the gallery for two days. Talk to visitors, browse the booths and pitch one artist. Come back free all month.';
+  modal('Art fair   /   '+months[(s.month-1)%12],fairs[(s.month-1)%12],`<img class="sceneImg" src="${art('s4')}" alt="A busy art fair"><p>${line}</p>
+  ${returning?btn('reenter','Return to fair · Free '+icon('arrow'),'primary'):late?'':btn('attend','Attend · $450 '+icon('arrow'),'primary',dis(!cover(s,fairFee)))}`);
 }
 function prepareFair(){
+  fairCrowd(s);
   const eligible=artists.map((a,i)=>i).filter(i=>!s.roster.includes(i));
   const all=eligible.length===0;
   if(!s.booths||s.boothMonth!==s.month){
@@ -349,15 +377,34 @@ function prepareFair(){
 }
 function fairBoard(){
   const all=prepareFair();
-  modal(fairs[(s.month-1)%12],all?'Book a talk':'Meet the artists',`<p>${all?'Your roster is complete. Host a talk for reputation and a collector introduction.':'One pitch today. Choose an artist to hear their story.'}</p><div class="booths">${s.booths.map(i=>btn((world?'booth:':'meet:')+i,`${face(headshot(i),80)}<h3>${nameOf(i)}</h3><small>${artists[i].medium}</small>`)).join('')}</div>
-  ${world?btn('dismiss','Walk the fair','textbtn'):btn('exitfair','Leave without pitching','textbtn')}`,world?'':'required');
+  const line=s.fairPitched?'Pitch used · Come and go all month':all?'Book one artist talk for a collector introduction.':'One artist pitch · Unlimited conversations';
+  modal(fairs[(s.month-1)%12],'Around the fair',`<p>${line}</p><div class="booths">${s.booths.map(i=>btn((world?'booth:':'meet:')+i,`${face(headshot(i),64)}<h3>${nameOf(i)}</h3><small>${artists[i].medium}</small>`)).join('')}</div>
+  ${fairPassport()}<h4>On the floor</h4>${neighborList()}
+  <div class="actions">${world?btn('dismiss','Walk the fair','textbtn'):''}${btn('exitfair','Leave fair','outline')}</div>`,world?'fairGuide':'fairGuide required');
 }
 function meet(i){
-  let a=artists[i],j=firstWork(i);
+  if(!s.meeting||!s.booths.includes(i))return;
+  const a=artists[i],j=firstWork(i),talked=s.fairConvos?.[i]===s.month;
   let opts=pitches.map((t,k)=>[k,t]);opts=opts.slice(i%3).concat(opts.slice(0,i%3));
-  modal(a.medium+'   /   '+a.home,a.name,`<div class="duo">${img(j)}${img(j+1)}</div><p>${a.bio}</p><p class="quote">“${a.quote}”</p>${i>=8?'<p class="echo">'+personalPitch[a.want]+'</p>':''}<div class="choices compact">${opts.map(([k,t])=>btn('pitchFair:'+i+':'+k,t+icon('arrow',17))).join('')}</div> ${btn(world?'dismiss':'fairboard','See other booths','textbtn')}`,world?'speaker':'required');
+  const detail=talked?`<p class="echo">“${fairReplies[i]}”</p>${fairPassport()}`:btn('artistChat:'+i,'What would make a good show?'+icon('arrow',17),'listen');
+  modal(a.medium+'   /   '+a.home,a.name,`<div class="duo">${img(j)}${img(j+1)}</div><p>${a.bio}</p><p class="quote">“${a.quote}”</p>${detail}
+   ${s.fairPitched?'<p class="hint">You’ve made your pitch this month.</p>':`<h4>Use your pitch</h4><div class="choices compact">${opts.map(([k,t])=>btn('pitchFair:'+i+':'+k,t+icon('arrow',17))).join('')}</div>`}
+   ${btn('fairboard',icon('back',16)+' Fair guide','textbtn')}`,world?'speaker':'required');
 }
-
+function pitchArtist(i,j){
+  if(!s.meeting||s.fairPitched||!s.booths.includes(i)||!pitches[j])return;
+  const a=artists[i],ok=a.want===j,alumni=s.roster.includes(i);
+  s.fairPitched=true;
+  if(ok){
+    if(alumni){order(s,'collector');reputation(s,3)}else signArtist(s,i,true);
+    ATSound.play('win');
+  }
+  refresh();
+  modal('Art fair',ok?(alumni?'A full audience':'New artist'):'Another time',
+    `<div class="identity">${face(headshot(i),84)}<p class="quote">“${ok?a.yes:'I was hoping for something else. Let’s talk at the next fair.'}”</p></div>
+     <p>${ok?(alumni?'A collector has written to you.':a.name+' joins your gallery · +3 reputation'):'Pitch used for this month.'}</p>
+     ${btn(world?'dismiss':'fairboard','Keep exploring '+icon('arrow'),'primary')}${btn('exitfair','Back to gallery','textbtn')}`,world?'small':'small required');
+}
 
 function ledger(){
   const sales=total(s.log.filter(x=>x.category==='Sales').map(x=>x.value));
@@ -434,7 +481,7 @@ function housekeep(){
   bonus();refresh();if(s.state==='decision')story();else if(s.state!=='playing')report();
 }
 function setSlot(i){
-  slot=i;storageKey=keyFor(i);try{localStorage.setItem('at-slot',String(i))}catch{}
+  slot=i;storageKey=keyFor(i);try{localStorage.setItem('at-orchard-slot',String(i))}catch{}
 }
 function switchGame(action,i){
   setSlot(i);s=readGame();
@@ -462,7 +509,7 @@ function act(a){
   if(k==='slots'||k==='restart'){slots();return}
   if(k==='load'){switchGame('load',i);return}
   if(k==='new'){
-    let occupied=false;try{occupied=!!localStorage.getItem(keyFor(i))}catch{}
+    let occupied=false;try{occupied=!!slotData(i)}catch{}
     if(occupied){modal('Gallery '+i,'Replace this save?',`<p>Your previous gallery will be replaced when you hang the new show.</p>${btn('replaceSave:'+i,'Start a new gallery','primary')}${btn('slots','Back','textbtn')}`,'small');return}
     switchGame('new',i);return
   }
@@ -480,6 +527,7 @@ function act(a){
   }
   if(k==='hang'&&selection.length===5){s=startGame(mode,custom,selection);fresh=false;gallery();ATSound.play('open');return}
   if(!s||screen!=='game')return;
+  if(outingAction(k,args,i,j))return;
   if(k==='menu'){menu();return}
   if(k==='controls'){controls3D();return}
   if(k==='changeView'){classicSession=!!world;leaveWorld();gallery();return}
@@ -492,7 +540,7 @@ function act(a){
     if(!v||!s.staff.includes(1)||s.staffSales>=2||!(v.heard||v.daysWithHost>=2))return;
     const w=s.wall.map(id=>works[id]).find(w=>compatible(s,i,w));
     if(w){
-      s.staffSales++;s.contacts[i].bought.push(w.id);recordSale(s,w.id,w.price,'Omar for '+people[i].name,true);
+      s.staffSales++;s.contacts[i].bought.push(w.id);recordSale(s,w.id,w.price,'Omar for '+people[i].name,true,i);
       depart(s,i);bonus();refresh();ATSound.play('sale');
       outcome('Sold',people[i].name+' chose '+w.name+'.',cash(w.price/2)+' to the gallery',img(w.id,'keepsake'))
     }else outcome('No sale','“I’ll let them keep looking.”','Try a different hang while they’re here.');
@@ -533,8 +581,15 @@ function act(a){
   if(k==='listen'||k==='ask'){listen(s,i,k==='ask'?args[1]:'pace');talk(i);return}
   if(k==='offer'){focusArt=j;talk(i);requestAnimationFrame(()=>{const v=layer.querySelector('.inside');if(!v)return;const choices=v.querySelector('.choices');if(choices&&touchUI)choices.scrollIntoView({block:'nearest'});else v.scrollTop=v.scrollHeight});return}
   if(k==='pass'){depart(s,i);hide();return}
-  if(k==='pitch'){
-    let o=pitch(s,i,j,l);if(!o)return hide();
+  if(k==='ribbon'){
+    if(pinRibbon(s,i)){ATSound.play('win');refresh()}
+    return fairBoard();
+  }
+  if(k==='ballot')return ballot();
+  if(k==='biscuit')return biscuit();
+  if(k==='pitch'||k==='wrap'){
+    if(k==='wrap'&&requestedWork(s,i)?.id!==j)return;
+    let o=pitch(s,i,j,k==='wrap'?people[i].style:l);if(!o)return hide();
     if(o[0]==='Sold'){
       s.direct=(s.direct||0)+1;
       if(s.direct%3===0){
@@ -564,13 +619,12 @@ function act(a){
   if(k==='fair')return fairStart();
   if(k==='attend'){if(attend(s)){ATSound.play('fair');bonus();prepareFair();forceHide();refresh();if(!world)fairBoard()}return}
   if(k==='fairboard')return fairBoard();
-  if(k==='exitfair'){s.meeting=false;forceHide();refresh();return}
-  if(k==='meet')return meet(i);
-  if(k==='pitchFair'&&s.meeting){
-    const a=artists[i];let ok=a.want===j,alumni=s.roster.includes(i);s.meeting=false;
-    if(ok){if(alumni){order(s,'collector');reputation(s,3)}else signArtist(s,i,true);ATSound.play('win')}
-    forceHide();refresh();outcome(ok?(alumni?'A full audience':'New artist'):'Another time',ok?'“'+a.yes+'”':'“I was hoping for something else. Let’s talk at the next fair.”',ok?(alumni?'A new collector has written to you.':`${a.name} joins your gallery · +3 reputation`):'The fair returns next month.',face(headshot(i),100),ok?'works':'dismiss',ok?'View collection':'Back to gallery');return
+  if(k==='artistChat'&&s.meeting&&s.booths.includes(i)){
+    (s.fairConvos??={})[i]=s.month;
+    meet(i);return;
   }
+  if(k==='meet')return meet(i);
+  if(k==='pitchFair')return pitchArtist(i,j);
   if(k==='story')return story();
   if(k==='choice'){
     const t=chapters[s.month-1];if(!choose(s,i))return;
@@ -618,7 +672,7 @@ document.addEventListener('keydown',e=>{
   if(e.target.tagName==='TEXTAREA')return;
   if(e.target.tagName==='INPUT'){if(e.key==='Enter')act('start');return}
   if(tab||screen!=='game'||touring)return;
-  const key={' ':'pause','1':'speed:1','2':'speed:2','4':'speed:4',o:'door',m:'mail',f:'fair',l:'ledger',c:'works',g:'goal'}[e.key.toLowerCase()];
+  const key={' ':'pause','1':'speed:1','2':'speed:2','4':'speed:4',o:'door',m:'mail',n:'nearby',f:'fair',l:'ledger',c:'works',g:'goal'}[e.key.toLowerCase()];
   if(key){e.preventDefault();act(key)}
 });
 document.addEventListener('visibilitychange',()=>{ATSound.pause(document.hidden);if(document.hidden)save();clockTick=performance.now()});
@@ -655,7 +709,7 @@ function mountWorld(){
      motion:()=>motion,blocked:()=>!!tab||touring||screen!=='game'||s.state!=='playing',
      work:id=>({...works[id],artist:artists[works[id].a].name}),
      first:firstWork,artist:nameOf,guest:i=>people[i].name,employee:i=>staff[i].name,
-     faceUrl:i=>art('p'+portrait(i)),image:i=>art('w'+i),itemName:i=>fixtures[i].name,
+     face:i=>face(portrait(i),43),neighbors:()=>aroundTown(s),placeLabel:locationLabel,image:i=>art('w'+i),itemName:i=>fixtures[i].name,
      fairName:()=>fairs[(s.month-1)%12],price:i=>cash(fixtures[i].cost),notify:toast,clock:clocks,
      run:sceneAction,save,
      buy:i=>{if(!cover(s,fixtures[i].cost)){toast('Not enough cash.');return false}fixture(s,i);return s.items.includes(i)},
@@ -683,7 +737,7 @@ function sceneAction(command){
  if(kind==='sculpture'){
    return outcome('The long way home','A single line doubles back on itself, like the train you take to the end of the line.', 'Cast bronze on limestone · +1 reputation per floor sale',`<img class="keepsake" src="${art('d3')}" alt="">`);
  }
- if(kind==='exitfair')return modal('Art fair','Leave the fair?',`<p>You’ll have to wait until next month to make another pitch.</p>${btn('exitfair','Leave fair','primary')}${btn('dismiss','Keep exploring','textbtn')}`,'small');
+ if(kind==='exitfair')return modal('Art fair','Leave the fair?',`<p>Your pass lets you return free this month.</p>${btn('exitfair','Leave fair','primary')}${btn('dismiss','Keep exploring','textbtn')}`,'small');
  if(kind==='story'&&!pendingStory(s))return journal();
  act(command)
 }
@@ -698,7 +752,7 @@ function controls3D(){
  <h3>Walk the floor</h3><p>Use WASD or the thumbstick. Drag or use the arrow keys to turn, scroll to zoom and hold Shift to run. Click the floor to walk there. C centers your camera. Press R to return to the entrance.</p>
  <h3>Meet people</h3><p>Walk up and press E, or select a person to approach them. Use their portrait to find them across the room. Try the art, mail desk and front door, too.</p>
  <h3>Build</h3><p>Press B to switch views. Open Furnish to add a piece. Select a numbered print to create a freestanding wall. Rehang sends it back. Drag it into place, R to rotate, Enter to confirm, Esc to cancel. Time pauses while building.</p>
- <h3>Head outside</h3><p>Walk through the glass doors to Orchard Street. The red sign takes you to this month’s fair.</p></div>${btn('help','Gallery guide '+icon('arrow'),'listen')}`);
+ <h3>Head outside</h3><p>Walk through the glass doors to Orchard Street. Find a shop on either side of the gallery, or choose Nearby. The red sign takes you to the fair.</p></div>${btn('help','Gallery guide '+icon('arrow'),'listen')}`);
 }
 function assistantChat(i){
  const a=staff[i],intro=i===0?'I keep my notes by the front desk. Who do you want to hear about?':s.staffSales<2?'Give me an introduction. I can follow up before they head out.':'That’s both sales for this month. Let’s look at the numbers.';

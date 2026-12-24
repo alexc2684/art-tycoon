@@ -6,7 +6,9 @@ const uri=(n,mime)=>'data:'+mime+';base64,'+fs.readFileSync(dir+n).toString('bas
 let pack={};for(const x of fs.readdirSync(dir+'art'))if(/\.(jpg|png)$/.test(x)){
   pack[path.parse(x).name]=uri('art/'+x,x.endsWith('.jpg')?'image/jpeg':'image/png')
 }
-const fonts=read('game.css').replace(/url\((art\/[a-z-]+\.woff2)\)/g,(_,url)=>'url('+uri(url,'font/woff2')+')');
+// The portrait atlas belongs in the stylesheet even for file:// builds.
+const fonts=read('game.css').replace('url(art/neighbors.png)',()=>'url('+pack.neighbors+')').replace(/url\((art\/[a-z-]+\.woff2)\)/g,(_,url)=>'url('+uri(url,'font/woff2')+')');
+delete pack.neighbors;
 const copyright=read('THREE-LICENSE.txt')+'\n'+['fraunces','dm-sans'].map(n=>read(`art/${n}-LICENSE.txt`)).join('\n');
 let page=read('index.html')
  .replace(/<link rel="manifest"[^>]*>/g,'')

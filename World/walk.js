@@ -1,5 +1,6 @@
 import * as T from 'three';
 import {venue,group,stands,shadow,barriers,boothX} from './venue.js';
+import {shopRoom} from './shops.js';
 import {person} from './person.js';
 import {FloorMap} from './path.js';
 import {furniture} from './furniture.js';
@@ -67,17 +68,22 @@ export function mount(el,api){
  renderer.toneMapping=T.NeutralToneMapping;renderer.toneMappingExposure=1.08;
  const room=venue(renderer,api);
  const {scene}=room;
+ const shops=new Map();
+ let shop=null,place=null;
+ const fairSpots=[[-3.8,.7,.6],[3.68,.1,-.6],[-5.72,2.92,1.85],[5.73,3.15,-1.85]]
+   .map(([x,z,heading])=>({x,z,heading}));
+ const entrance=()=>shop?.spawn||xz(-.76,3.75);
  const perspective=new T.PerspectiveCamera(54,1,.044,130);
  const overhead=new T.OrthographicCamera(-10,10,8,-8,.05,100);
  const picker=new T.Raycaster();
  const keys=new Set(),live=new Map(),fixtureObjs=[],tags=new Map();
  const hitTargets=[],rayObjects=[];
- let player,avatarId=-1,layout=[],floor,editing=null,plan=false,fair=null,ctxKey=null,lastSync='',lastClock=0;
+ let player,avatarId=-1,layout=[],floor,editing=null,plan=false,away=null,ctxKey=null,lastSync='',lastClock=0;
  let yaw=space.yaw||0,pitch=.165,distance=4.42,arm=distance,wx=0,wz=0,time=0,drag=null,walkTo=null,path=[],sit=null;
  let joystick=null,cam=perspective,frame=0,disposed=false,goal=null,zoom=1,lookAtActor=null,hover=null,lastSaved=0;
  let width=0,height=0,cinema=0,dirty=true;
  const savePos=()=>{
-   if(!fair&&player&&!sit){
+   if(!away&&player&&!sit){
      const p=player.root.position;space.p={x:+p.x.toFixed(3),z:+p.z.toFixed(3),f:player.root.rotation.y};space.yaw=yaw;
    }
  };
@@ -135,11 +141,11 @@ export function mount(el,api){
    return xz(0,5.75)
  }
  function spawnPlayer(reset=false){
-   let base=player&&!reset?{x:player.root.position.x,z:player.root.position.z,f:player.root.rotation.y}:fair?null:space.p;
+   let base=player&&!reset?{x:player.root.position.x,z:player.root.position.z,f:player.root.rotation.y}:away?null:space.p;
    if(player)removeActor(player);
-   const pt=safeLoc(base,fair?xz(-.76,3.75):xz(-.76,1.55));
+   const pt=safeLoc(base,away?entrance():xz(-.76,1.55));
    avatarId=space.avatar||0;player=addActor('host',avatarId,pt.x,pt.z,pt.f??PI);
-   if(reset){yaw=fair?0:space.yaw||0;pitch=.165;arm=distance;wx=wz=0}
+   if(reset){yaw=away?0:space.yaw||0;pitch=.165;arm=distance;wx=wz=0}
  }
  function addPerson(role,id,x,z,heading){
    const key=toSlot(role,id);if(live.has(key))return live.get(key);
@@ -180,10 +186,24 @@ export function mount(el,api){
  }
  function people(){
    const keep=new Set();
-   if(fair){
-     s.booths.forEach((id,j)=>{
+   const neighbors=away?api.neighbors():[];
+   if(away){
+     if(!shop)s.booths.forEach((id,j)=>{
         const a=addPerson('artist',id,boothX[j]+(j%2?.68:-.68),-2.45,j<2?.12:-.12);keep.add(a.key);
      })
+     neighbors.forEach((id,j)=>{
+       const spot=(shop?.guestSpots||fairSpots)[j];
+       const a=addPerson('guest',id,spot.x,spot.z,spot.heading);
+       if(!a.stops){
+         // Drift between a conversation spot and a display. An approach
+         // pauses this route until the player has finished talking.
+         const browse=shop?[[-3.15,.41,-1.3],[1.06,-1.58,Math.PI],[6.42,.16,1.24]]:
+           [[-2.93,-1.45,Math.PI],[2.71,-1.58,Math.PI],[-6.49,.62,-1.94],[6.49,.69,1.96]];
+         const [x,z,heading]=browse[j];
+         a.stops=[spot,{x,z,heading}];a.course=0;a.wait=4+j*2;a.heading=spot.heading;
+       }
+       keep.add(a.key);
+     });
    }else{
      for(let v of s.visitors){
        const key=toSlot('guest',v.id);
@@ -199,15 +219,17 @@ export function mount(el,api){
    }
    for(let a of [...live.values()]){
      if(keep.has(a.key))continue;
-     if(a.role==='guest'&&!fair&&s.open){
+     if(a.role==='guest'&&!away&&s.open){
        if(!a.leaving){a.leaving=1;a.v=null;setTrail(a,xz(.35,8.37));tags.get(a.key).style.display='none'}
      }else removeActor(a)
    }
-   let tagSig=fair?'fair':s.visitors.map(v=>v.id).join(',')+'/'+s.guided+'/'+s.staff.join('-');
+   const visitors=away?neighbors:s.visitors.map(v=>v.id);
+   const staff=away?[]:s.staff;
+   const tagSig=place+'/'+visitors.join(',')+'/'+s.guided+'/'+staff.join('-');
    if(faces.dataset.sig!==tagSig){
      faces.dataset.sig=tagSig;
-     faces.innerHTML=fair?'':s.visitors.map(v=>'<button title="Approach '+api.guest(v.id)+'" aria-label="Find '+api.guest(v.id)+'" data-act="talk:'+v.id+'"><img src="'+api.faceUrl(v.id)+'" alt=""><span>'+api.guest(v.id).split(' ')[0]+'</span></button>').join('')+
-       s.staff.map(i=>'<button aria-label="Find '+api.employee(i)+'" title="'+api.employee(i)+'" class="staffCall" data-room="to:staff:'+i+'"><strong>'+api.employee(i)[0]+'</strong><span>'+api.employee(i)+'</span></button>').join('');
+     faces.innerHTML=visitors.map(id=>'<button title="Approach '+api.guest(id)+'" aria-label="Find '+api.guest(id)+'" '+(away?'data-room="to:guest:':'data-act="talk:')+id+'">'+api.face(id)+'<span>'+api.guest(id).split(' ')[0]+'</span></button>').join('')+
+       staff.map(i=>'<button aria-label="Find '+api.employee(i)+'" title="'+api.employee(i)+'" class="staffCall" data-room="to:staff:'+i+'"><strong>'+api.employee(i)[0]+'</strong><span>'+api.employee(i)+'</span></button>').join('');
    }
  }
  function makeTargets(){
@@ -217,7 +239,7 @@ export function mount(el,api){
      const a={key,label,go,proxy,actor,stop,at:proxy.position};
      proxy.userData.target=a;rayObjects.push(proxy);hitTargets.push(a);
    }
-   if(!fair){
+   if(!away){
     hang.forEach(([x,z,r],j)=>{
      const o=sum({x,z},facing(r,.18));add('piece:'+j,api.work(s.wall[j]).name,'piece:'+j,o.x,2.06,o.z,2.5,2.87,.22,r,null,2.58)
     });
@@ -225,17 +247,24 @@ export function mount(el,api){
     add('story','Read the journal','story',5.8,.744,4.72,2.58,1.47,1.14,0,null,2.32);
     add('door',s.open?'Close gallery':'Open gallery','door',-1.51,1.58,6.75,1.05,1.22,.29);
     add('fair','Visit the art fair','fair',-6.4,.75,10.45,1.12,1.44,.49);
+    add('cafe','Half Moon Coffee','visit:cafe',-11,1.55,7.4,2.8,3.25,.44);
+    add('grocery','Lucky Pear Grocery','visit:grocery',11,1.55,7.4,2.8,3.25,.44);
     for(const place of layout){
       let i=place.i;if(i>=4)continue;
       add('item:'+i,['Sit on bench','Tend the ficus','Browse editions','Inspect sculpture'][i],'item:'+i,place.x,dims[i][2]*.5,place.z,...dims[i],place.r*PI/2,null,i===0||i===2?2.14:1.72)
     }
+   }else if(shop){
+     add('biscuit','Pet Biscuit','biscuit',shop.cat.x,shop.cat.y,shop.cat.z,1.12,.64,.94);
+     add('counter',place==='cafe'?'Order coffee':'Buy pears','counter',shop.counter.x,.9,shop.counter.z,5,1.95,1.3,0,null,2.45);
+     add('back','Back to gallery','home',shop.exit.x,1.5,shop.exit.z,2.65,3.15,.33);
    }else{
+     add('back','Leave fair','exitfair',0,1.5,6.58,2.65,3.15,.35);
      s.booths.forEach((id,j)=>add('stand:'+id,'Meet '+api.artist(id),'meet:'+id,boothX[j],2.13,-4.90,3.73,3.62,.31,0,null,3.08));
    }
    for(const a of live.values()){
     if(a.leaving)continue;
     const pos=a.root.position;
-    add(a.key,'Talk to '+a.label,(a.role==='guest'?'talk:':a.role==='artist'?'meet:':'assist:')+a.id,pos.x,.953,pos.z,.75,1.97,.69,0,a,2.25)
+    add(a.key,'Talk to '+a.label,(a.role==='guest'?(away?'chat:':'talk:'):a.role==='artist'?'meet:':'assist:')+a.id,pos.x,.953,pos.z,.75,1.97,.69,0,a,2.25)
    }
  }
  function updateFixtures(){
@@ -264,34 +293,47 @@ export function mount(el,api){
    }
  }
  function refreshUI(){
-   const toolbar= (fair?'f':plan?'b':'w')+'-'+!!editing+'-'+!!sit;
+   const toolbar=place+'-'+plan+'-'+!!editing+'-'+!!sit;
    if(controls.dataset.mode!==toolbar){
      controls.dataset.mode=toolbar;
-     controls.innerHTML=(fair?actionButton('booths','Booths')+actionButton('reset','Reset position')+actionButton('exitfair','Leave fair'):actionButton('walk',symbol('walk')+'Walk',plan?'':'sel')+actionButton('build',symbol('build')+'Build',plan?'sel':''))+actionButton('center',symbol('gear'),'resetCamera')+actionButton('how',symbol('help'),'help3');
+     const business=shop?actionButton('counter',place==='cafe'?'Coffee':'Pears')+actionButton('neighbors','People')+actionButton('home','Leave'):
+       actionButton('booths','Booths')+actionButton('reset','Reset position')+actionButton('exitfair','Leave fair');
+     controls.innerHTML=(away?business:actionButton('walk',symbol('walk')+'Walk',plan?'':'sel')+actionButton('build',symbol('build')+'Build',plan?'sel':''))+actionButton('center',symbol('gear'),'resetCamera')+actionButton('how',symbol('help'),'help3');
      const center=controls.querySelector('.resetCamera'),help=controls.querySelector('.help3');
      center.title=touch?'Center view':'Center camera (C)';center.setAttribute('aria-label','Center view');help.title='Controls';help.setAttribute('aria-label','Controls');
      controls.querySelector('[data-room="build"]')?.setAttribute('aria-pressed',String(plan));
      controls.querySelector('[data-room="walk"]')?.setAttribute('aria-pressed',String(!plan));
    }
-   el.classList.toggle('isPlan',plan);el.classList.toggle('editing',!!editing);el.classList.toggle('atFair',fair);
-   el.closest('.studio').classList.toggle('atFair',fair);
+   el.classList.toggle('isPlan',plan);el.classList.toggle('editing',!!editing);el.classList.toggle('atFair',away);
+   el.closest('.studio').classList.toggle('atFair',away);
    el.closest('.studio').classList.toggle('isBuilding',plan);
-   hint.innerHTML=fair?api.fairName()+' &nbsp; / &nbsp; Choose one artist':plan?'Move art or furniture · B to walk':'<b>WASD</b> Walk &nbsp; · &nbsp; Drag to look &nbsp; · &nbsp; <b>E</b> Interact';
+   hint.innerHTML=away?api.placeLabel():plan?'Move art or furniture · B to walk':'<b>WASD</b> Walk &nbsp; · &nbsp; Drag to look &nbsp; · &nbsp; <b>E</b> Interact';
    grid.visible=plan;room.visible(plan);
    cam=plan?overhead:perspective;ctxKey=null;dirty=true;
  }
  function sync(){
    if(disposed)return;
-   const changed=fair!==!!s.meeting;
+   const next=s.meeting?'fair':s.outing||'gallery';
+   const changed=next!==place;
    if(changed){
-     if(fair===false)savePos();
-     fair=!!s.meeting;plan=false;sit=null;editing=null;stop();bar.innerHTML='';buildLine.visible=false;
+     if(away===false)savePos();
+     place=next;away=place!=='gallery';
+     if(shop)shop.root.visible=false;
+     shop=null;
+     if(s.outing){
+       if(!shops.has(place)){
+         const made=shopRoom(place);scene.add(made.root);shops.set(place,made);
+       }
+       shop=shops.get(place);shop.root.visible=true;
+     }
+     clearKeys();hover=null;lookAtActor=null;
+     plan=false;sit=null;editing=null;stop();bar.innerHTML='';buildLine.visible=false;
      for(const unit of [...live.values()])removeActor(unit);
    }
    layout=storedLayout(s);
-   const k=JSON.stringify(layout)+fair;
+   const k=JSON.stringify(layout)+place;
    if(k!==lastSync){
-     lastSync=k;hang=hangs(layout);viewTargets=sitelanes(hang);floor=newFloor(fair,layout);updateFixtures();
+     lastSync=k;hang=hangs(layout);viewTargets=sitelanes(hang);floor=shop?new FloorMap(shop.collision.bounds,shop.collision.obstacles):newFloor(away,layout);updateFixtures();
      for(const a of live.values()){
        const p=a.root.position,safe=safeLoc(p,xz(0,4));if(safe!==p)p.set(safe.x,0,safe.z);
        if(a.role==='guest'&&a.v){
@@ -300,7 +342,7 @@ export function mount(el,api){
      }
    }
    if(!player||avatarId!==space.avatar||changed)spawnPlayer(changed);
-   room.sync(s);people();makeTargets();refreshUI();
+   room.sync(s);if(shop)room.main.visible=false;people();makeTargets();refreshUI();
  }
 
 
@@ -314,12 +356,12 @@ export function mount(el,api){
    if(editing)cancelPlace();
    stop();stand();clearKeys();hover=null;lookAtActor=null;
    if(plan)setPlan(false);
-   const base=fair?xz(-.76,3.75):xz(0,5.65);
+   const base=away?entrance():xz(0,5.65);
    const free=[base,xz(.5,4.85),xz(-.45,5.2),xz(0,5.98)].find(pos=>floor.clear(pos.x,pos.z,R)&&![...live.values()].some(a=>dist(pos,a.root.position)<.75));
    const at=free||safeLoc(base,xz(0,5.8));
    player.root.position.set(at.x,0,at.z);player.root.rotation.y=PI;
    yaw=0;pitch=.165;distance=arm=4.42;ctxKey=null;
-   savePos();api.save();api.clock();api.notify(fair?'Back in the center aisle':'Back at the entrance')
+   savePos();api.save();api.clock();api.notify(away&&!shop?'Back in the center aisle':'Back at the entrance')
  }
  function stand(){
    if(!sit)return;
@@ -364,7 +406,10 @@ export function mount(el,api){
    goal=key;walkTo=key;
    marker.position.set(path.at(-1).x,.044,path.at(-1).z);marker.visible=true;ctxKey=null;
  }
- function sameRoom(a,b){return fair||b.z>6.57&&b.z<7.46||((a.z>7)===(b.z>7))}
+ function sameRoom(a,b){
+   const doorway=p=>Math.abs(p.x)<2.4&&p.z>6.57&&p.z<7.46;
+   return away||doorway(a)||doorway(b)||((a.z>7)===(b.z>7));
+ }
  function go(p){
    if(!p)return;
    stop();stand();
@@ -459,7 +504,10 @@ export function mount(el,api){
        if(a.heading!==undefined)turn(a,a.heading,dt);
        a.wait-=dt;
        if(a.wait<=0){
-         if(a.role==='guest'&&a.v)routeGuest(a,a.v);
+         if(a.stops){
+           const dest=a.stops[++a.course%a.stops.length];
+           setTrail(a,dest);a.heading=dest.heading;a.wait=5+a.id%4;
+         }else if(a.role==='guest'&&a.v)routeGuest(a,a.v);
          if(a.role==='staff'){
            const course=a.id?[xz(4.1,-1),xz(5.9,-3.37),xz(5.6,2.56)]:[xz(-4.7,-1.51),xz(-5.8,-3.48),xz(-4.78,2.42)];
            const pt=course[a.course++%course.length];setTrail(a,safeLoc(pt,xz(1.9,3.1),.30));a.wait=5.5;a.heading=a.id?-1.66:1.66;
@@ -481,13 +529,13 @@ export function mount(el,api){
    for(let a of hitTargets){
      const d=dist(a.at,p);
      if(d>a.stop||!sameRoom(a.at,p)||a.actor?.leaving)continue;
-     const score=d-(a.actor?.31:0)-.5*Math.cos(look(p,a.at)-(PI-yaw));
+     const score=d-(a.actor?.31:a.key==='biscuit'?.43:0)-.5*Math.cos(look(p,a.at)-(PI-yaw));
      if(score<low){low=score;out=a}
    }
    return out;
  }
  function updateLabels(){
-   const viewport=width-(fair?35:width<680?48:92);
+   const viewport=width-(width<680?48:92);
    let parked=[];
    pins.forEach((b,i)=>{
      if(!plan||editing||api.blocked()){b.style.display='none';return}
@@ -523,9 +571,9 @@ export function mount(el,api){
    else if(plan){key='plan';label=actionButton('shop','+ Furnish','floorPrompt')}
    else if(a){key='hover'+a.key;label=actionButton('to:'+a.key,(near===a?'<kbd>E</kbd> ':symbol('pin'))+api.esc(a.label),'floorPrompt')}
    else if(near){key='near'+near.key+near.label;label=actionButton('to:'+near.key,'<kbd>E</kbd> '+api.esc(near.label),'floorPrompt')}
-   else if(!s.open&&!fair){key='open';label=actionButton('open',s.firstOpen?'Reopen gallery':'Open gallery','floorPrompt prime')}
+   else if(!s.open&&!away){key='open';label=actionButton('open',s.firstOpen?'Reopen gallery':'Open gallery','floorPrompt prime')}
    const first=s.visitors[0];
-   faces.classList.toggle('introduce',!!first&&!s.guided&&!plan&&!goal&&!near&&!fair&&!api.blocked()&&tags.get('guest:'+first.id)?.style.display==='none');
+   faces.classList.toggle('introduce',!!first&&!s.guided&&!plan&&!goal&&!near&&!away&&!api.blocked()&&tags.get('guest:'+first.id)?.style.display==='none');
    if(ctxKey!==key){ctxKey=key;action.innerHTML=label;if(touch)action.querySelector('kbd')?.remove()}
  }
  function repositionCamera(dt){
@@ -546,13 +594,13 @@ export function mount(el,api){
    let cap=d;
    const limit=(p0,dir0,min,max)=>{if(Math.abs(dir0)>.0001)cap=Math.min(cap,((dir0>0?max:min)-p0)/dir0)};
    limit(target.y,dir.y,.42,4.24);
-   if(!fair&&Math.abs(target.x)<.91&&Math.abs(target.x+dir.x*cap)<1.08&&p.z>4.4){limit(target.z,dir.z,-6.36,18.9)}else if(p.z<7.02||fair){
+   if(!away&&Math.abs(target.x)<.91&&Math.abs(target.x+dir.x*cap)<1.08&&p.z>4.4){limit(target.z,dir.z,-6.36,18.9)}else if(p.z<7.02||away){
      limit(target.x,dir.x,-8.57,8.57);limit(target.z,dir.z,-6.34,6.59);
      limit(target.x-target.z,dir.x-dir.z,-30,11.98);limit(-target.x-target.z,-dir.x-dir.z,-30,11.98);
    }else limit(target.z,dir.z,7.28,18.9);
    // Stop the camera before a portable wall can hide the player.
    for(const divider of layout){
-     if(fair||divider.i<4)continue;
+     if(away||divider.i<4)continue;
      const block=boxOf(divider);
      for(let q=.05;q<cap;q+=.08){
        let p0={x:target.x+dir.x*q,z:target.z+dir.z*q};
@@ -570,7 +618,7 @@ export function mount(el,api){
 
 
  function setPlan(value){
-   if(fair)return;
+   if(away)return;
    stop();stand();hover=null;
    if(editing)cancelPlace();
    if(plan!==value){zoom=1;panX=panZ=0}plan=value;player.root.visible=true;
@@ -600,7 +648,7 @@ export function mount(el,api){
    updateFixtures()
  }
  function beginPlace(i){
-   if(fair||!dims[i])return;
+   if(away||!dims[i])return;
    setPlan(true);
    editing={...(layout.find(e=>e.i===i)||defaults(i))};
    const buy=i<4&&!s.items.includes(i);
@@ -610,7 +658,7 @@ export function mount(el,api){
  function cancelPlace(){
    bar.innerHTML='';editing=null;buildLine.visible=false;updateFixtures();refreshUI();api.clock()
  }
- function place(){
+ function confirmPlacement(){
    if(!editing||!editing.valid)return;
    const {i,x,z,r}=editing;
    if(i<4&&!s.items.includes(i)&&!api.buy(i))return;
@@ -747,6 +795,7 @@ export function mount(el,api){
    if(k==='how')return api.run('controls');
    if(k==='open')return api.run('door');
    if(k==='shop')return api.run('shop');
+   if(['home','neighbors','counter'].includes(k))return api.run(k);
    if(k==='booths')return api.run('fairboard');
    if(k==='exitfair')return api.run('exitfair');
    if(k==='restore'&&editing&&editing.i>=4){
@@ -756,7 +805,7 @@ export function mount(el,api){
    if(k==='stop')return stop();
    if(k==='stand')return stand();
    if(k==='rotate'&&editing){editing.r=(editing.r+1)%4;checkPlace();return}
-   if(k==='place')return place();
+   if(k==='place')return confirmPlacement();
  }
  function clickControl(e){
    const b=e.target.closest('[data-room]');if(!b)return;
@@ -775,12 +824,12 @@ export function mount(el,api){
    }else if(key==='r'&&!editing)recover();
    else if(key==='b'||key==='v')setPlan(!plan);
    else if(key==='e'&&!editing){
-     if(sit)stand();else if(closest())interact(closest());else if(plan)api.run('shop');else if(!s.open&&!fair)api.run('door');else api.notify('Move closer, or select a person or work.');
+     if(sit)stand();else if(closest())interact(closest());else if(plan)api.run('shop');else if(!s.open&&!away)api.run('door');else api.notify('Move closer, or select a person or work.');
    }else if(key==='r'&&editing)cmd('rotate');
-   else if(key==='enter'&&editing)place();
+   else if(key==='enter'&&editing)confirmPlacement();
    else if(key==='c')cmd('center');
    else if(key==='?'||key==='h')cmd('how');
-   else if(fair){if(key==='escape')cmd('booths')}
+   else if(away){if(key==='escape')cmd(shop?'neighbors':'booths')}
    else if(editing){}
    else handled=false;
    if(handled){e.preventDefault();e.stopImmediatePropagation()}
@@ -816,13 +865,14 @@ export function mount(el,api){
    if(!blocked)lookAtActor=null;
    paused=blocked;
    if(!blocked&&!plan)time+=dt;
-   const move=(!blocked&&!plan&&(fair||s.speed>0&&s.open));
+   const move=(!blocked&&!plan&&(away||s.speed>0&&s.open));
    let delta=0;
    if(!blocked&&!editing)delta=updatePlayer(dt);
    player.animate(api.motion()?time:0,dt,delta,false,!!sit);
    for(const unit of live.values())npcStep(unit,dt,move);
    const insideDoor=[player,...live.values()].some(a=>Math.abs(a.root.position.z-7)<1.76&&Math.abs(a.root.position.x)<1.64);
    room.update(api.motion()?time:0,dt,insideDoor);
+   if(shop)shop.update(api.motion()?time:0,dt);
    updateTargets();repositionCamera(dt);updateLabels();
    renderer.render(scene,cam);
  }
@@ -838,8 +888,8 @@ export function mount(el,api){
  sync();tick(performance.now());
  const mode=()=>plan?'plan':'walk';
  return {sync,approach,beginPlace,cancelPlace,setPlan,release,mode,recover,
-   get editing(){return editing!==null},busy:()=>plan||!!goal||fair,
-   get fair(){return fair},savePos,
+   get editing(){return editing!==null},busy:()=>plan||!!goal||away,
+   get fair(){return !!s.meeting},savePos,
    state:()=>({zoom,panX,panZ,distance,x:player.root.position.x,z:player.root.position.z,heading:player.root.rotation.y,yaw,active:goal,
      actors:[...live.values()].map(a=>[a.key,a.root.position.x,a.root.position.z]),mode:mode(),calls:renderer.info.render.calls,triangles:renderer.info.render.triangles})};
 }

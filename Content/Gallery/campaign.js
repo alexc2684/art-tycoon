@@ -25,9 +25,10 @@ function submitShow(s){
   const fee=community(s)<=s.choices.length-4?950:750;
   post(s,'Exhibition · '+assignment(s)[0],fee,'Program');reputation(s,bonusRep(s));return true;
 }
+const canInvite=c=>c.seen>0||c.social?.bond>=2;
 function invite(s,i){
   let c=s.contacts[i];
-  if(!c||!c.seen||c.lost||s.appointment===s.month||s.visitors.length>=3||s.visitors.some(v=>v.id===i))return false;
+  if(!c||!canInvite(c)||c.lost||s.appointment===s.month||s.visitors.length>=3||s.visitors.some(v=>v.id===i))return false;
   if(!s.open||!s.firstOpen)return false;
   const place=[0,1,2].find(j=>!s.visitors.some(v=>v.place===j));
   c.seen++;s.visitors.push({id:i,ttl:s.items.includes(0)?11:8,place,heard:false});s.appointment=s.month;return true;
@@ -37,8 +38,32 @@ function renderBrief(){
   return `<div class="brief"><div class="micro">Guest exhibition · ${done?'Complete':'By day 27'}</div><h3>${title}</h3><p>${desc}</p>${done?'<small>Published in the Orchard Street arts calendar.</small>':`<small>3 days closed · ${community(s)<=s.choices.length-4?'$950':'$750'} & ${bonusRep(s)} reputation</small>
   <div class="showtools">${btn('works','Arrange wall','outline')}${btn('submit',s.day>27?'Deadline passed':pass(s)?'Host show':'Hang requested works','outline',dis(!pass(s)||s.day>27))}</div>`}</div>`;
 }
-const personalPitch=[
- 'I want a say in how the work is described.','I need to know exactly when I get paid.','I’d love a roomful of people asking questions.'
+// In stable artist order. Their answers hint at the agreement they value.
+const fairReplies=[
+ 'I’ll mark up the captions myself. My mother still knows half the people behind those windows.',
+ 'Put a copy of the day’s sales in my hand before I get on the bus. My father made me promise to ask.',
+ 'My aunt wants to bring oranges. Give her a microphone for five minutes and the whole block will come.',
+ 'I need to see the names you print. Nobody on that platform agreed to sit for a portrait.',
+ 'No medical history on the wall, please. Let me give you the words for each painting.',
+ 'Our sewing circle wants to meet the people on the other side of the stitches. Can we put out chairs?',
+ 'A day’s delay on a check costs me a night of rendering. Can we settle before I head home?',
+ 'I want to hear two strangers disagree about who left the room first. Let me ask them in person.',
+ 'Mamá has very definite views on spelling. I promised her we’d proofread everything together.',
+ 'I spend more time chasing checks than mixing paint. I need my half when the collector pays.',
+ 'Let me read the labels first. Last time a gallery called my grackle a very small crow.',
+ 'Give me an audience. My sister will show us the footwork in the paintings.',
+ 'My parents have a roofer on the way. I’d like to send them my share the night we sell.',
+ 'I’ll bring fabric. People can ask me things while we unpick a seam.',
+ 'Could we put the youth studio on a panel? The kids have better questions than the critics.',
+ 'I want to get the street names right. Send the wall text over before you print it.',
+ 'Let the kids run a Q and A. They know all the weeds by their proper names.',
+ 'I’d like the last word on the captions. There’s only so much of my grandmother’s life that’s mine to share.',
+ 'The repair club’s landlord won’t take a ceramic clock. I need my cut at closing time.',
+ 'I promised the young printers a crowd. They’re practicing their answers on the train.',
+ 'I bring the broken tiles home by the pound. I need a clear split and a date on the receipt.',
+ 'I need the money by the time I catch the last ferry. Half on the day would do it.',
+ 'My grandmother’s handwriting belongs beside those flowers. Can I choose what goes on the wall?',
+ 'Give me a roomful of people and one light switch. I’ll tell them what happens when the lights come on.'
 ];
 function tourPage(at=0){
   const id=s.wall[at],w=works[id],a=artists[w.a];

@@ -10,7 +10,8 @@ const clients=[
  [5,0,3,8,4,0],[2,3,4,9,0,1,true],[3,0,0,6,2,2],[4,6,0,1,1,3],
  [2,1,0,10,0,0],[7,4,0,1,3,5],[5,5,1,5,1,2],[7,3,4,11,2,4],
  [5,2,5,3,0,1,true],[2,0,0,12,0,0],[3,3,0,13,1,5],[0,1,2,6,3,3],
- [3,7,2,5,4,0],[2,7,0,14,0,5],[5,8,4,6,2,4],[3,1,0,9,2,5,true]
+ [3,7,2,5,4,0],[2,7,0,14,0,5],[5,8,4,6,2,4],[3,1,0,9,2,5,true],
+ [0,3,1,6,3,3,true],[2,1,0,11,0,1],[6,4,0,13,2,2],[4,5,0,7,1,5]
 ];
 const makers=[
  [3,3,0,8,1,5],[2,1,0,7,0,4,true],[7,4,0,5,1,1],[0,1,1,6,3,2],
@@ -63,7 +64,7 @@ function mannequin(role,id){
  const isHost=role==='host',who=(isHost?hosts:role==='artist'?makers:role==='staff'?[hosts[3],clients[3]]:clients)[id];
  const [face,cut,hair,outer,bot,acc,glasses]=who;
  const skin=skinColors[face],lock=hairColors[hair],shell=coats[outer],pants=cloth[bot],accent=trim[acc];
- const slim=[2,3,4,7].includes(cut),long=slim&&cut!==4,beard=([3,5,11,22].includes(id)&&role==='guest')||(role==='artist'&&[11,15,21].includes(id))||(role==='staff'&&id===1);
+ const slim=[2,3,4,7].includes(cut),long=slim&&cut!==4,beard=([3,5,11,22,27].includes(id)&&role==='guest')||(role==='artist'&&[11,15,21].includes(id))||(role==='staff'&&id===1);
  const root=new T.Group(),joint=(name,par,x,y,z)=>{const a=new T.Group();par.add(a);a.position.set(x,y,z);a.name=name;return a};
  const hips=joint('hips',root,0,.904,0),body=joint('body',hips,0,.025,0),head=joint('head',body,0,.554,.015);
  const width=slim?.91:1;
