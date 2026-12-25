@@ -27,7 +27,7 @@ window.Bay=(()=>{
  };
  const icon=(k,w=20)=>`<svg aria-hidden="true" class="ic" width="${w}" height="${w}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="${icons[k]||icons.arrow}"/></svg>`;
  const btn=(action,text,cls='bayBtn',disabled=false,attr='')=>`<button type="button" class="${cls}" data-act="${esc(action)}" ${disabled?'disabled':''} ${attr}>${text}</button>`;
- const art=id=>window.artPack?.[id]||'art/'+id+(['d','v'].includes(id[0])||id==='alder-cover'||id.startsWith('cove-')?'.png':'.jpg');
+ const art=id=>window.artPack?.[id]||'art/'+id+(['d','v'].includes(id[0])||id==='alder-cover'?'.png':id.startsWith('cove-')?'.webp':'.jpg');
  const studies=new Map();
  function artwork(id){
   if(id<96)return art('w'+id);

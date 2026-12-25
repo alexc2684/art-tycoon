@@ -19,8 +19,13 @@ function finish(base,wood=false){
  return new T.MeshStandardMaterial({map:t,color:base,roughness:.94})
 }
 function artTexture(src){
- const t=new T.TextureLoader().load(src);
- t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;return t
+ // Keep cream paper on the wall until the texture is decoded. An
+ // incomplete WebGL texture otherwise appears as solid black.
+ const t=texture(2,2,(ctx,w,h)=>{ctx.fillStyle='#f4e4c9';ctx.fillRect(0,0,w,h)});
+ const image=new Image();
+ image.onload=()=>{t.image=image;t.needsUpdate=true};
+ image.src=src;
+ return t
 }
 function framed(parent,x,y,z,index,side,api){
  const g=group(parent,x,y,z),border=side+.17;
@@ -77,7 +82,7 @@ export function makeRoom(scene,api){
  const n=api.state.capacity,half=n<=3?3.62:n===4?4.86:5.88,back=-3.18,front=3.35,high=3.56;
  const floor=group(scene),roof=group(scene),props=group(scene),frontWall=group(scene);
  const walls=finish(0xfff1d2),boards=finish(0xe0ab79,true);
- const view=new T.MeshBasicMaterial({map:artTexture(window.artPack?.['cove-bay']||'art/cove-bay.png'),toneMapped:false});
+ const view=new T.MeshBasicMaterial({map:artTexture(window.artPack?.['cove-bay']||'art/cove-bay.webp'),toneMapped:false});
  const lumber=new T.MeshStandardMaterial({color:0xa67048,roughness:.88});
  // Each oak plank has its own seam and alternating butt joints.
  box(floor,oak,0,-.058,.03,2*half,.07,6.76);
