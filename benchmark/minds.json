@@ -1,0 +1,2486 @@
+{
+ "0": {
+  "personality": {
+   "introversion": 0.72,
+   "curiosity": 0.66,
+   "status": 0.28,
+   "openness": 0.81
+  },
+  "motivations": {
+   "discovery": 0.92,
+   "friendship": 0.72,
+   "prestige": 0.18,
+   "investment": 0.34
+  },
+  "emotion": {
+   "mood": 0.74,
+   "excitement": 0.68,
+   "boredom": 0.12,
+   "frustration": 0.11
+  },
+  "peer": 54,
+  "tie": "Her students once performed a short set at the radio station.",
+  "peerTrust": 0.78
+ },
+ "1": {
+  "personality": {
+   "introversion": 0.35,
+   "curiosity": 0.91,
+   "status": 0.82,
+   "openness": 0.62
+  },
+  "motivations": {
+   "discovery": 0.64,
+   "friendship": 0.28,
+   "prestige": 0.93,
+   "investment": 0.88
+  },
+  "emotion": {
+   "mood": 0.61,
+   "excitement": 0.55,
+   "boredom": 0.24,
+   "frustration": 0.15
+  },
+  "peer": 13,
+  "tie": "They compare provenance habits after difficult institutional acquisitions.",
+  "peerTrust": 0.87
+ },
+ "2": {
+  "personality": {
+   "introversion": 0.22,
+   "curiosity": 0.58,
+   "status": 0.96,
+   "openness": 0.54
+  },
+  "motivations": {
+   "discovery": 0.55,
+   "friendship": 0.36,
+   "prestige": 0.91,
+   "investment": 0.76
+  },
+  "emotion": {
+   "mood": 0.82,
+   "excitement": 0.71,
+   "boredom": 0.08,
+   "frustration": 0.09
+  },
+  "peer": 81,
+  "tie": "They once negotiated a hotel lobby placement over a single lunch.",
+  "peerTrust": 0.82
+ },
+ "3": {
+  "personality": {
+   "introversion": 0.64,
+   "curiosity": 0.88,
+   "status": 0.34,
+   "openness": 0.86
+  },
+  "motivations": {
+   "discovery": 0.86,
+   "friendship": 0.41,
+   "prestige": 0.24,
+   "investment": 0.39
+  },
+  "emotion": {
+   "mood": 0.58,
+   "excitement": 0.72,
+   "boredom": 0.16,
+   "frustration": 0.14
+  },
+  "peer": 11,
+  "tie": "They trade notes on how sound and image change a room.",
+  "peerTrust": 0.73
+ },
+ "4": {
+  "personality": {
+   "introversion": 0.19,
+   "curiosity": 0.74,
+   "status": 0.77,
+   "openness": 0.69
+  },
+  "motivations": {
+   "discovery": 0.76,
+   "friendship": 0.22,
+   "prestige": 0.84,
+   "investment": 0.71
+  },
+  "emotion": {
+   "mood": 0.68,
+   "excitement": 0.79,
+   "boredom": 0.11,
+   "frustration": 0.11
+  },
+  "peer": 87,
+  "tie": "They have rescued the same client installation from a late delivery.",
+  "peerTrust": 0.76
+ },
+ "5": {
+  "personality": {
+   "introversion": 0.67,
+   "curiosity": 0.62,
+   "status": 0.39,
+   "openness": 0.58
+  },
+  "motivations": {
+   "discovery": 0.84,
+   "friendship": 0.59,
+   "prestige": 0.31,
+   "investment": 0.28
+  },
+  "emotion": {
+   "mood": 0.63,
+   "excitement": 0.49,
+   "boredom": 0.21,
+   "frustration": 0.14
+  },
+  "peer": 97,
+  "tie": "They printed a union hall broadside together years ago.",
+  "peerTrust": 0.81
+ },
+ "6": {
+  "personality": {
+   "introversion": 0.54,
+   "curiosity": 0.85,
+   "status": 0.48,
+   "openness": 0.9
+  },
+  "motivations": {
+   "discovery": 0.79,
+   "friendship": 0.68,
+   "prestige": 0.61,
+   "investment": 0.35
+  },
+  "emotion": {
+   "mood": 0.57,
+   "excitement": 0.64,
+   "boredom": 0.18,
+   "frustration": 0.14
+  },
+  "peer": 86,
+  "tie": "They review community-grant artists together before the annual reception.",
+  "peerTrust": 0.84
+ },
+ "7": {
+  "personality": {
+   "introversion": 0.82,
+   "curiosity": 0.68,
+   "status": 0.12,
+   "openness": 0.6
+  },
+  "motivations": {
+   "discovery": 0.88,
+   "friendship": 0.53,
+   "prestige": 0.08,
+   "investment": 0.14
+  },
+  "emotion": {
+   "mood": 0.7,
+   "excitement": 0.73,
+   "boredom": 0.09,
+   "frustration": 0.11
+  },
+  "peer": 25,
+  "tie": "They compare tips after their café and theater shifts.",
+  "peerTrust": 0.7
+ },
+ "8": {
+  "personality": {
+   "introversion": 0.48,
+   "curiosity": 0.93,
+   "status": 0.57,
+   "openness": 0.88
+  },
+  "motivations": {
+   "discovery": 0.88,
+   "friendship": 0.54,
+   "prestige": 0.67,
+   "investment": 0.41
+  },
+  "emotion": {
+   "mood": 0.79,
+   "excitement": 0.83,
+   "boredom": 0.1,
+   "frustration": 0.1
+  },
+  "peer": 88,
+  "tie": "They co-designed a teen workshop around a screenprint installation.",
+  "peerTrust": 0.8
+ },
+ "9": {
+  "personality": {
+   "introversion": 0.31,
+   "curiosity": 0.69,
+   "status": 0.86,
+   "openness": 0.55
+  },
+  "motivations": {
+   "discovery": 0.62,
+   "friendship": 0.24,
+   "prestige": 0.89,
+   "investment": 0.96
+  },
+  "emotion": {
+   "mood": 0.64,
+   "excitement": 0.51,
+   "boredom": 0.25,
+   "frustration": 0.15
+  },
+  "peer": 89,
+  "tie": "They compared multi-site framing vendors during a headquarters refresh.",
+  "peerTrust": 0.74
+ },
+ "10": {
+  "personality": {
+   "introversion": 0.56,
+   "curiosity": 0.8,
+   "status": 0.32,
+   "openness": 0.9
+  },
+  "motivations": {
+   "discovery": 0.9,
+   "friendship": 0.76,
+   "prestige": 0.14,
+   "investment": 0.22
+  },
+  "emotion": {
+   "mood": 0.77,
+   "excitement": 0.8,
+   "boredom": 0.09,
+   "frustration": 0.1
+  },
+  "peer": 14,
+  "tie": "They host the same youth group after music sessions.",
+  "peerTrust": 0.69
+ },
+ "11": {
+  "personality": {
+   "introversion": 0.7,
+   "curiosity": 0.71,
+   "status": 0.43,
+   "openness": 0.8
+  },
+  "motivations": {
+   "discovery": 0.81,
+   "friendship": 0.84,
+   "prestige": 0.26,
+   "investment": 0.18
+  },
+  "emotion": {
+   "mood": 0.59,
+   "excitement": 0.65,
+   "boredom": 0.19,
+   "frustration": 0.14
+  },
+  "peer": 3,
+  "tie": "They trade recordings and visual references for late-night work.",
+  "peerTrust": 0.77
+ },
+ "12": {
+  "personality": {
+   "introversion": 0.44,
+   "curiosity": 0.63,
+   "status": 0.52,
+   "openness": 0.51
+  },
+  "motivations": {
+   "discovery": 0.88,
+   "friendship": 0.9,
+   "prestige": 0.16,
+   "investment": 0.2
+  },
+  "emotion": {
+   "mood": 0.72,
+   "excitement": 0.61,
+   "boredom": 0.22,
+   "frustration": 0.13
+  },
+  "peer": 19,
+  "tie": "They know each other from apprenticeship nights at the union shop.",
+  "peerTrust": 0.82
+ },
+ "13": {
+  "personality": {
+   "introversion": 0.4,
+   "curiosity": 0.94,
+   "status": 0.71,
+   "openness": 0.73
+  },
+  "motivations": {
+   "discovery": 0.71,
+   "friendship": 0.29,
+   "prestige": 0.78,
+   "investment": 0.91
+  },
+  "emotion": {
+   "mood": 0.63,
+   "excitement": 0.57,
+   "boredom": 0.17,
+   "frustration": 0.13
+  },
+  "peer": 1,
+  "tie": "They share a checklist for artist files and accession records.",
+  "peerTrust": 0.91
+ },
+ "14": {
+  "personality": {
+   "introversion": 0.21,
+   "curiosity": 0.77,
+   "status": 0.88,
+   "openness": 0.82
+  },
+  "motivations": {
+   "discovery": 0.87,
+   "friendship": 0.67,
+   "prestige": 0.61,
+   "investment": 0.31
+  },
+  "emotion": {
+   "mood": 0.85,
+   "excitement": 0.88,
+   "boredom": 0.06,
+   "frustration": 0.08
+  },
+  "peer": 8,
+  "tie": "They have put bright work above the same studio mixing desk.",
+  "peerTrust": 0.71
+ },
+ "15": {
+  "personality": {
+   "introversion": 0.82,
+   "curiosity": 0.54,
+   "status": 0.25,
+   "openness": 0.76
+  },
+  "motivations": {
+   "discovery": 0.93,
+   "friendship": 0.83,
+   "prestige": 0.12,
+   "investment": 0.17
+  },
+  "emotion": {
+   "mood": 0.48,
+   "excitement": 0.46,
+   "boredom": 0.28,
+   "frustration": 0.17
+  },
+  "peer": 21,
+  "tie": "They met through a shoreline history talk for grandchildren.",
+  "peerTrust": 0.76
+ },
+ "16": {
+  "personality": {
+   "introversion": 0.46,
+   "curiosity": 0.91,
+   "status": 0.63,
+   "openness": 0.87
+  },
+  "motivations": {
+   "discovery": 0.8,
+   "friendship": 0.69,
+   "prestige": 0.58,
+   "investment": 0.37
+  },
+  "emotion": {
+   "mood": 0.69,
+   "excitement": 0.74,
+   "boredom": 0.13,
+   "frustration": 0.12
+  },
+  "peer": 6,
+  "tie": "They edit artists’ statements together for public workshops.",
+  "peerTrust": 0.79
+ },
+ "17": {
+  "personality": {
+   "introversion": 0.24,
+   "curiosity": 0.68,
+   "status": 0.73,
+   "openness": 0.65
+  },
+  "motivations": {
+   "discovery": 0.78,
+   "friendship": 0.35,
+   "prestige": 0.86,
+   "investment": 0.64
+  },
+  "emotion": {
+   "mood": 0.7,
+   "excitement": 0.77,
+   "boredom": 0.1,
+   "frustration": 0.11
+  },
+  "peer": 22,
+  "tie": "They repair small mechanisms together at a neighborhood maker night.",
+  "peerTrust": 0.72
+ },
+ "18": {
+  "personality": {
+   "introversion": 0.38,
+   "curiosity": 0.9,
+   "status": 0.79,
+   "openness": 0.92
+  },
+  "motivations": {
+   "discovery": 0.67,
+   "friendship": 0.4,
+   "prestige": 0.9,
+   "investment": 0.58
+  },
+  "emotion": {
+   "mood": 0.64,
+   "excitement": 0.72,
+   "boredom": 0.12,
+   "frustration": 0.12
+  },
+  "peer": 7,
+  "tie": "They compare public-stairway details while walking new buildings.",
+  "peerTrust": 0.8
+ },
+ "19": {
+  "personality": {
+   "introversion": 0.3,
+   "curiosity": 0.64,
+   "status": 0.56,
+   "openness": 0.48
+  },
+  "motivations": {
+   "discovery": 0.77,
+   "friendship": 0.58,
+   "prestige": 0.44,
+   "investment": 0.2
+  },
+  "emotion": {
+   "mood": 0.61,
+   "excitement": 0.66,
+   "boredom": 0.18,
+   "frustration": 0.14
+  },
+  "peer": 85,
+  "tie": "They volunteer at the apprenticeship center on safety weekends.",
+  "peerTrust": 0.75
+ },
+ "20": {
+  "personality": {
+   "introversion": 0.62,
+   "curiosity": 0.73,
+   "status": 0.36,
+   "openness": 0.84
+  },
+  "motivations": {
+   "discovery": 0.91,
+   "friendship": 0.8,
+   "prestige": 0.18,
+   "investment": 0.26
+  },
+  "emotion": {
+   "mood": 0.75,
+   "excitement": 0.7,
+   "boredom": 0.14,
+   "frustration": 0.11
+  },
+  "peer": 82,
+  "tie": "They trade family recipes after clinic community dinners.",
+  "peerTrust": 0.68
+ },
+ "21": {
+  "personality": {
+   "introversion": 0.27,
+   "curiosity": 0.86,
+   "status": 0.69,
+   "openness": 0.78
+  },
+  "motivations": {
+   "discovery": 0.82,
+   "friendship": 0.71,
+   "prestige": 0.48,
+   "investment": 0.29
+  },
+  "emotion": {
+   "mood": 0.71,
+   "excitement": 0.78,
+   "boredom": 0.12,
+   "frustration": 0.11
+  },
+  "peer": 94,
+  "tie": "They share a school hallway project about difficult conversations.",
+  "peerTrust": 0.83
+ },
+ "22": {
+  "personality": {
+   "introversion": 0.77,
+   "curiosity": 0.57,
+   "status": 0.41,
+   "openness": 0.63
+  },
+  "motivations": {
+   "discovery": 0.74,
+   "friendship": 0.7,
+   "prestige": 0.21,
+   "investment": 0.12
+  },
+  "emotion": {
+   "mood": 0.53,
+   "excitement": 0.52,
+   "boredom": 0.24,
+   "frustration": 0.16
+  },
+  "peer": 17,
+  "tie": "They learned patient repair techniques at the same watch bench.",
+  "peerTrust": 0.8
+ },
+ "23": {
+  "personality": {
+   "introversion": 0.35,
+   "curiosity": 0.92,
+   "status": 0.65,
+   "openness": 0.72
+  },
+  "motivations": {
+   "discovery": 0.83,
+   "friendship": 0.25,
+   "prestige": 0.82,
+   "investment": 0.89
+  },
+  "emotion": {
+   "mood": 0.67,
+   "excitement": 0.76,
+   "boredom": 0.13,
+   "frustration": 0.12
+  },
+  "peer": 93,
+  "tie": "They exchange image-rights questions after production-studio commissions.",
+  "peerTrust": 0.77
+ },
+ "24": {
+  "personality": {
+   "introversion": 0.8,
+   "curiosity": 0.86,
+   "status": 0.3,
+   "openness": 0.9
+  },
+  "motivations": {
+   "discovery": 0.91,
+   "friendship": 0.66,
+   "prestige": 0.35,
+   "investment": 0.25
+  },
+  "emotion": {
+   "mood": 0.55,
+   "excitement": 0.64,
+   "boredom": 0.2,
+   "frustration": 0.15
+  },
+  "peer": 0,
+  "tie": "They trade quiet interview-room recommendations for radio pieces.",
+  "peerTrust": 0.73
+ },
+ "25": {
+  "personality": {
+   "introversion": 0.68,
+   "curiosity": 0.72,
+   "status": 0.34,
+   "openness": 0.79
+  },
+  "motivations": {
+   "discovery": 0.75,
+   "friendship": 0.78,
+   "prestige": 0.22,
+   "investment": 0.19
+  },
+  "emotion": {
+   "mood": 0.62,
+   "excitement": 0.71,
+   "boredom": 0.14,
+   "frustration": 0.13
+  },
+  "peer": 105,
+  "tie": "They met while reopening a theater and still share usher notes.",
+  "peerTrust": 0.76
+ },
+ "26": {
+  "personality": {
+   "introversion": 0.42,
+   "curiosity": 0.79,
+   "status": 0.61,
+   "openness": 0.95
+  },
+  "motivations": {
+   "discovery": 0.84,
+   "friendship": 0.51,
+   "prestige": 0.58,
+   "investment": 0.29
+  },
+  "emotion": {
+   "mood": 0.8,
+   "excitement": 0.76,
+   "boredom": 0.09,
+   "frustration": 0.09
+  },
+  "peer": 60,
+  "tie": "They compare color studies from climate and design work.",
+  "peerTrust": 0.7
+ },
+ "27": {
+  "personality": {
+   "introversion": 0.55,
+   "curiosity": 0.61,
+   "status": 0.47,
+   "openness": 0.57
+  },
+  "motivations": {
+   "discovery": 0.81,
+   "friendship": 0.89,
+   "prestige": 0.2,
+   "investment": 0.23
+  },
+  "emotion": {
+   "mood": 0.66,
+   "excitement": 0.58,
+   "boredom": 0.2,
+   "frustration": 0.13
+  },
+  "peer": 49,
+  "tie": "They coordinate practical art choices for the same apartment lobby.",
+  "peerTrust": 0.74
+ },
+ "28": {
+  "personality": {
+   "introversion": 0.32,
+   "curiosity": 0.74,
+   "status": 0.46,
+   "openness": 0.8
+  },
+  "motivations": {
+   "discovery": 0.88,
+   "friendship": 0.76,
+   "prestige": 0.12,
+   "investment": 0.19
+  },
+  "emotion": {
+   "mood": 0.78,
+   "excitement": 0.7,
+   "boredom": 0.11,
+   "frustration": 0.1
+  },
+  "peer": 82,
+  "tie": "They trade child-friendly waiting-room ideas after clinic visits.",
+  "peerTrust": 0.77
+ },
+ "29": {
+  "personality": {
+   "introversion": 0.7,
+   "curiosity": 0.67,
+   "status": 0.39,
+   "openness": 0.52
+  },
+  "motivations": {
+   "discovery": 0.86,
+   "friendship": 0.63,
+   "prestige": 0.16,
+   "investment": 0.22
+  },
+  "emotion": {
+   "mood": 0.6,
+   "excitement": 0.64,
+   "boredom": 0.2,
+   "frustration": 0.14
+  },
+  "peer": 104,
+  "tie": "They compare city signal stories at the transit staff room.",
+  "peerTrust": 0.7
+ },
+ "30": {
+  "personality": {
+   "introversion": 0.59,
+   "curiosity": 0.72,
+   "status": 0.43,
+   "openness": 0.87
+  },
+  "motivations": {
+   "discovery": 0.9,
+   "friendship": 0.81,
+   "prestige": 0.14,
+   "investment": 0.18
+  },
+  "emotion": {
+   "mood": 0.52,
+   "excitement": 0.69,
+   "boredom": 0.16,
+   "frustration": 0.14
+  },
+  "peer": 21,
+  "tie": "They share school-counselor referrals for student-facing displays.",
+  "peerTrust": 0.81
+ },
+ "31": {
+  "personality": {
+   "introversion": 0.76,
+   "curiosity": 0.48,
+   "status": 0.22,
+   "openness": 0.55
+  },
+  "motivations": {
+   "discovery": 0.71,
+   "friendship": 0.74,
+   "prestige": 0.09,
+   "investment": 0.12
+  },
+  "emotion": {
+   "mood": 0.7,
+   "excitement": 0.5,
+   "boredom": 0.31,
+   "frustration": 0.15
+  },
+  "peer": 15,
+  "tie": "They trade neighborhood delivery stories from old postal routes.",
+  "peerTrust": 0.72
+ },
+ "32": {
+  "personality": {
+   "introversion": 0.51,
+   "curiosity": 0.83,
+   "status": 0.55,
+   "openness": 0.93
+  },
+  "motivations": {
+   "discovery": 0.82,
+   "friendship": 0.65,
+   "prestige": 0.46,
+   "investment": 0.28
+  },
+  "emotion": {
+   "mood": 0.72,
+   "excitement": 0.79,
+   "boredom": 0.1,
+   "frustration": 0.11
+  },
+  "peer": 64,
+  "tie": "They share kiln troubleshooting notes and small studio visits.",
+  "peerTrust": 0.85
+ },
+ "33": {
+  "personality": {
+   "introversion": 0.73,
+   "curiosity": 0.54,
+   "status": 0.24,
+   "openness": 0.48
+  },
+  "motivations": {
+   "discovery": 0.75,
+   "friendship": 0.67,
+   "prestige": 0.11,
+   "investment": 0.1
+  },
+  "emotion": {
+   "mood": 0.69,
+   "excitement": 0.56,
+   "boredom": 0.23,
+   "frustration": 0.14
+  },
+  "peer": 12,
+  "tie": "They maintain the same youth-shop break room after work.",
+  "peerTrust": 0.68
+ },
+ "34": {
+  "personality": {
+   "introversion": 0.45,
+   "curiosity": 0.89,
+   "status": 0.63,
+   "openness": 0.78
+  },
+  "motivations": {
+   "discovery": 0.84,
+   "friendship": 0.7,
+   "prestige": 0.36,
+   "investment": 0.2
+  },
+  "emotion": {
+   "mood": 0.58,
+   "excitement": 0.62,
+   "boredom": 0.19,
+   "frustration": 0.14
+  },
+  "peer": 88,
+  "tie": "They exchange plain-language museum resources for community clients.",
+  "peerTrust": 0.8
+ },
+ "35": {
+  "personality": {
+   "introversion": 0.58,
+   "curiosity": 0.77,
+   "status": 0.61,
+   "openness": 0.83
+  },
+  "motivations": {
+   "discovery": 0.79,
+   "friendship": 0.87,
+   "prestige": 0.2,
+   "investment": 0.23
+  },
+  "emotion": {
+   "mood": 0.64,
+   "excitement": 0.75,
+   "boredom": 0.14,
+   "frustration": 0.12
+  },
+  "peer": 91,
+  "tie": "They trade classroom history prompts for public conversation pieces.",
+  "peerTrust": 0.74
+ },
+ "36": {
+  "personality": {
+   "introversion": 0.64,
+   "curiosity": 0.58,
+   "status": 0.5,
+   "openness": 0.9
+  },
+  "motivations": {
+   "discovery": 0.86,
+   "friendship": 0.79,
+   "prestige": 0.1,
+   "investment": 0.16
+  },
+  "emotion": {
+   "mood": 0.73,
+   "excitement": 0.8,
+   "boredom": 0.11,
+   "frustration": 0.11
+  },
+  "peer": 76,
+  "tie": "They swap color references from salon work and textile samples.",
+  "peerTrust": 0.7
+ },
+ "37": {
+  "personality": {
+   "introversion": 0.34,
+   "curiosity": 0.9,
+   "status": 0.82,
+   "openness": 0.68
+  },
+  "motivations": {
+   "discovery": 0.88,
+   "friendship": 0.52,
+   "prestige": 0.74,
+   "investment": 0.39
+  },
+  "emotion": {
+   "mood": 0.57,
+   "excitement": 0.73,
+   "boredom": 0.18,
+   "frustration": 0.14
+  },
+  "peer": 104,
+  "tie": "They compare transit-map aesthetics after a planning meeting.",
+  "peerTrust": 0.78
+ },
+ "38": {
+  "personality": {
+   "introversion": 0.78,
+   "curiosity": 0.65,
+   "status": 0.18,
+   "openness": 0.61
+  },
+  "motivations": {
+   "discovery": 0.9,
+   "friendship": 0.77,
+   "prestige": 0.08,
+   "investment": 0.13
+  },
+  "emotion": {
+   "mood": 0.43,
+   "excitement": 0.55,
+   "boredom": 0.3,
+   "frustration": 0.18
+  },
+  "peer": 95,
+  "tie": "They exchange careful budgeting tips for modest first acquisitions.",
+  "peerTrust": 0.86
+ },
+ "39": {
+  "personality": {
+   "introversion": 0.72,
+   "curiosity": 0.51,
+   "status": 0.31,
+   "openness": 0.44
+  },
+  "motivations": {
+   "discovery": 0.82,
+   "friendship": 0.88,
+   "prestige": 0.1,
+   "investment": 0.09
+  },
+  "emotion": {
+   "mood": 0.76,
+   "excitement": 0.64,
+   "boredom": 0.19,
+   "frustration": 0.12
+  },
+  "peer": 83,
+  "tie": "They know one another from neighborhood restaurant shifts.",
+  "peerTrust": 0.71
+ },
+ "40": {
+  "personality": {
+   "introversion": 0.37,
+   "curiosity": 0.83,
+   "status": 0.58,
+   "openness": 0.86
+  },
+  "motivations": {
+   "discovery": 0.79,
+   "friendship": 0.7,
+   "prestige": 0.29,
+   "investment": 0.22
+  },
+  "emotion": {
+   "mood": 0.65,
+   "excitement": 0.72,
+   "boredom": 0.12,
+   "frustration": 0.12
+  },
+  "peer": 92,
+  "tie": "They share calm-room ideas for clients who need private care.",
+  "peerTrust": 0.76
+ },
+ "41": {
+  "personality": {
+   "introversion": 0.29,
+   "curiosity": 0.95,
+   "status": 0.72,
+   "openness": 0.9
+  },
+  "motivations": {
+   "discovery": 0.91,
+   "friendship": 0.41,
+   "prestige": 0.8,
+   "investment": 0.52
+  },
+  "emotion": {
+   "mood": 0.68,
+   "excitement": 0.74,
+   "boredom": 0.15,
+   "frustration": 0.12
+  },
+  "peer": 65,
+  "tie": "They compare accessibility details in software and gallery interfaces.",
+  "peerTrust": 0.84
+ },
+ "42": {
+  "personality": {
+   "introversion": 0.61,
+   "curiosity": 0.7,
+   "status": 0.34,
+   "openness": 0.82
+  },
+  "motivations": {
+   "discovery": 0.79,
+   "friendship": 0.74,
+   "prestige": 0.11,
+   "investment": 0.14
+  },
+  "emotion": {
+   "mood": 0.75,
+   "excitement": 0.77,
+   "boredom": 0.1,
+   "frustration": 0.1
+  },
+  "peer": 100,
+  "tie": "They trade durable-art suggestions for rooms shared with animals.",
+  "peerTrust": 0.73
+ },
+ "43": {
+  "personality": {
+   "introversion": 0.48,
+   "curiosity": 0.55,
+   "status": 0.49,
+   "openness": 0.64
+  },
+  "motivations": {
+   "discovery": 0.85,
+   "friendship": 0.66,
+   "prestige": 0.18,
+   "investment": 0.27
+  },
+  "emotion": {
+   "mood": 0.64,
+   "excitement": 0.6,
+   "boredom": 0.18,
+   "frustration": 0.13
+  },
+  "peer": 85,
+  "tie": "They built shelving together for an apprenticeship common room.",
+  "peerTrust": 0.82
+ },
+ "44": {
+  "personality": {
+   "introversion": 0.5,
+   "curiosity": 0.79,
+   "status": 0.46,
+   "openness": 0.88
+  },
+  "motivations": {
+   "discovery": 0.86,
+   "friendship": 0.73,
+   "prestige": 0.16,
+   "investment": 0.2
+  },
+  "emotion": {
+   "mood": 0.61,
+   "excitement": 0.69,
+   "boredom": 0.17,
+   "frustration": 0.13
+  },
+  "peer": 62,
+  "tie": "They share recovery-room recommendations from a dance clinic.",
+  "peerTrust": 0.79
+ },
+ "45": {
+  "personality": {
+   "introversion": 0.43,
+   "curiosity": 0.68,
+   "status": 0.64,
+   "openness": 0.59
+  },
+  "motivations": {
+   "discovery": 0.77,
+   "friendship": 0.63,
+   "prestige": 0.18,
+   "investment": 0.31
+  },
+  "emotion": {
+   "mood": 0.57,
+   "excitement": 0.55,
+   "boredom": 0.21,
+   "frustration": 0.15
+  },
+  "peer": 89,
+  "tie": "They compare documentation habits for workplace purchases.",
+  "peerTrust": 0.72
+ },
+ "46": {
+  "personality": {
+   "introversion": 0.69,
+   "curiosity": 0.82,
+   "status": 0.41,
+   "openness": 0.91
+  },
+  "motivations": {
+   "discovery": 0.93,
+   "friendship": 0.72,
+   "prestige": 0.34,
+   "investment": 0.19
+  },
+  "emotion": {
+   "mood": 0.77,
+   "excitement": 0.81,
+   "boredom": 0.08,
+   "frustration": 0.1
+  },
+  "peer": 96,
+  "tie": "They trade plant and light observations during garden walks.",
+  "peerTrust": 0.88
+ },
+ "47": {
+  "personality": {
+   "introversion": 0.46,
+   "curiosity": 0.75,
+   "status": 0.54,
+   "openness": 0.73
+  },
+  "motivations": {
+   "discovery": 0.81,
+   "friendship": 0.78,
+   "prestige": 0.19,
+   "investment": 0.25
+  },
+  "emotion": {
+   "mood": 0.62,
+   "excitement": 0.67,
+   "boredom": 0.16,
+   "frustration": 0.13
+  },
+  "peer": 22,
+  "tie": "They share a dining table where careful objects get repaired.",
+  "peerTrust": 0.74
+ },
+ "48": {
+  "personality": {
+   "introversion": 0.63,
+   "curiosity": 0.88,
+   "status": 0.49,
+   "openness": 0.9
+  },
+  "motivations": {
+   "discovery": 0.9,
+   "friendship": 0.7,
+   "prestige": 0.21,
+   "investment": 0.3
+  },
+  "emotion": {
+   "mood": 0.69,
+   "excitement": 0.72,
+   "boredom": 0.11,
+   "frustration": 0.11
+  },
+  "peer": 68,
+  "tie": "They exchange branch-reopening ideas and retirement-gift leads.",
+  "peerTrust": 0.8
+ },
+ "49": {
+  "personality": {
+   "introversion": 0.57,
+   "curiosity": 0.6,
+   "status": 0.27,
+   "openness": 0.46
+  },
+  "motivations": {
+   "discovery": 0.78,
+   "friendship": 0.69,
+   "prestige": 0.12,
+   "investment": 0.13
+  },
+  "emotion": {
+   "mood": 0.73,
+   "excitement": 0.58,
+   "boredom": 0.24,
+   "frustration": 0.14
+  },
+  "peer": 27,
+  "tie": "They coordinate practical lobby maintenance at the same building.",
+  "peerTrust": 0.83
+ },
+ "50": {
+  "personality": {
+   "introversion": 0.55,
+   "curiosity": 0.63,
+   "status": 0.39,
+   "openness": 0.86
+  },
+  "motivations": {
+   "discovery": 0.84,
+   "friendship": 0.76,
+   "prestige": 0.13,
+   "investment": 0.12
+  },
+  "emotion": {
+   "mood": 0.71,
+   "excitement": 0.7,
+   "boredom": 0.14,
+   "frustration": 0.12
+  },
+  "peer": 15,
+  "tie": "They met through a shoreline memory project for families.",
+  "peerTrust": 0.75
+ },
+ "51": {
+  "personality": {
+   "introversion": 0.26,
+   "curiosity": 0.92,
+   "status": 0.88,
+   "openness": 0.94
+  },
+  "motivations": {
+   "discovery": 0.9,
+   "friendship": 0.35,
+   "prestige": 0.9,
+   "investment": 0.57
+  },
+  "emotion": {
+   "mood": 0.5,
+   "excitement": 0.61,
+   "boredom": 0.2,
+   "frustration": 0.15
+  },
+  "peer": 7,
+  "tie": "They trade precise scale sketches for difficult architectural walls.",
+  "peerTrust": 0.78
+ },
+ "52": {
+  "personality": {
+   "introversion": 0.42,
+   "curiosity": 0.8,
+   "status": 0.57,
+   "openness": 0.71
+  },
+  "motivations": {
+   "discovery": 0.82,
+   "friendship": 0.74,
+   "prestige": 0.26,
+   "investment": 0.22
+  },
+  "emotion": {
+   "mood": 0.67,
+   "excitement": 0.65,
+   "boredom": 0.14,
+   "frustration": 0.12
+  },
+  "peer": 23,
+  "tie": "They compare exact wording and image evidence after court days.",
+  "peerTrust": 0.76
+ },
+ "53": {
+  "personality": {
+   "introversion": 0.36,
+   "curiosity": 0.73,
+   "status": 0.55,
+   "openness": 0.69
+  },
+  "motivations": {
+   "discovery": 0.8,
+   "friendship": 0.86,
+   "prestige": 0.18,
+   "investment": 0.15
+  },
+  "emotion": {
+   "mood": 0.7,
+   "excitement": 0.68,
+   "boredom": 0.16,
+   "frustration": 0.12
+  },
+  "peer": 69,
+  "tie": "They share patient-facing art ideas for pharmacy break rooms.",
+  "peerTrust": 0.8
+ },
+ "54": {
+  "personality": {
+   "introversion": 0.79,
+   "curiosity": 0.9,
+   "status": 0.27,
+   "openness": 0.92
+  },
+  "motivations": {
+   "discovery": 0.95,
+   "friendship": 0.74,
+   "prestige": 0.28,
+   "investment": 0.21
+  },
+  "emotion": {
+   "mood": 0.55,
+   "excitement": 0.7,
+   "boredom": 0.18,
+   "frustration": 0.14
+  },
+  "peer": 0,
+  "tie": "They aired a short conversation about inherited music rooms.",
+  "peerTrust": 0.78
+ },
+ "55": {
+  "personality": {
+   "introversion": 0.26,
+   "curiosity": 0.76,
+   "status": 0.9,
+   "openness": 0.63
+  },
+  "motivations": {
+   "discovery": 0.61,
+   "friendship": 0.34,
+   "prestige": 0.88,
+   "investment": 0.86
+  },
+  "emotion": {
+   "mood": 0.48,
+   "excitement": 0.42,
+   "boredom": 0.25,
+   "frustration": 0.17
+  },
+  "peer": 40,
+  "tie": "They exchange quiet-room ideas for patients and clients.",
+  "peerTrust": 0.65
+ },
+ "56": {
+  "personality": {
+   "introversion": 0.38,
+   "curiosity": 0.65,
+   "status": 0.8,
+   "openness": 0.72
+  },
+  "motivations": {
+   "discovery": 0.83,
+   "friendship": 0.45,
+   "prestige": 0.72,
+   "investment": 0.34
+  },
+  "emotion": {
+   "mood": 0.82,
+   "excitement": 0.78,
+   "boredom": 0.09,
+   "frustration": 0.09
+  },
+  "peer": 83,
+  "tie": "They compare restaurant walls after opening-night service.",
+  "peerTrust": 0.74
+ },
+ "57": {
+  "personality": {
+   "introversion": 0.69,
+   "curiosity": 0.8,
+   "status": 0.45,
+   "openness": 0.77
+  },
+  "motivations": {
+   "discovery": 0.76,
+   "friendship": 0.35,
+   "prestige": 0.46,
+   "investment": 0.63
+  },
+  "emotion": {
+   "mood": 0.58,
+   "excitement": 0.5,
+   "boredom": 0.2,
+   "frustration": 0.14
+  },
+  "peer": 29,
+  "tie": "They trade transit and engineering stories over restoration plans.",
+  "peerTrust": 0.72
+ },
+ "58": {
+  "personality": {
+   "introversion": 0.7,
+   "curiosity": 0.83,
+   "status": 0.37,
+   "openness": 0.94
+  },
+  "motivations": {
+   "discovery": 0.86,
+   "friendship": 0.88,
+   "prestige": 0.17,
+   "investment": 0.18
+  },
+  "emotion": {
+   "mood": 0.6,
+   "excitement": 0.74,
+   "boredom": 0.12,
+   "frustration": 0.12
+  },
+  "peer": 40,
+  "tie": "They share waiting-room boundaries for emotionally loaded work.",
+  "peerTrust": 0.8
+ },
+ "59": {
+  "personality": {
+   "introversion": 0.58,
+   "curiosity": 0.94,
+   "status": 0.52,
+   "openness": 0.86
+  },
+  "motivations": {
+   "discovery": 0.88,
+   "friendship": 0.57,
+   "prestige": 0.51,
+   "investment": 0.37
+  },
+  "emotion": {
+   "mood": 0.57,
+   "excitement": 0.67,
+   "boredom": 0.2,
+   "frustration": 0.15
+  },
+  "peer": 24,
+  "tie": "They swap small-press and radio essay recommendations.",
+  "peerTrust": 0.75
+ },
+ "60": {
+  "personality": {
+   "introversion": 0.47,
+   "curiosity": 0.93,
+   "status": 0.66,
+   "openness": 0.91
+  },
+  "motivations": {
+   "discovery": 0.9,
+   "friendship": 0.48,
+   "prestige": 0.62,
+   "investment": 0.44
+  },
+  "emotion": {
+   "mood": 0.72,
+   "excitement": 0.79,
+   "boredom": 0.11,
+   "frustration": 0.11
+  },
+  "peer": 26,
+  "tie": "They compare climate data colors with studio sample palettes.",
+  "peerTrust": 0.73
+ },
+ "61": {
+  "personality": {
+   "introversion": 0.22,
+   "curiosity": 0.72,
+   "status": 0.95,
+   "openness": 0.6
+  },
+  "motivations": {
+   "discovery": 0.62,
+   "friendship": 0.24,
+   "prestige": 0.96,
+   "investment": 0.93
+  },
+  "emotion": {
+   "mood": 0.55,
+   "excitement": 0.44,
+   "boredom": 0.32,
+   "frustration": 0.17
+  },
+  "peer": 91,
+  "tie": "They review ownership clauses after a difficult estate transfer.",
+  "peerTrust": 0.81
+ },
+ "62": {
+  "personality": {
+   "introversion": 0.56,
+   "curiosity": 0.77,
+   "status": 0.44,
+   "openness": 0.88
+  },
+  "motivations": {
+   "discovery": 0.89,
+   "friendship": 0.8,
+   "prestige": 0.12,
+   "investment": 0.16
+  },
+  "emotion": {
+   "mood": 0.74,
+   "excitement": 0.76,
+   "boredom": 0.1,
+   "frustration": 0.1
+  },
+  "peer": 40,
+  "tie": "They trade recovery-space ideas for bodies under strain.",
+  "peerTrust": 0.78
+ },
+ "63": {
+  "personality": {
+   "introversion": 0.86,
+   "curiosity": 0.54,
+   "status": 0.29,
+   "openness": 0.51
+  },
+  "motivations": {
+   "discovery": 0.8,
+   "friendship": 0.61,
+   "prestige": 0.08,
+   "investment": 0.14
+  },
+  "emotion": {
+   "mood": 0.52,
+   "excitement": 0.6,
+   "boredom": 0.31,
+   "frustration": 0.18
+  },
+  "peer": 81,
+  "tie": "They worked the same hotel night shift during a renovation.",
+  "peerTrust": 0.69
+ },
+ "64": {
+  "personality": {
+   "introversion": 0.49,
+   "curiosity": 0.9,
+   "status": 0.57,
+   "openness": 0.95
+  },
+  "motivations": {
+   "discovery": 0.83,
+   "friendship": 0.72,
+   "prestige": 0.35,
+   "investment": 0.31
+  },
+  "emotion": {
+   "mood": 0.67,
+   "excitement": 0.73,
+   "boredom": 0.13,
+   "frustration": 0.12
+  },
+  "peer": 32,
+  "tie": "They share ceramics teaching contacts and kiln-care advice.",
+  "peerTrust": 0.86
+ },
+ "65": {
+  "personality": {
+   "introversion": 0.31,
+   "curiosity": 0.96,
+   "status": 0.74,
+   "openness": 0.9
+  },
+  "motivations": {
+   "discovery": 0.77,
+   "friendship": 0.46,
+   "prestige": 0.72,
+   "investment": 0.45
+  },
+  "emotion": {
+   "mood": 0.61,
+   "excitement": 0.73,
+   "boredom": 0.12,
+   "frustration": 0.12
+  },
+  "peer": 41,
+  "tie": "They test accessibility in software and home layouts together.",
+  "peerTrust": 0.83
+ },
+ "66": {
+  "personality": {
+   "introversion": 0.63,
+   "curiosity": 0.79,
+   "status": 0.58,
+   "openness": 0.82
+  },
+  "motivations": {
+   "discovery": 0.88,
+   "friendship": 0.9,
+   "prestige": 0.36,
+   "investment": 0.17
+  },
+  "emotion": {
+   "mood": 0.72,
+   "excitement": 0.78,
+   "boredom": 0.18,
+   "frustration": 0.12
+  },
+  "peer": 97,
+  "tie": "They organize member-room art discussions before union votes.",
+  "peerTrust": 0.88
+ },
+ "67": {
+  "personality": {
+   "introversion": 0.24,
+   "curiosity": 0.7,
+   "status": 0.94,
+   "openness": 0.57
+  },
+  "motivations": {
+   "discovery": 0.64,
+   "friendship": 0.22,
+   "prestige": 0.9,
+   "investment": 0.79
+  },
+  "emotion": {
+   "mood": 0.49,
+   "excitement": 0.39,
+   "boredom": 0.29,
+   "frustration": 0.17
+  },
+  "peer": 87,
+  "tie": "They compare travel-friendly delivery plans for architectural clients.",
+  "peerTrust": 0.7
+ },
+ "68": {
+  "personality": {
+   "introversion": 0.71,
+   "curiosity": 0.86,
+   "status": 0.4,
+   "openness": 0.9
+  },
+  "motivations": {
+   "discovery": 0.87,
+   "friendship": 0.79,
+   "prestige": 0.18,
+   "investment": 0.24
+  },
+  "emotion": {
+   "mood": 0.54,
+   "excitement": 0.63,
+   "boredom": 0.2,
+   "frustration": 0.15
+  },
+  "peer": 48,
+  "tie": "They exchange retirement-gift ideas from neighboring library branches.",
+  "peerTrust": 0.82
+ },
+ "69": {
+  "personality": {
+   "introversion": 0.52,
+   "curiosity": 0.71,
+   "status": 0.42,
+   "openness": 0.84
+  },
+  "motivations": {
+   "discovery": 0.82,
+   "friendship": 0.73,
+   "prestige": 0.13,
+   "investment": 0.16
+  },
+  "emotion": {
+   "mood": 0.76,
+   "excitement": 0.7,
+   "boredom": 0.1,
+   "frustration": 0.1
+  },
+  "peer": 92,
+  "tie": "They share patient-comfort ideas after rebuilding consultation rooms.",
+  "peerTrust": 0.77
+ },
+ "70": {
+  "personality": {
+   "introversion": 0.25,
+   "curiosity": 0.93,
+   "status": 0.97,
+   "openness": 0.86
+  },
+  "motivations": {
+   "discovery": 0.94,
+   "friendship": 0.31,
+   "prestige": 0.97,
+   "investment": 0.92
+  },
+  "emotion": {
+   "mood": 0.42,
+   "excitement": 0.65,
+   "boredom": 0.18,
+   "frustration": 0.16
+  },
+  "peer": 64,
+  "tie": "They compare textile edges at ceramics and material fairs.",
+  "peerTrust": 0.83
+ },
+ "71": {
+  "personality": {
+   "introversion": 0.43,
+   "curiosity": 0.9,
+   "status": 0.74,
+   "openness": 0.88
+  },
+  "motivations": {
+   "discovery": 0.89,
+   "friendship": 0.6,
+   "prestige": 0.74,
+   "investment": 0.48
+  },
+  "emotion": {
+   "mood": 0.58,
+   "excitement": 0.7,
+   "boredom": 0.2,
+   "frustration": 0.14
+  },
+  "peer": 37,
+  "tie": "They trade map-based public-space references after planning hearings.",
+  "peerTrust": 0.79
+ },
+ "72": {
+  "personality": {
+   "introversion": 0.54,
+   "curiosity": 0.73,
+   "status": 0.35,
+   "openness": 0.81
+  },
+  "motivations": {
+   "discovery": 0.86,
+   "friendship": 0.76,
+   "prestige": 0.12,
+   "investment": 0.18
+  },
+  "emotion": {
+   "mood": 0.73,
+   "excitement": 0.7,
+   "boredom": 0.12,
+   "frustration": 0.11
+  },
+  "peer": 42,
+  "tie": "They compare durable, non-sentimental images for care staff rooms.",
+  "peerTrust": 0.76
+ },
+ "73": {
+  "personality": {
+   "introversion": 0.37,
+   "curiosity": 0.78,
+   "status": 0.61,
+   "openness": 0.69
+  },
+  "motivations": {
+   "discovery": 0.84,
+   "friendship": 0.42,
+   "prestige": 0.28,
+   "investment": 0.77
+  },
+  "emotion": {
+   "mood": 0.59,
+   "excitement": 0.72,
+   "boredom": 0.19,
+   "frustration": 0.14
+  },
+  "peer": 56,
+  "tie": "They review restaurant margins and first-acquisition prices together.",
+  "peerTrust": 0.8
+ },
+ "74": {
+  "personality": {
+   "introversion": 0.76,
+   "curiosity": 0.95,
+   "status": 0.58,
+   "openness": 0.93
+  },
+  "motivations": {
+   "discovery": 0.92,
+   "friendship": 0.5,
+   "prestige": 0.46,
+   "investment": 0.38
+  },
+  "emotion": {
+   "mood": 0.65,
+   "excitement": 0.76,
+   "boredom": 0.13,
+   "frustration": 0.12
+  },
+  "peer": 93,
+  "tie": "They swap editing notes and permissions questions after screenings.",
+  "peerTrust": 0.78
+ },
+ "75": {
+  "personality": {
+   "introversion": 0.81,
+   "curiosity": 0.76,
+   "status": 0.78,
+   "openness": 0.65
+  },
+  "motivations": {
+   "discovery": 0.73,
+   "friendship": 0.35,
+   "prestige": 0.91,
+   "investment": 0.95
+  },
+  "emotion": {
+   "mood": 0.43,
+   "excitement": 0.55,
+   "boredom": 0.34,
+   "frustration": 0.19
+  },
+  "peer": 22,
+  "tie": "They repair old mechanisms together and compare long-term value.",
+  "peerTrust": 0.86
+ },
+ "76": {
+  "personality": {
+   "introversion": 0.47,
+   "curiosity": 0.82,
+   "status": 0.39,
+   "openness": 0.94
+  },
+  "motivations": {
+   "discovery": 0.88,
+   "friendship": 0.72,
+   "prestige": 0.18,
+   "investment": 0.26
+  },
+  "emotion": {
+   "mood": 0.68,
+   "excitement": 0.8,
+   "boredom": 0.1,
+   "frustration": 0.11
+  },
+  "peer": 36,
+  "tie": "They trade pattern and color references from adjoining studios.",
+  "peerTrust": 0.8
+ },
+ "77": {
+  "personality": {
+   "introversion": 0.34,
+   "curiosity": 0.94,
+   "status": 0.68,
+   "openness": 0.92
+  },
+  "motivations": {
+   "discovery": 0.86,
+   "friendship": 0.51,
+   "prestige": 0.75,
+   "investment": 0.53
+  },
+  "emotion": {
+   "mood": 0.62,
+   "excitement": 0.77,
+   "boredom": 0.17,
+   "frustration": 0.13
+  },
+  "peer": 41,
+  "tie": "They compare interfaces, games, and the art above a desk.",
+  "peerTrust": 0.72
+ },
+ "78": {
+  "personality": {
+   "introversion": 0.59,
+   "curiosity": 0.73,
+   "status": 0.73,
+   "openness": 0.83
+  },
+  "motivations": {
+   "discovery": 0.85,
+   "friendship": 0.69,
+   "prestige": 0.19,
+   "investment": 0.2
+  },
+  "emotion": {
+   "mood": 0.39,
+   "excitement": 0.48,
+   "boredom": 0.32,
+   "frustration": 0.19
+  },
+  "peer": 55,
+  "tie": "They share quiet-room recommendations after demanding hospital shifts.",
+  "peerTrust": 0.75
+ },
+ "79": {
+  "personality": {
+   "introversion": 0.44,
+   "curiosity": 0.87,
+   "status": 0.63,
+   "openness": 0.96
+  },
+  "motivations": {
+   "discovery": 0.87,
+   "friendship": 0.68,
+   "prestige": 0.46,
+   "investment": 0.31
+  },
+  "emotion": {
+   "mood": 0.7,
+   "excitement": 0.74,
+   "boredom": 0.14,
+   "frustration": 0.12
+  },
+  "peer": 96,
+  "tie": "They trade Hudson light observations with landscape designers.",
+  "peerTrust": 0.84
+ },
+ "80": {
+  "personality": {
+   "introversion": 0.73,
+   "curiosity": 0.82,
+   "status": 0.38,
+   "openness": 0.9
+  },
+  "motivations": {
+   "discovery": 0.91,
+   "friendship": 0.79,
+   "prestige": 0.16,
+   "investment": 0.22
+  },
+  "emotion": {
+   "mood": 0.69,
+   "excitement": 0.77,
+   "boredom": 0.1,
+   "frustration": 0.11
+  },
+  "peer": 68,
+  "tie": "They coordinate reading-room programming with a neighboring librarian.",
+  "peerTrust": 0.81
+ },
+ "81": {
+  "personality": {
+   "introversion": 0.31,
+   "curiosity": 0.77,
+   "status": 0.96,
+   "openness": 0.65
+  },
+  "motivations": {
+   "discovery": 0.78,
+   "friendship": 0.2,
+   "prestige": 0.94,
+   "investment": 0.91
+  },
+  "emotion": {
+   "mood": 0.55,
+   "excitement": 0.48,
+   "boredom": 0.24,
+   "frustration": 0.16
+  },
+  "peer": 89,
+  "tie": "They compared vendor schedules during a multi-floor hotel refresh.",
+  "peerTrust": 0.83
+ },
+ "82": {
+  "personality": {
+   "introversion": 0.58,
+   "curiosity": 0.74,
+   "status": 0.44,
+   "openness": 0.88
+  },
+  "motivations": {
+   "discovery": 0.9,
+   "friendship": 0.85,
+   "prestige": 0.15,
+   "investment": 0.16
+  },
+  "emotion": {
+   "mood": 0.8,
+   "excitement": 0.74,
+   "boredom": 0.08,
+   "frustration": 0.09
+  },
+  "peer": 28,
+  "tie": "They trade child-friendly visual ideas for waiting rooms.",
+  "peerTrust": 0.79
+ },
+ "83": {
+  "personality": {
+   "introversion": 0.27,
+   "curiosity": 0.7,
+   "status": 0.88,
+   "openness": 0.61
+  },
+  "motivations": {
+   "discovery": 0.89,
+   "friendship": 0.5,
+   "prestige": 0.68,
+   "investment": 0.32
+  },
+  "emotion": {
+   "mood": 0.79,
+   "excitement": 0.81,
+   "boredom": 0.11,
+   "frustration": 0.1
+  },
+  "peer": 56,
+  "tie": "They compare what survives steam, service, and opening-night crowds.",
+  "peerTrust": 0.75
+ },
+ "84": {
+  "personality": {
+   "introversion": 0.46,
+   "curiosity": 0.9,
+   "status": 0.66,
+   "openness": 0.91
+  },
+  "motivations": {
+   "discovery": 0.83,
+   "friendship": 0.57,
+   "prestige": 0.7,
+   "investment": 0.34
+  },
+  "emotion": {
+   "mood": 0.67,
+   "excitement": 0.76,
+   "boredom": 0.12,
+   "frustration": 0.12
+  },
+  "peer": 21,
+  "tie": "They share student-centered prompts for difficult hallway conversations.",
+  "peerTrust": 0.8
+ },
+ "85": {
+  "personality": {
+   "introversion": 0.22,
+   "curiosity": 0.65,
+   "status": 0.9,
+   "openness": 0.55
+  },
+  "motivations": {
+   "discovery": 0.8,
+   "friendship": 0.4,
+   "prestige": 0.86,
+   "investment": 0.48
+  },
+  "emotion": {
+   "mood": 0.58,
+   "excitement": 0.54,
+   "boredom": 0.2,
+   "frustration": 0.14
+  },
+  "peer": 43,
+  "tie": "They built practical display infrastructure for apprentices together.",
+  "peerTrust": 0.78
+ },
+ "86": {
+  "personality": {
+   "introversion": 0.48,
+   "curiosity": 0.95,
+   "status": 0.54,
+   "openness": 0.87
+  },
+  "motivations": {
+   "discovery": 0.76,
+   "friendship": 0.7,
+   "prestige": 0.61,
+   "investment": 0.4
+  },
+  "emotion": {
+   "mood": 0.62,
+   "excitement": 0.71,
+   "boredom": 0.17,
+   "frustration": 0.13
+  },
+  "peer": 6,
+  "tie": "They review artists who can speak comfortably to grant recipients.",
+  "peerTrust": 0.85
+ },
+ "87": {
+  "personality": {
+   "introversion": 0.29,
+   "curiosity": 0.88,
+   "status": 0.98,
+   "openness": 0.8
+  },
+  "motivations": {
+   "discovery": 0.68,
+   "friendship": 0.29,
+   "prestige": 0.9,
+   "investment": 0.94
+  },
+  "emotion": {
+   "mood": 0.47,
+   "excitement": 0.61,
+   "boredom": 0.27,
+   "frustration": 0.17
+  },
+  "peer": 7,
+  "tie": "They debate daylight, scale, and client budgets over site plans.",
+  "peerTrust": 0.78
+ },
+ "88": {
+  "personality": {
+   "introversion": 0.51,
+   "curiosity": 0.96,
+   "status": 0.59,
+   "openness": 0.94
+  },
+  "motivations": {
+   "discovery": 0.83,
+   "friendship": 0.76,
+   "prestige": 0.67,
+   "investment": 0.39
+  },
+  "emotion": {
+   "mood": 0.72,
+   "excitement": 0.82,
+   "boredom": 0.11,
+   "frustration": 0.11
+  },
+  "peer": 34,
+  "tie": "They design accessible workshop prompts for young museum visitors.",
+  "peerTrust": 0.87
+ },
+ "89": {
+  "personality": {
+   "introversion": 0.24,
+   "curiosity": 0.79,
+   "status": 0.93,
+   "openness": 0.67
+  },
+  "motivations": {
+   "discovery": 0.64,
+   "friendship": 0.23,
+   "prestige": 0.94,
+   "investment": 0.9
+  },
+  "emotion": {
+   "mood": 0.55,
+   "excitement": 0.45,
+   "boredom": 0.25,
+   "frustration": 0.16
+  },
+  "peer": 9,
+  "tie": "They exchange frame specifications for distributed office collections.",
+  "peerTrust": 0.81
+ },
+ "90": {
+  "personality": {
+   "introversion": 0.66,
+   "curiosity": 0.84,
+   "status": 0.45,
+   "openness": 0.94
+  },
+  "motivations": {
+   "discovery": 0.92,
+   "friendship": 0.91,
+   "prestige": 0.55,
+   "investment": 0.16
+  },
+  "emotion": {
+   "mood": 0.7,
+   "excitement": 0.83,
+   "boredom": 0.13,
+   "frustration": 0.11
+  },
+  "peer": 66,
+  "tie": "They organize youth-room purchases around fair artist payment.",
+  "peerTrust": 0.88
+ },
+ "91": {
+  "personality": {
+   "introversion": 0.19,
+   "curiosity": 0.7,
+   "status": 0.99,
+   "openness": 0.58
+  },
+  "motivations": {
+   "discovery": 0.57,
+   "friendship": 0.2,
+   "prestige": 0.98,
+   "investment": 0.97
+  },
+  "emotion": {
+   "mood": 0.46,
+   "excitement": 0.39,
+   "boredom": 0.34,
+   "frustration": 0.19
+  },
+  "peer": 61,
+  "tie": "They compare provenance clauses after a complicated client estate.",
+  "peerTrust": 0.9
+ },
+ "92": {
+  "personality": {
+   "introversion": 0.34,
+   "curiosity": 0.85,
+   "status": 0.78,
+   "openness": 0.72
+  },
+  "motivations": {
+   "discovery": 0.82,
+   "friendship": 0.64,
+   "prestige": 0.67,
+   "investment": 0.8
+  },
+  "emotion": {
+   "mood": 0.59,
+   "excitement": 0.54,
+   "boredom": 0.22,
+   "frustration": 0.15
+  },
+  "peer": 69,
+  "tie": "They share plain budgets for patient-facing clinic improvements.",
+  "peerTrust": 0.84
+ },
+ "93": {
+  "personality": {
+   "introversion": 0.61,
+   "curiosity": 0.95,
+   "status": 0.81,
+   "openness": 0.89
+  },
+  "motivations": {
+   "discovery": 0.9,
+   "friendship": 0.47,
+   "prestige": 0.79,
+   "investment": 0.55
+  },
+  "emotion": {
+   "mood": 0.65,
+   "excitement": 0.78,
+   "boredom": 0.16,
+   "frustration": 0.13
+  },
+  "peer": 23,
+  "tie": "They trade image-rights checklists for production studio commissions.",
+  "peerTrust": 0.86
+ },
+ "94": {
+  "personality": {
+   "introversion": 0.49,
+   "curiosity": 0.8,
+   "status": 0.83,
+   "openness": 0.92
+  },
+  "motivations": {
+   "discovery": 0.82,
+   "friendship": 0.7,
+   "prestige": 0.74,
+   "investment": 0.31
+  },
+  "emotion": {
+   "mood": 0.58,
+   "excitement": 0.69,
+   "boredom": 0.14,
+   "frustration": 0.13
+  },
+  "peer": 21,
+  "tie": "They discuss how student audiences make room for difficult art.",
+  "peerTrust": 0.8
+ },
+ "95": {
+  "personality": {
+   "introversion": 0.77,
+   "curiosity": 0.86,
+   "status": 0.29,
+   "openness": 0.8
+  },
+  "motivations": {
+   "discovery": 0.88,
+   "friendship": 0.83,
+   "prestige": 0.21,
+   "investment": 0.12
+  },
+  "emotion": {
+   "mood": 0.46,
+   "excitement": 0.5,
+   "boredom": 0.25,
+   "frustration": 0.17
+  },
+  "peer": 59,
+  "tie": "They swap small-press titles and modest wall ideas.",
+  "peerTrust": 0.77
+ },
+ "96": {
+  "personality": {
+   "introversion": 0.37,
+   "curiosity": 0.93,
+   "status": 0.8,
+   "openness": 0.97
+  },
+  "motivations": {
+   "discovery": 0.9,
+   "friendship": 0.61,
+   "prestige": 0.73,
+   "investment": 0.46
+  },
+  "emotion": {
+   "mood": 0.7,
+   "excitement": 0.76,
+   "boredom": 0.12,
+   "frustration": 0.11
+  },
+  "peer": 79,
+  "tie": "They compare daylight, plant textures, and long views in studios.",
+  "peerTrust": 0.89
+ },
+ "97": {
+  "personality": {
+   "introversion": 0.59,
+   "curiosity": 0.72,
+   "status": 0.85,
+   "openness": 0.68
+  },
+  "motivations": {
+   "discovery": 0.87,
+   "friendship": 0.9,
+   "prestige": 0.46,
+   "investment": 0.18
+  },
+  "emotion": {
+   "mood": 0.7,
+   "excitement": 0.76,
+   "boredom": 0.16,
+   "frustration": 0.12
+  },
+  "peer": 66,
+  "tie": "They plan member previews before spending union funds.",
+  "peerTrust": 0.9
+ },
+ "98": {
+  "personality": {
+   "introversion": 0.25,
+   "curiosity": 0.97,
+   "status": 0.92,
+   "openness": 0.83
+  },
+  "motivations": {
+   "discovery": 0.76,
+   "friendship": 0.31,
+   "prestige": 0.84,
+   "investment": 0.86
+  },
+  "emotion": {
+   "mood": 0.5,
+   "excitement": 0.69,
+   "boredom": 0.19,
+   "frustration": 0.15
+  },
+  "peer": 65,
+  "tie": "They compare safety and accessibility details in shared workspaces.",
+  "peerTrust": 0.78
+ },
+ "99": {
+  "personality": {
+   "introversion": 0.32,
+   "curiosity": 0.9,
+   "status": 0.92,
+   "openness": 0.96
+  },
+  "motivations": {
+   "discovery": 0.88,
+   "friendship": 0.39,
+   "prestige": 0.9,
+   "investment": 0.55
+  },
+  "emotion": {
+   "mood": 0.62,
+   "excitement": 0.74,
+   "boredom": 0.18,
+   "frustration": 0.14
+  },
+  "peer": 76,
+  "tie": "They exchange material samples without turning art into branding.",
+  "peerTrust": 0.8
+ },
+ "100": {
+  "personality": {
+   "introversion": 0.74,
+   "curiosity": 0.68,
+   "status": 0.57,
+   "openness": 0.88
+  },
+  "motivations": {
+   "discovery": 0.85,
+   "friendship": 0.86,
+   "prestige": 0.24,
+   "investment": 0.18
+  },
+  "emotion": {
+   "mood": 0.8,
+   "excitement": 0.72,
+   "boredom": 0.12,
+   "frustration": 0.1
+  },
+  "peer": 42,
+  "tie": "They compare safe, durable art for communal rooms and animals.",
+  "peerTrust": 0.76
+ },
+ "101": {
+  "personality": {
+   "introversion": 0.43,
+   "curiosity": 0.91,
+   "status": 0.72,
+   "openness": 0.89
+  },
+  "motivations": {
+   "discovery": 0.9,
+   "friendship": 0.78,
+   "prestige": 0.76,
+   "investment": 0.36
+  },
+  "emotion": {
+   "mood": 0.64,
+   "excitement": 0.79,
+   "boredom": 0.14,
+   "frustration": 0.12
+  },
+  "peer": 25,
+  "tie": "They share reopening logistics and foyer ideas for audiences.",
+  "peerTrust": 0.84
+ },
+ "102": {
+  "personality": {
+   "introversion": 0.79,
+   "curiosity": 0.62,
+   "status": 0.33,
+   "openness": 0.74
+  },
+  "motivations": {
+   "discovery": 0.81,
+   "friendship": 0.77,
+   "prestige": 0.16,
+   "investment": 0.1
+  },
+  "emotion": {
+   "mood": 0.54,
+   "excitement": 0.49,
+   "boredom": 0.23,
+   "frustration": 0.16
+  },
+  "peer": 31,
+  "tie": "They trade stories about neighborhood businesses and public trust.",
+  "peerTrust": 0.73
+ },
+ "103": {
+  "personality": {
+   "introversion": 0.28,
+   "curiosity": 0.94,
+   "status": 0.97,
+   "openness": 0.79
+  },
+  "motivations": {
+   "discovery": 0.67,
+   "friendship": 0.27,
+   "prestige": 0.98,
+   "investment": 0.94
+  },
+  "emotion": {
+   "mood": 0.45,
+   "excitement": 0.53,
+   "boredom": 0.29,
+   "frustration": 0.18
+  },
+  "peer": 70,
+  "tie": "They compare contemporary purchases against established textile value.",
+  "peerTrust": 0.87
+ },
+ "104": {
+  "personality": {
+   "introversion": 0.36,
+   "curiosity": 0.86,
+   "status": 0.89,
+   "openness": 0.76
+  },
+  "motivations": {
+   "discovery": 0.86,
+   "friendship": 0.55,
+   "prestige": 0.64,
+   "investment": 0.47
+  },
+  "emotion": {
+   "mood": 0.61,
+   "excitement": 0.66,
+   "boredom": 0.21,
+   "frustration": 0.14
+  },
+  "peer": 29,
+  "tie": "They share transit stories while reviewing public-facing imagery.",
+  "peerTrust": 0.8
+ },
+ "105": {
+  "personality": {
+   "introversion": 0.6,
+   "curiosity": 0.89,
+   "status": 0.63,
+   "openness": 0.93
+  },
+  "motivations": {
+   "discovery": 0.87,
+   "friendship": 0.88,
+   "prestige": 0.65,
+   "investment": 0.21
+  },
+  "emotion": {
+   "mood": 0.71,
+   "excitement": 0.81,
+   "boredom": 0.11,
+   "frustration": 0.11
+  },
+  "peer": 25,
+  "tie": "They worked together on an accessible theater reopening.",
+  "peerTrust": 0.9
+ },
+ "106": {
+  "personality": {
+   "introversion": 0.68,
+   "curiosity": 0.78,
+   "status": 0.5,
+   "openness": 0.9
+  },
+  "motivations": {
+   "discovery": 0.83,
+   "friendship": 0.94,
+   "prestige": 0.28,
+   "investment": 0.12
+  },
+  "emotion": {
+   "mood": 0.73,
+   "excitement": 0.8,
+   "boredom": 0.15,
+   "frustration": 0.12
+  },
+  "peer": 90,
+  "tie": "They compare member-vote practices for neighborhood cultural rooms.",
+  "peerTrust": 0.86
+ },
+ "107": {
+  "personality": {
+   "introversion": 0.2,
+   "curiosity": 0.81,
+   "status": 0.95,
+   "openness": 0.7
+  },
+  "motivations": {
+   "discovery": 0.73,
+   "friendship": 0.23,
+   "prestige": 0.95,
+   "investment": 0.9
+  },
+  "emotion": {
+   "mood": 0.52,
+   "excitement": 0.47,
+   "boredom": 0.27,
+   "frustration": 0.17
+  },
+  "peer": 89,
+  "tie": "They coordinate insured deliveries and lobby rotations for property clients.",
+  "peerTrust": 0.82
+ }
+}

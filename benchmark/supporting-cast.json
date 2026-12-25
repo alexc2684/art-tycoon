@@ -1,0 +1,1272 @@
+[
+  {
+    "id": "a0",
+    "name": "May Lin",
+    "role": "Artist · Gouache · Two Bridges",
+    "voice": "Keep the windows anonymous; give me the wall labels before print.",
+    "motive": "Paint from the landings where her mother took cigarette breaks.",
+    "boundary": "She will not let a landlord turn anonymous windows into addresses.",
+    "personality": {
+      "introversion": 0.72,
+      "curiosity": 0.83,
+      "status": 0.34,
+      "openness": 0.91
+    },
+    "motivations": {
+      "discovery": 0.88,
+      "friendship": 0.71,
+      "prestige": 0.22,
+      "investment": 0.31
+    },
+    "emotion": {
+      "mood": 0.76,
+      "excitement": 0.78,
+      "boredom": 0.08,
+      "frustration": 0.24
+    },
+    "memory": [],
+    "relationships": {
+      "owner": {
+        "trust": 0.76,
+        "familiarity": 0.42,
+        "respect": 0.88
+      }
+    },
+    "policy": {
+      "preferredMedium": "Gouache",
+      "home": "Two Bridges",
+      "wantIndex": 0,
+      "negotiation": "freight and share terms"
+    }
+  },
+  {
+    "id": "a1",
+    "name": "Leon Bell",
+    "role": "Artist · Collage · Bedford-Stuyvesant",
+    "voice": "Put the agreement on paper and I will bring my line gauge.",
+    "motive": "Cut obsolete bus timetables with edges squared to his father’s standard.",
+    "boundary": "A handshake deal without a written payment trail is unacceptable.",
+    "personality": {
+      "introversion": 0.43,
+      "curiosity": 0.91,
+      "status": 0.57,
+      "openness": 0.76
+    },
+    "motivations": {
+      "discovery": 0.9,
+      "friendship": 0.48,
+      "prestige": 0.38,
+      "investment": 0.89
+    },
+    "emotion": {
+      "mood": 0.55,
+      "excitement": 0.7,
+      "boredom": 0.17,
+      "frustration": 0.41
+    },
+    "memory": [],
+    "relationships": {
+      "owner": {
+        "trust": 0.82,
+        "familiarity": 0.51,
+        "respect": 0.94
+      }
+    },
+    "policy": {
+      "preferredMedium": "Collage",
+      "home": "Bedford-Stuyvesant",
+      "wantIndex": 1,
+      "negotiation": "freight and share terms"
+    }
+  },
+  {
+    "id": "a2",
+    "name": "Inés Mercado",
+    "role": "Artist · Oil · East Harlem",
+    "voice": "Save my aunt a seat up front; she will bring enough for everyone.",
+    "motive": "Paint bruised market fruit that becomes Sunday lunch with her aunt.",
+    "boundary": "She needs family and neighborhood presence treated as part of the work.",
+    "personality": {
+      "introversion": 0.3,
+      "curiosity": 0.72,
+      "status": 0.42,
+      "openness": 0.93
+    },
+    "motivations": {
+      "discovery": 0.84,
+      "friendship": 0.94,
+      "prestige": 0.2,
+      "investment": 0.34
+    },
+    "emotion": {
+      "mood": 0.82,
+      "excitement": 0.86,
+      "boredom": 0.06,
+      "frustration": 0.18
+    },
+    "memory": [],
+    "relationships": {
+      "owner": {
+        "trust": 0.8,
+        "familiarity": 0.63,
+        "respect": 0.86
+      }
+    },
+    "policy": {
+      "preferredMedium": "Oil",
+      "home": "East Harlem",
+      "wantIndex": 2,
+      "negotiation": "freight and share terms"
+    }
+  },
+  {
+    "id": "a3",
+    "name": "Kit Doyle",
+    "role": "Artist · Photography · Sunnyside",
+    "voice": "No names on the contact sheet; that is my line.",
+    "motive": "Photograph strangers before the city wakes, dissolving faces in darkness.",
+    "boundary": "Identifiable strangers and casual disclosure cross a firm privacy boundary.",
+    "personality": {
+      "introversion": 0.86,
+      "curiosity": 0.88,
+      "status": 0.29,
+      "openness": 0.68
+    },
+    "motivations": {
+      "discovery": 0.93,
+      "friendship": 0.26,
+      "prestige": 0.12,
+      "investment": 0.2
+    },
+    "emotion": {
+      "mood": 0.62,
+      "excitement": 0.64,
+      "boredom": 0.11,
+      "frustration": 0.32
+    },
+    "memory": [],
+    "relationships": {
+      "owner": {
+        "trust": 0.72,
+        "familiarity": 0.34,
+        "respect": 0.9
+      }
+    },
+    "policy": {
+      "preferredMedium": "Photography",
+      "home": "Sunnyside",
+      "wantIndex": 0,
+      "negotiation": "freight and share terms"
+    }
+  },
+  {
+    "id": "a4",
+    "name": "Dalia Nassar",
+    "role": "Artist · Acrylic · Bay Ridge",
+    "voice": "Leave me the last hour before opening and a pencil.",
+    "motive": "Record recovery through taped-brush arcs without a tidy ending.",
+    "boundary": "She chooses the language around recovery and rejects a dealer’s story.",
+    "personality": {
+      "introversion": 0.49,
+      "curiosity": 0.79,
+      "status": 0.61,
+      "openness": 0.95
+    },
+    "motivations": {
+      "discovery": 0.9,
+      "friendship": 0.33,
+      "prestige": 0.5,
+      "investment": 0.77
+    },
+    "emotion": {
+      "mood": 0.58,
+      "excitement": 0.81,
+      "boredom": 0.13,
+      "frustration": 0.45
+    },
+    "memory": [],
+    "relationships": {
+      "owner": {
+        "trust": 0.78,
+        "familiarity": 0.4,
+        "respect": 0.95
+      }
+    },
+    "policy": {
+      "preferredMedium": "Acrylic",
+      "home": "Bay Ridge",
+      "wantIndex": 0,
+      "negotiation": "freight and share terms"
+    }
+  },
+  {
+    "id": "a5",
+    "name": "Ruth Booker",
+    "role": "Artist · Textile · Harlem",
+    "voice": "We will all be there; make room for the sewing circle.",
+    "motive": "Turn worn transit uniforms into woven maps with retired conductors.",
+    "boundary": "Credit and microphone space must include every hand in the quilt.",
+    "personality": {
+      "introversion": 0.32,
+      "curiosity": 0.78,
+      "status": 0.38,
+      "openness": 0.94
+    },
+    "motivations": {
+      "discovery": 0.83,
+      "friendship": 0.97,
+      "prestige": 0.35,
+      "investment": 0.45
+    },
+    "emotion": {
+      "mood": 0.8,
+      "excitement": 0.88,
+      "boredom": 0.07,
+      "frustration": 0.22
+    },
+    "memory": [],
+    "relationships": {
+      "owner": {
+        "trust": 0.84,
+        "familiarity": 0.7,
+        "respect": 0.9
+      }
+    },
+    "policy": {
+      "preferredMedium": "Textile",
+      "home": "Harlem",
+      "wantIndex": 2,
+      "negotiation": "freight and share terms"
+    }
+  },
+  {
+    "id": "a6",
+    "name": "Joon Park",
+    "role": "Artist · Digital · Long Island City",
+    "voice": "Same day works; I will send the master files tonight.",
+    "motive": "Model fishing-line knots while pricing render time to the cent.",
+    "boundary": "Payment timing must respect studio-machine rent and file delivery.",
+    "personality": {
+      "introversion": 0.38,
+      "curiosity": 0.95,
+      "status": 0.69,
+      "openness": 0.78
+    },
+    "motivations": {
+      "discovery": 0.81,
+      "friendship": 0.41,
+      "prestige": 0.62,
+      "investment": 0.93
+    },
+    "emotion": {
+      "mood": 0.55,
+      "excitement": 0.76,
+      "boredom": 0.12,
+      "frustration": 0.38
+    },
+    "memory": [],
+    "relationships": {
+      "owner": {
+        "trust": 0.79,
+        "familiarity": 0.44,
+        "respect": 0.9
+      }
+    },
+    "policy": {
+      "preferredMedium": "Digital",
+      "home": "Long Island City",
+      "wantIndex": 1,
+      "negotiation": "freight and share terms"
+    }
+  },
+  {
+    "id": "a7",
+    "name": "Eve Pike",
+    "role": "Artist · Oil · Red Hook",
+    "voice": "Let’s see who takes the booth by the window.",
+    "motive": "Paint rooms just after people leave and turn a preview into conversation.",
+    "boundary": "She has no patience for another quiet preview without a live audience.",
+    "personality": {
+      "introversion": 0.25,
+      "curiosity": 0.86,
+      "status": 0.72,
+      "openness": 0.9
+    },
+    "motivations": {
+      "discovery": 0.94,
+      "friendship": 0.7,
+      "prestige": 0.85,
+      "investment": 0.59
+    },
+    "emotion": {
+      "mood": 0.7,
+      "excitement": 0.91,
+      "boredom": 0.05,
+      "frustration": 0.34
+    },
+    "memory": [],
+    "relationships": {
+      "owner": {
+        "trust": 0.7,
+        "familiarity": 0.38,
+        "respect": 0.82
+      }
+    },
+    "policy": {
+      "preferredMedium": "Oil",
+      "home": "Red Hook",
+      "wantIndex": 2,
+      "negotiation": "freight and share terms"
+    }
+  },
+  {
+    "id": "a8",
+    "name": "Mika Santos",
+    "role": "Artist · Screenprint · Jackson Heights",
+    "voice": "Check every block spelling before the labels go out.",
+    "motive": "Paint neon reflections that make a stranger look briefly at home.",
+    "boundary": "Neighborhood names and block details must be spelled correctly.",
+    "personality": {
+      "introversion": 0.54,
+      "curiosity": 0.9,
+      "status": 0.4,
+      "openness": 0.88
+    },
+    "motivations": {
+      "discovery": 0.91,
+      "friendship": 0.82,
+      "prestige": 0.25,
+      "investment": 0.4
+    },
+    "emotion": {
+      "mood": 0.78,
+      "excitement": 0.9,
+      "boredom": 0.08,
+      "frustration": 0.2
+    },
+    "memory": [],
+    "relationships": {
+      "owner": {
+        "trust": 0.82,
+        "familiarity": 0.59,
+        "respect": 0.91
+      }
+    },
+    "policy": {
+      "preferredMedium": "Screenprint",
+      "home": "Jackson Heights",
+      "wantIndex": 0,
+      "negotiation": "freight and share terms"
+    }
+  },
+  {
+    "id": "a9",
+    "name": "Marcus Reed",
+    "role": "Artist · Acrylic · Crown Heights",
+    "voice": "Put the payment date in the contract and I will sign.",
+    "motive": "Build quiet color fields while saving for a storefront for his niece.",
+    "boundary": "A clean square cannot be decorated into silence or left contractually vague.",
+    "personality": {
+      "introversion": 0.58,
+      "curiosity": 0.77,
+      "status": 0.63,
+      "openness": 0.73
+    },
+    "motivations": {
+      "discovery": 0.86,
+      "friendship": 0.35,
+      "prestige": 0.49,
+      "investment": 0.94
+    },
+    "emotion": {
+      "mood": 0.61,
+      "excitement": 0.7,
+      "boredom": 0.12,
+      "frustration": 0.36
+    },
+    "memory": [],
+    "relationships": {
+      "owner": {
+        "trust": 0.83,
+        "familiarity": 0.45,
+        "respect": 0.93
+      }
+    },
+    "policy": {
+      "preferredMedium": "Acrylic",
+      "home": "Crown Heights",
+      "wantIndex": 1,
+      "negotiation": "freight and share terms"
+    }
+  },
+  {
+    "id": "a10",
+    "name": "Ruby O’Connell",
+    "role": "Artist · Linocut · Astoria",
+    "voice": "I will send the captions; the grackle gets its proper name.",
+    "motive": "Cut birds from memory and keep a notebook of calls over the elevated train.",
+    "boundary": "Captions must name the bird accurately rather than turn it into a symbol.",
+    "personality": {
+      "introversion": 0.67,
+      "curiosity": 0.86,
+      "status": 0.31,
+      "openness": 0.89
+    },
+    "motivations": {
+      "discovery": 0.92,
+      "friendship": 0.75,
+      "prestige": 0.19,
+      "investment": 0.36
+    },
+    "emotion": {
+      "mood": 0.81,
+      "excitement": 0.83,
+      "boredom": 0.07,
+      "frustration": 0.21
+    },
+    "memory": [],
+    "relationships": {
+      "owner": {
+        "trust": 0.8,
+        "familiarity": 0.53,
+        "respect": 0.9
+      }
+    },
+    "policy": {
+      "preferredMedium": "Linocut",
+      "home": "Astoria",
+      "wantIndex": 0,
+      "negotiation": "freight and share terms"
+    }
+  },
+  {
+    "id": "a11",
+    "name": "Mateo Ruiz",
+    "role": "Artist · Oil · Washington Heights",
+    "voice": "My sister can show the audience how a boxer sets up a punch.",
+    "motive": "Paint breath before the final round while helping repair his sister’s gym roof.",
+    "boundary": "The gym and its people must not be reduced to a staged final round.",
+    "personality": {
+      "introversion": 0.36,
+      "curiosity": 0.82,
+      "status": 0.56,
+      "openness": 0.86
+    },
+    "motivations": {
+      "discovery": 0.87,
+      "friendship": 0.9,
+      "prestige": 0.31,
+      "investment": 0.54
+    },
+    "emotion": {
+      "mood": 0.74,
+      "excitement": 0.91,
+      "boredom": 0.08,
+      "frustration": 0.33
+    },
+    "memory": [],
+    "relationships": {
+      "owner": {
+        "trust": 0.76,
+        "familiarity": 0.61,
+        "respect": 0.85
+      }
+    },
+    "policy": {
+      "preferredMedium": "Oil",
+      "home": "Washington Heights",
+      "wantIndex": 2,
+      "negotiation": "freight and share terms"
+    }
+  },
+  {
+    "id": "a12",
+    "name": "Akiko Sato",
+    "role": "Artist · Woodcut · Sunnyside",
+    "voice": "I will check the town names with my aunt tonight.",
+    "motive": "Carve waves, teach printmaking, and send money to a coastal town.",
+    "boundary": "Place names and seawall context need her aunt’s confirmation.",
+    "personality": {
+      "introversion": 0.63,
+      "curiosity": 0.81,
+      "status": 0.37,
+      "openness": 0.9
+    },
+    "motivations": {
+      "discovery": 0.9,
+      "friendship": 0.72,
+      "prestige": 0.21,
+      "investment": 0.6
+    },
+    "emotion": {
+      "mood": 0.77,
+      "excitement": 0.75,
+      "boredom": 0.1,
+      "frustration": 0.19
+    },
+    "memory": [],
+    "relationships": {
+      "owner": {
+        "trust": 0.81,
+        "familiarity": 0.48,
+        "respect": 0.92
+      }
+    },
+    "policy": {
+      "preferredMedium": "Woodcut",
+      "home": "Sunnyside",
+      "wantIndex": 0,
+      "negotiation": "freight and share terms"
+    }
+  },
+  {
+    "id": "a13",
+    "name": "Zainab Okoye",
+    "role": "Artist · Textile · Flatbush",
+    "voice": "That works; I can pay my cousins the same evening.",
+    "motive": "Layer patterned portraits from fabrics traded among cousins and fund books.",
+    "boundary": "Family contributors must receive their share before the celebration begins.",
+    "personality": {
+      "introversion": 0.41,
+      "curiosity": 0.88,
+      "status": 0.35,
+      "openness": 0.96
+    },
+    "motivations": {
+      "discovery": 0.88,
+      "friendship": 0.98,
+      "prestige": 0.18,
+      "investment": 0.65
+    },
+    "emotion": {
+      "mood": 0.84,
+      "excitement": 0.87,
+      "boredom": 0.06,
+      "frustration": 0.23
+    },
+    "memory": [],
+    "relationships": {
+      "owner": {
+        "trust": 0.85,
+        "familiarity": 0.68,
+        "respect": 0.94
+      }
+    },
+    "policy": {
+      "preferredMedium": "Textile",
+      "home": "Flatbush",
+      "wantIndex": 1,
+      "negotiation": "freight and share terms"
+    }
+  },
+  {
+    "id": "a14",
+    "name": "Nico Green",
+    "role": "Artist · Spray paint · Bushwick",
+    "voice": "Tell the kids; they have already decided who gets the first question.",
+    "motive": "Paint construction plywood while fighting for the youth studio’s zoning hearing.",
+    "boundary": "The youth studio’s young makers must have a voice in the event.",
+    "personality": {
+      "introversion": 0.27,
+      "curiosity": 0.9,
+      "status": 0.54,
+      "openness": 0.97
+    },
+    "motivations": {
+      "discovery": 0.91,
+      "friendship": 0.96,
+      "prestige": 0.3,
+      "investment": 0.58
+    },
+    "emotion": {
+      "mood": 0.73,
+      "excitement": 0.94,
+      "boredom": 0.04,
+      "frustration": 0.29
+    },
+    "memory": [],
+    "relationships": {
+      "owner": {
+        "trust": 0.77,
+        "familiarity": 0.66,
+        "respect": 0.86
+      }
+    },
+    "policy": {
+      "preferredMedium": "Spray paint",
+      "home": "Bushwick",
+      "wantIndex": 2,
+      "negotiation": "freight and share terms"
+    }
+  },
+  {
+    "id": "a15",
+    "name": "Arjun Mehta",
+    "role": "Artist · Pastel · Elmhurst",
+    "voice": "That will cover the movers; I will bring the staircase studies too.",
+    "motive": "Draw buildings from bus windows while making a permanent room for his parents.",
+    "boundary": "Architecture should remain a promise, not become decorative background.",
+    "personality": {
+      "introversion": 0.52,
+      "curiosity": 0.93,
+      "status": 0.48,
+      "openness": 0.82
+    },
+    "motivations": {
+      "discovery": 0.9,
+      "friendship": 0.39,
+      "prestige": 0.22,
+      "investment": 0.86
+    },
+    "emotion": {
+      "mood": 0.62,
+      "excitement": 0.73,
+      "boredom": 0.12,
+      "frustration": 0.35
+    },
+    "memory": [],
+    "relationships": {
+      "owner": {
+        "trust": 0.8,
+        "familiarity": 0.43,
+        "respect": 0.9
+      }
+    },
+    "policy": {
+      "preferredMedium": "Pastel",
+      "home": "Elmhurst",
+      "wantIndex": 1,
+      "negotiation": "freight and share terms"
+    }
+  },
+  {
+    "id": "a16",
+    "name": "Lila Baptiste",
+    "role": "Artist · Cyanotype · Harlem",
+    "voice": "The children can proofread the plant names before we print.",
+    "motive": "Press garden leaves and harbor weeds into a free field guide.",
+    "boundary": "Plant names and children’s contributions deserve careful acknowledgment.",
+    "personality": {
+      "introversion": 0.45,
+      "curiosity": 0.94,
+      "status": 0.32,
+      "openness": 0.98
+    },
+    "motivations": {
+      "discovery": 0.87,
+      "friendship": 0.97,
+      "prestige": 0.26,
+      "investment": 0.5
+    },
+    "emotion": {
+      "mood": 0.85,
+      "excitement": 0.9,
+      "boredom": 0.05,
+      "frustration": 0.18
+    },
+    "memory": [],
+    "relationships": {
+      "owner": {
+        "trust": 0.83,
+        "familiarity": 0.65,
+        "respect": 0.9
+      }
+    },
+    "policy": {
+      "preferredMedium": "Cyanotype",
+      "home": "Harlem",
+      "wantIndex": 0,
+      "negotiation": "freight and share terms"
+    }
+  },
+  {
+    "id": "a17",
+    "name": "Claire Rosen",
+    "role": "Artist · Watercolor · Park Slope",
+    "voice": "I will pick the lines from my grandmother’s postcards.",
+    "motive": "Paint changing maps from postcards sent without return addresses.",
+    "boundary": "Family history cannot be forced into a tidy interpretation.",
+    "personality": {
+      "introversion": 0.74,
+      "curiosity": 0.87,
+      "status": 0.3,
+      "openness": 0.9
+    },
+    "motivations": {
+      "discovery": 0.91,
+      "friendship": 0.62,
+      "prestige": 0.17,
+      "investment": 0.47
+    },
+    "emotion": {
+      "mood": 0.57,
+      "excitement": 0.67,
+      "boredom": 0.12,
+      "frustration": 0.3
+    },
+    "memory": [],
+    "relationships": {
+      "owner": {
+        "trust": 0.75,
+        "familiarity": 0.42,
+        "respect": 0.88
+      }
+    },
+    "policy": {
+      "preferredMedium": "Watercolor",
+      "home": "Park Slope",
+      "wantIndex": 0,
+      "negotiation": "freight and share terms"
+    }
+  },
+  {
+    "id": "a18",
+    "name": "Sol Reyes",
+    "role": "Artist · Ceramic · Lower East Side",
+    "voice": "I will ask the repair club to bring the first clock we took apart.",
+    "motive": "Build impossible clocks and fruit while keeping the repair club open.",
+    "boundary": "Broken test pieces and repair-club labor remain part of the exchange.",
+    "personality": {
+      "introversion": 0.31,
+      "curiosity": 0.84,
+      "status": 0.26,
+      "openness": 0.99
+    },
+    "motivations": {
+      "discovery": 0.93,
+      "friendship": 0.98,
+      "prestige": 0.21,
+      "investment": 0.48
+    },
+    "emotion": {
+      "mood": 0.8,
+      "excitement": 0.9,
+      "boredom": 0.05,
+      "frustration": 0.27
+    },
+    "memory": [],
+    "relationships": {
+      "owner": {
+        "trust": 0.79,
+        "familiarity": 0.64,
+        "respect": 0.84
+      }
+    },
+    "policy": {
+      "preferredMedium": "Ceramic",
+      "home": "Lower East Side",
+      "wantIndex": 2,
+      "negotiation": "freight and share terms"
+    }
+  },
+  {
+    "id": "a19",
+    "name": "Devin Cole",
+    "role": "Artist · Screenprint · Mott Haven",
+    "voice": "Then I can pay the print shop on time; let’s do it.",
+    "motive": "Draw subway trains while saving for a print shop for teens.",
+    "boundary": "The print shop must be paid on time before his own plans advance.",
+    "personality": {
+      "introversion": 0.48,
+      "curiosity": 0.9,
+      "status": 0.36,
+      "openness": 0.87
+    },
+    "motivations": {
+      "discovery": 0.9,
+      "friendship": 0.89,
+      "prestige": 0.2,
+      "investment": 0.9
+    },
+    "emotion": {
+      "mood": 0.64,
+      "excitement": 0.85,
+      "boredom": 0.09,
+      "frustration": 0.25
+    },
+    "memory": [],
+    "relationships": {
+      "owner": {
+        "trust": 0.84,
+        "familiarity": 0.58,
+        "respect": 0.91
+      }
+    },
+    "policy": {
+      "preferredMedium": "Screenprint",
+      "home": "Mott Haven",
+      "wantIndex": 1,
+      "negotiation": "freight and share terms"
+    }
+  },
+  {
+    "id": "a20",
+    "name": "Parisa Darzi",
+    "role": "Artist · Mosaic · Jackson Heights",
+    "voice": "I will write the captions with my aunt; she remembers each year.",
+    "motive": "Fit bright ceramic pieces into a family garden calendar.",
+    "boundary": "Missing years and family captions cannot be treated as filler.",
+    "personality": {
+      "introversion": 0.56,
+      "curiosity": 0.89,
+      "status": 0.29,
+      "openness": 0.95
+    },
+    "motivations": {
+      "discovery": 0.92,
+      "friendship": 0.95,
+      "prestige": 0.2,
+      "investment": 0.57
+    },
+    "emotion": {
+      "mood": 0.76,
+      "excitement": 0.88,
+      "boredom": 0.06,
+      "frustration": 0.2
+    },
+    "memory": [],
+    "relationships": {
+      "owner": {
+        "trust": 0.82,
+        "familiarity": 0.6,
+        "respect": 0.9
+      }
+    },
+    "policy": {
+      "preferredMedium": "Mosaic",
+      "home": "Jackson Heights",
+      "wantIndex": 0,
+      "negotiation": "freight and share terms"
+    }
+  },
+  {
+    "id": "a21",
+    "name": "Walter Finch",
+    "role": "Artist · Oil · Rockaway",
+    "voice": "I will check my tide book and get you those labels tomorrow.",
+    "motive": "Paint water before sunrise while caring for his partner and old house.",
+    "boundary": "Labels must keep the horizon honest rather than sell escape.",
+    "personality": {
+      "introversion": 0.71,
+      "curiosity": 0.78,
+      "status": 0.45,
+      "openness": 0.83
+    },
+    "motivations": {
+      "discovery": 0.9,
+      "friendship": 0.86,
+      "prestige": 0.29,
+      "investment": 0.69
+    },
+    "emotion": {
+      "mood": 0.68,
+      "excitement": 0.79,
+      "boredom": 0.1,
+      "frustration": 0.3
+    },
+    "memory": [],
+    "relationships": {
+      "owner": {
+        "trust": 0.78,
+        "familiarity": 0.5,
+        "respect": 0.89
+      }
+    },
+    "policy": {
+      "preferredMedium": "Oil",
+      "home": "Rockaway",
+      "wantIndex": 0,
+      "negotiation": "freight and share terms"
+    }
+  },
+  {
+    "id": "a22",
+    "name": "Mina Kim",
+    "role": "Artist · Watercolor · Flushing",
+    "voice": "I will bring my grandmother’s handwriting for the labels.",
+    "motive": "Paint market flowers and birds while making a book for her grandmother.",
+    "boundary": "The work’s family voice should not be replaced by generic labels.",
+    "personality": {
+      "introversion": 0.68,
+      "curiosity": 0.83,
+      "status": 0.3,
+      "openness": 0.92
+    },
+    "motivations": {
+      "discovery": 0.91,
+      "friendship": 0.9,
+      "prestige": 0.2,
+      "investment": 0.5
+    },
+    "emotion": {
+      "mood": 0.82,
+      "excitement": 0.84,
+      "boredom": 0.07,
+      "frustration": 0.2
+    },
+    "memory": [],
+    "relationships": {
+      "owner": {
+        "trust": 0.8,
+        "familiarity": 0.56,
+        "respect": 0.91
+      }
+    },
+    "policy": {
+      "preferredMedium": "Watercolor",
+      "home": "Flushing",
+      "wantIndex": 0,
+      "negotiation": "freight and share terms"
+    }
+  },
+  {
+    "id": "a23",
+    "name": "Daniel Wu",
+    "role": "Artist · Sculpture · Chinatown",
+    "voice": "That covers the electrician; I will get the lights ready.",
+    "motive": "Fold metal into efficient light sculptures in his father’s repair shop.",
+    "boundary": "Lighting is material and must be treated as a real production need.",
+    "personality": {
+      "introversion": 0.39,
+      "curiosity": 0.96,
+      "status": 0.51,
+      "openness": 0.9
+    },
+    "motivations": {
+      "discovery": 0.9,
+      "friendship": 0.46,
+      "prestige": 0.52,
+      "investment": 0.95
+    },
+    "emotion": {
+      "mood": 0.61,
+      "excitement": 0.82,
+      "boredom": 0.09,
+      "frustration": 0.4
+    },
+    "memory": [],
+    "relationships": {
+      "owner": {
+        "trust": 0.84,
+        "familiarity": 0.47,
+        "respect": 0.93
+      }
+    },
+    "policy": {
+      "preferredMedium": "Sculpture",
+      "home": "Chinatown",
+      "wantIndex": 1,
+      "negotiation": "freight and share terms"
+    }
+  },
+  {
+    "id": "staff0",
+    "name": "Cleo Price",
+    "role": "Gallery host",
+    "voice": "It’s quiet; I’ll stay by the door and watch for a chance to help.",
+    "motive": "Welcome visitors, observe them, and provide visitor research for the gallery.",
+    "boundary": "Observation is limited by the hired host plan and requires an open gallery.",
+    "personality": {
+      "introversion": 0.62,
+      "curiosity": 0.79,
+      "status": 0.48,
+      "openness": 0.72
+    },
+    "motivations": {
+      "discovery": 0.76,
+      "friendship": 0.93,
+      "prestige": 0.2,
+      "investment": 0.51
+    },
+    "emotion": {
+      "mood": 0.66,
+      "excitement": 0.71,
+      "boredom": 0.13,
+      "frustration": 0.17
+    },
+    "memory": [],
+    "relationships": {
+      "owner": {
+        "trust": 0.74,
+        "familiarity": 0.45,
+        "respect": 0.86
+      }
+    },
+    "policy": {
+      "job": "Gallery host",
+      "constraint": "observations require the gallery open; host plan controls limit"
+    }
+  },
+  {
+    "id": "staff1",
+    "name": "Omar Vega",
+    "role": "Sales assistant",
+    "voice": "Give me an introduction and I’ll follow up as they head out.",
+    "motive": "Follow up with warm visitors and complete edition sales when appropriate.",
+    "boundary": "He cannot exceed two sales in a month and needs prior conversation or Cleo’s observation.",
+    "personality": {
+      "introversion": 0.44,
+      "curiosity": 0.73,
+      "status": 0.55,
+      "openness": 0.69
+    },
+    "motivations": {
+      "discovery": 0.79,
+      "friendship": 0.95,
+      "prestige": 0.34,
+      "investment": 0.66
+    },
+    "emotion": {
+      "mood": 0.71,
+      "excitement": 0.84,
+      "boredom": 0.12,
+      "frustration": 0.24
+    },
+    "memory": [],
+    "relationships": {
+      "owner": {
+        "trust": 0.78,
+        "familiarity": 0.52,
+        "respect": 0.88
+      }
+    },
+    "policy": {
+      "job": "Sales assistant",
+      "constraint": "up to two sales monthly; visitor must be spoken with or observed by Cleo"
+    }
+  },
+  {
+    "id": "mail0",
+    "name": "Ira Bloom",
+    "role": "Mail buyer · Advisory",
+    "voice": "My client keeps coming back to the work; could you hold an edition at this price?",
+    "motive": "Secure an advisory client’s return to the work while the current offer remains open.",
+    "boundary": "Ira cannot keep the client engaged once a counter passes its ceiling.",
+    "personality": {
+      "introversion": 0.35,
+      "curiosity": 0.78,
+      "status": 0.9,
+      "openness": 0.62
+    },
+    "motivations": {
+      "discovery": 0.7,
+      "friendship": 0.3,
+      "prestige": 0.88,
+      "investment": 0.92
+    },
+    "emotion": {
+      "mood": 0.55,
+      "excitement": 0.62,
+      "boredom": 0.2,
+      "frustration": 0.38
+    },
+    "memory": [],
+    "relationships": {
+      "owner": {
+        "trust": 0.74,
+        "familiarity": 0.2,
+        "respect": 0.82
+      }
+    },
+    "policy": {
+      "channel": "mail",
+      "category": "Advisory",
+      "dealPreference": "client authorization and a defensible price"
+    }
+  },
+  {
+    "id": "mail1",
+    "name": "Ada Li",
+    "role": "Mail buyer · Advisory",
+    "voice": "I showed the work at the planning meeting; we can move today, within budget.",
+    "motive": "Turn a planning-room shortlist into an authorized advisory purchase this month.",
+    "boundary": "Ada must stay within the meeting-approved budget or lose the authorization.",
+    "personality": {
+      "introversion": 0.42,
+      "curiosity": 0.83,
+      "status": 0.84,
+      "openness": 0.71
+    },
+    "motivations": {
+      "discovery": 0.72,
+      "friendship": 0.32,
+      "prestige": 0.81,
+      "investment": 0.94
+    },
+    "emotion": {
+      "mood": 0.61,
+      "excitement": 0.69,
+      "boredom": 0.15,
+      "frustration": 0.31
+    },
+    "memory": [],
+    "relationships": {
+      "owner": {
+        "trust": 0.76,
+        "familiarity": 0.2,
+        "respect": 0.85
+      }
+    },
+    "policy": {
+      "channel": "mail",
+      "category": "Advisory",
+      "dealPreference": "planning approval and a firm invoice"
+    }
+  },
+  {
+    "id": "mail2",
+    "name": "Mika West",
+    "role": "Mail buyer · Advisory",
+    "voice": "Our shortlist is down to two; where could we land on this work?",
+    "motive": "Resolve a two-work advisory shortlist with a counter the client can defend.",
+    "boundary": "Mika will stop negotiating when the final counter breaks the shortlist ceiling.",
+    "personality": {
+      "introversion": 0.39,
+      "curiosity": 0.9,
+      "status": 0.87,
+      "openness": 0.77
+    },
+    "motivations": {
+      "discovery": 0.76,
+      "friendship": 0.38,
+      "prestige": 0.86,
+      "investment": 0.9
+    },
+    "emotion": {
+      "mood": 0.58,
+      "excitement": 0.72,
+      "boredom": 0.18,
+      "frustration": 0.35
+    },
+    "memory": [],
+    "relationships": {
+      "owner": {
+        "trust": 0.77,
+        "familiarity": 0.2,
+        "respect": 0.86
+      }
+    },
+    "policy": {
+      "channel": "mail",
+      "category": "Advisory",
+      "dealPreference": "shortlist comparison and a clear counter"
+    }
+  },
+  {
+    "id": "mail3",
+    "name": "June Farrow",
+    "role": "Mail buyer · Collector",
+    "voice": "I measured the wall twice; I’d like to make an offer on this work.",
+    "motive": "Place a measured work before the collector’s wall plan changes again.",
+    "boundary": "June will not exceed the collector’s ceiling after measuring the placement twice.",
+    "personality": {
+      "introversion": 0.67,
+      "curiosity": 0.73,
+      "status": 0.76,
+      "openness": 0.68
+    },
+    "motivations": {
+      "discovery": 0.71,
+      "friendship": 0.24,
+      "prestige": 0.92,
+      "investment": 0.95
+    },
+    "emotion": {
+      "mood": 0.63,
+      "excitement": 0.56,
+      "boredom": 0.22,
+      "frustration": 0.42
+    },
+    "memory": [],
+    "relationships": {
+      "owner": {
+        "trust": 0.73,
+        "familiarity": 0.2,
+        "respect": 0.84
+      }
+    },
+    "policy": {
+      "channel": "mail",
+      "category": "Collector",
+      "dealPreference": "measured placement and a workable offer"
+    }
+  },
+  {
+    "id": "mail4",
+    "name": "Wes Hall",
+    "role": "Mail buyer · Collector",
+    "voice": "Could I buy this work before the show changes?",
+    "motive": "Buy the work before the show changes and the collector loses the moment.",
+    "boundary": "Wes can walk away if the show changes before the counter is accepted.",
+    "personality": {
+      "introversion": 0.58,
+      "curiosity": 0.69,
+      "status": 0.7,
+      "openness": 0.6
+    },
+    "motivations": {
+      "discovery": 0.69,
+      "friendship": 0.42,
+      "prestige": 0.9,
+      "investment": 0.88
+    },
+    "emotion": {
+      "mood": 0.67,
+      "excitement": 0.65,
+      "boredom": 0.19,
+      "frustration": 0.29
+    },
+    "memory": [],
+    "relationships": {
+      "owner": {
+        "trust": 0.75,
+        "familiarity": 0.2,
+        "respect": 0.83
+      }
+    },
+    "policy": {
+      "channel": "mail",
+      "category": "Collector",
+      "dealPreference": "timely purchase before the show changes"
+    }
+  },
+  {
+    "id": "mail5",
+    "name": "Ari Sanz",
+    "role": "Mail buyer · Collector",
+    "voice": "I’m still thinking about the work; here’s my opening bid.",
+    "motive": "Open a collector negotiation with room to counter without overcommitting.",
+    "boundary": "Ari’s opening bid is not permission to exceed the collector’s final ceiling.",
+    "personality": {
+      "introversion": 0.63,
+      "curiosity": 0.86,
+      "status": 0.73,
+      "openness": 0.82
+    },
+    "motivations": {
+      "discovery": 0.74,
+      "friendship": 0.35,
+      "prestige": 0.91,
+      "investment": 0.93
+    },
+    "emotion": {
+      "mood": 0.59,
+      "excitement": 0.71,
+      "boredom": 0.2,
+      "frustration": 0.4
+    },
+    "memory": [],
+    "relationships": {
+      "owner": {
+        "trust": 0.72,
+        "familiarity": 0.2,
+        "respect": 0.81
+      }
+    },
+    "policy": {
+      "channel": "mail",
+      "category": "Collector",
+      "dealPreference": "opening bid and room to counter"
+    }
+  }
+]

@@ -1,0 +1,606 @@
+{
+ "tastes": [
+  "May Lin — the light in apartment windows",
+  "Leon Bell — edges cut from paper",
+  "Inés Mercado — what’s on the kitchen table",
+  "Kit Doyle — the city in black and white",
+  "Dalia Nassar — the sweep of a brush",
+  "Ruth Booker — patterns made of thread",
+  "Joon Park — reflections on curved surfaces",
+  "Eve Pike — rooms after everyone has left",
+  "Mika Santos — lights on wet pavement",
+  "Marcus Reed — big fields of color",
+  "Ruby O’Connell — the lines in a carved block",
+  "Mateo Ruiz — figures in motion",
+  "Akiko Sato — water breaking against the shore",
+  "Zainab Okoye — patterns in clothing",
+  "Nico Green — layers of street paint",
+  "Arjun Mehta — the shadows cast by buildings",
+  "Lila Baptiste — the shape of leaves and fronds",
+  "Claire Rosen — the distant horizon",
+  "Sol Reyes — ordinary things at impossible sizes",
+  "Devin Cole — getting around the city",
+  "Parisa Darzi — patterns built from fragments",
+  "Walter Finch — boats and changing weather",
+  "Mina Kim — delicate petals",
+  "Daniel Wu — light bending around a form"
+ ],
+ "works": [
+  [
+   "No. 6, Rear",
+   3400,
+   0,
+   "Gouache"
+  ],
+  [
+   "Three Late Lights",
+   4000,
+   0,
+   "Gouache"
+  ],
+  [
+   "Crosstown",
+   3600,
+   1,
+   "Collage"
+  ],
+  [
+   "Last Transfer",
+   2800,
+   1,
+   "Collage"
+  ],
+  [
+   "Half a Dozen",
+   3200,
+   2,
+   "Oil"
+  ],
+  [
+   "Sunday Flowers",
+   3800,
+   2,
+   "Oil"
+  ],
+  [
+   "First Local",
+   2400,
+   3,
+   "Photography"
+  ],
+  [
+   "East in Fog",
+   3000,
+   3,
+   "Photography"
+  ],
+  [
+   "Full Reach",
+   4800,
+   4,
+   "Acrylic"
+  ],
+  [
+   "Low Tide",
+   4600,
+   4,
+   "Acrylic"
+  ],
+  [
+   "Night Route",
+   5200,
+   5,
+   "Textile"
+  ],
+  [
+   "Stairwell Choir",
+   4400,
+   5,
+   "Textile"
+  ],
+  [
+   "Slip Loop",
+   5800,
+   6,
+   "Digital"
+  ],
+  [
+   "Light Leak",
+   5000,
+   6,
+   "Digital"
+  ],
+  [
+   "Check, Please",
+   6000,
+   7,
+   "Oil"
+  ],
+  [
+   "Last Swim",
+   5600,
+   7,
+   "Oil"
+  ],
+  [
+   "Shade Index",
+   3200,
+   0,
+   "Gouache"
+  ],
+  [
+   "Across the Alley",
+   3800,
+   0,
+   "Gouache"
+  ],
+  [
+   "Punch Ticket",
+   3400,
+   1,
+   "Collage"
+  ],
+  [
+   "Wet Paste",
+   2600,
+   1,
+   "Collage"
+  ],
+  [
+   "Greenmarket",
+   3000,
+   2,
+   "Oil"
+  ],
+  [
+   "The Radish Bowl",
+   3600,
+   2,
+   "Oil"
+  ],
+  [
+   "Southbound",
+   2200,
+   3,
+   "Photography"
+  ],
+  [
+   "Roof Music",
+   2800,
+   3,
+   "Photography"
+  ],
+  [
+   "One Turn",
+   4600,
+   4,
+   "Acrylic"
+  ],
+  [
+   "Second Wind",
+   4400,
+   4,
+   "Acrylic"
+  ],
+  [
+   "Union Square",
+   5000,
+   5,
+   "Textile"
+  ],
+  [
+   "Loops and Lines",
+   4200,
+   5,
+   "Textile"
+  ],
+  [
+   "In Tension",
+   5600,
+   6,
+   "Digital"
+  ],
+  [
+   "Gravity Well",
+   4800,
+   6,
+   "Digital"
+  ],
+  [
+   "Intermission",
+   5800,
+   7,
+   "Oil"
+  ],
+  [
+   "Spin Cycle",
+   5400,
+   7,
+   "Oil"
+  ],
+  [
+   "Wet Signal",
+   2400,
+   8,
+   "Screenprint"
+  ],
+  [
+   "After the Last Train",
+   2800,
+   8,
+   "Screenprint"
+  ],
+  [
+   "Red Interval",
+   3000,
+   9,
+   "Acrylic"
+  ],
+  [
+   "Red Margin",
+   3400,
+   9,
+   "Acrylic"
+  ],
+  [
+   "Blue Crow",
+   2600,
+   10,
+   "Linocut"
+  ],
+  [
+   "Cardinal",
+   3000,
+   10,
+   "Linocut"
+  ],
+  [
+   "Southpaw Morning",
+   3600,
+   11,
+   "Oil"
+  ],
+  [
+   "Corner Bell",
+   4000,
+   11,
+   "Oil"
+  ],
+  [
+   "Tide Grammar",
+   2800,
+   12,
+   "Woodcut"
+  ],
+  [
+   "Blue Break",
+   3200,
+   12,
+   "Woodcut"
+  ],
+  [
+   "Sunday Pattern",
+   3400,
+   13,
+   "Textile"
+  ],
+  [
+   "Gold Thread",
+   3800,
+   13,
+   "Textile"
+  ],
+  [
+   "Green Fuse",
+   3000,
+   14,
+   "Spray paint"
+  ],
+  [
+   "Open Circuit",
+   3400,
+   14,
+   "Spray paint"
+  ],
+  [
+   "Corner Light",
+   2600,
+   15,
+   "Pastel"
+  ],
+  [
+   "Four Windows",
+   3000,
+   15,
+   "Pastel"
+  ],
+  [
+   "Cyan Garden",
+   3200,
+   16,
+   "Cyanotype"
+  ],
+  [
+   "Night Leaves",
+   3600,
+   16,
+   "Cyanotype"
+  ],
+  [
+   "Dry Country",
+   2800,
+   17,
+   "Watercolor"
+  ],
+  [
+   "Red Pass",
+   3200,
+   17,
+   "Watercolor"
+  ],
+  [
+   "Clock Orchard",
+   4000,
+   18,
+   "Ceramic"
+  ],
+  [
+   "Strawberry Hour",
+   4400,
+   18,
+   "Ceramic"
+  ],
+  [
+   "Lexington Local",
+   3000,
+   19,
+   "Screenprint"
+  ],
+  [
+   "Night Express",
+   3400,
+   19,
+   "Screenprint"
+  ],
+  [
+   "Turquoise Grid",
+   3600,
+   20,
+   "Mosaic"
+  ],
+  [
+   "Blue Lattice",
+   4000,
+   20,
+   "Mosaic"
+  ],
+  [
+   "First Swell",
+   3200,
+   21,
+   "Oil"
+  ],
+  [
+   "Low Water",
+   3600,
+   21,
+   "Oil"
+  ],
+  [
+   "Paper Poppies",
+   2400,
+   22,
+   "Watercolor"
+  ],
+  [
+   "Window Bloom",
+   2800,
+   22,
+   "Watercolor"
+  ],
+  [
+   "Low Lumen",
+   4400,
+   23,
+   "Sculpture"
+  ],
+  [
+   "Bright Fold",
+   4800,
+   23,
+   "Sculpture"
+  ],
+  [
+   "Diner Blue",
+   3200,
+   8,
+   "Screenprint"
+  ],
+  [
+   "Rain Check",
+   3600,
+   8,
+   "Screenprint"
+  ],
+  [
+   "Soft Voltage",
+   3800,
+   9,
+   "Acrylic"
+  ],
+  [
+   "Small Weather",
+   4200,
+   9,
+   "Acrylic"
+  ],
+  [
+   "Woodland Map",
+   3400,
+   10,
+   "Linocut"
+  ],
+  [
+   "Through the Trees",
+   3800,
+   10,
+   "Linocut"
+  ],
+  [
+   "Two Counts",
+   4400,
+   11,
+   "Oil"
+  ],
+  [
+   "Floor Work",
+   4800,
+   11,
+   "Oil"
+  ],
+  [
+   "Rock Shelf",
+   3600,
+   12,
+   "Woodcut"
+  ],
+  [
+   "Storm Coast",
+   4000,
+   12,
+   "Woodcut"
+  ],
+  [
+   "Kitchen Table",
+   4200,
+   13,
+   "Textile"
+  ],
+  [
+   "Family Weather",
+   4600,
+   13,
+   "Textile"
+  ],
+  [
+   "Signal Bloom",
+   3800,
+   14,
+   "Spray paint"
+  ],
+  [
+   "Overpass Color",
+   4200,
+   14,
+   "Spray paint"
+  ],
+  [
+   "Up One Flight",
+   3400,
+   15,
+   "Pastel"
+  ],
+  [
+   "Staircase North",
+   3800,
+   15,
+   "Pastel"
+  ],
+  [
+   "Tidal Specimen",
+   4000,
+   16,
+   "Cyanotype"
+  ],
+  [
+   "Blue Kelp",
+   4400,
+   16,
+   "Cyanotype"
+  ],
+  [
+   "Snow Line",
+   3600,
+   17,
+   "Watercolor"
+  ],
+  [
+   "White Range",
+   4000,
+   17,
+   "Watercolor"
+  ],
+  [
+   "Big Shoes",
+   4800,
+   18,
+   "Ceramic"
+  ],
+  [
+   "Weather Walk",
+   5200,
+   18,
+   "Ceramic"
+  ],
+  [
+   "Chrome Line",
+   3800,
+   19,
+   "Screenprint"
+  ],
+  [
+   "Old Station",
+   4200,
+   19,
+   "Screenprint"
+  ],
+  [
+   "Mosaic Garden",
+   4400,
+   20,
+   "Mosaic"
+  ],
+  [
+   "Green Courtyard",
+   4800,
+   20,
+   "Mosaic"
+  ],
+  [
+   "Harbor Light",
+   4000,
+   21,
+   "Oil"
+  ],
+  [
+   "Pier Weather",
+   4400,
+   21,
+   "Oil"
+  ],
+  [
+   "Bird in Rain",
+   3200,
+   22,
+   "Watercolor"
+  ],
+  [
+   "Garden Chorus",
+   3600,
+   22,
+   "Watercolor"
+  ],
+  [
+   "Night Plane",
+   5200,
+   23,
+   "Sculpture"
+  ],
+  [
+   "Orange Arc",
+   5600,
+   23,
+   "Sculpture"
+  ]
+ ]
+}

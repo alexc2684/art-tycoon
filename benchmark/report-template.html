@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Art Tycoon · Dialogue trials</title>
+<style>
+@font-face{font-family:F;src:url(data:font/woff2;base64,__fraunces__)}@font-face{font-family:D;src:url(data:font/woff2;base64,__dm-sans__)}
+:root{--pine:#153a32;--paper:#fcf7eb;--ink:#142e28;--muted:#556860;--rule:#d4d7c8;--red:#b83b20;--gold:#efb847;--soft:#f3eddc;--good:#1a6853}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.48 D,Arial,sans-serif}
+button,select,input{font:inherit;color:inherit;cursor:pointer}button{background:none;border:0;text-align:left;padding:0}input{cursor:text}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #db7a29;outline-offset:2px}h1,h2,h3,p{margin:0}h1,h2,h3,strong{font:640 1em/1.09 F,serif;letter-spacing:-.035em}h1{font-size:clamp(33px,4vw,60px)}h2{font-size:29px}h3{font-size:21px}small,.small{color:var(--muted);font-size:13px}.stamp,th,.label{font:700 11px/1.4 ui-monospace,monospace;letter-spacing:.06em;text-transform:uppercase}.stamp{display:flex;gap:12px;align-items:center}.mark{background:#f5562e;display:inline-grid;width:26px;height:26px;place-items:center}.mark:after{content:"";border-radius:50%;width:14px;height:14px;background:var(--paper)}
+header{background:var(--pine);color:var(--paper);padding:22px 4vw 0}.row,nav,.options{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.row{justify-content:space-between}header .row{margin:20px 0 24px}.key{color:#f8c888}header p{max-width:450px;color:#e8ecd9;font-size:15px}
+nav{gap:28px}nav button{font-size:15px;color:#ccdacd;padding:10px 0 12px;border-bottom:4px solid transparent}nav button[aria-pressed=true]{border-color:var(--gold);color:white;font-weight:bold}
+main,footer{padding:23px 4vw}footer{font-size:13px;color:var(--muted);border-top:1px solid var(--rule)}
+#overview{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin:0 0 25px;border-bottom:1px solid var(--rule);padding-bottom:22px}#overview strong{font-size:34px;display:block;margin:5px 0}.label{color:var(--muted)}
+.layout{display:grid;grid-template-columns:minmax(490px,1.07fr) minmax(410px,1fr);gap:30px;align-items:start}.panel{min-width:0}.options{margin:14px 0;gap:7px}
+button.pill,select,input{padding:8px 10px;background:transparent;border:1px solid #b7beaf;border-radius:5px;font-size:14px;max-width:100%}button.pill.active{background:var(--pine);color:white}input{min-width:110px;flex:1}
+.scroll{max-height:71vh;overflow:auto;overscroll-behavior:contain;border-top:1px solid var(--pine)}
+table{border-collapse:separate;border-spacing:0;width:100%;text-align:right;font-size:14px;font-variant-numeric:tabular-nums}
+td,th{border-bottom:1px solid var(--rule);padding:12px 7px;white-space:nowrap}th{text-align:right;position:sticky;top:0;background:var(--paper);font-size:10.5px;color:var(--muted);z-index:1}td:first-child,th:first-child{text-align:left}td:first-child{font-weight:670;white-space:normal;overflow-wrap:anywhere;max-width:180px}td button{font-weight:inherit}tr.pick{background:#f2e4c6;box-shadow:inset 3px 0 var(--red)}tbody tr{cursor:pointer}tbody tr:hover{background:#f3ead4}td small{display:block;font-weight:500}.r{color:var(--red)}.g{color:var(--good)}
+.chips{display:flex;gap:3px;justify-content:flex-end}.chips i{width:10px;height:14px;border-radius:1px;background:var(--good)}.chips i.again{background:var(--gold)}.chips i.failed{background:var(--red)}
+#detail{padding:22px;background:#fffdf5;border:1px solid var(--rule);border-radius:6px}
+#detail h2{font-size:25px}.info{padding:13px 0;border-top:1px solid var(--rule)}
+.numbers{display:flex;gap:16px;margin:16px 0 8px;align-items:baseline;flex-wrap:wrap}.numbers b{font-size:20px;font-variant-numeric:tabular-nums}.numbers small{display:block}
+.turn{padding:13px 0;border-bottom:1px solid var(--rule)}.turn .owner{color:var(--muted);font-size:14px;margin-bottom:6px}.turn .buyer{font:480 18px/1.4 F,serif;letter-spacing:-.01em}.turn small{display:block;margin-top:7px}
+.state{margin-top:10px;display:grid;gap:4px;grid-template-columns:75px 1fr 35px;align-items:center;font-size:12px;color:var(--muted)}
+.track{height:7px;background:#edeada;border-radius:3px;overflow:hidden}.track i{display:block;height:100%;background:#29806b}.trust i{background:#d6922d}
+details{margin-top:13px}summary{cursor:pointer;font-size:14px;font-weight:650}details p{margin:7px 0;font-size:14px}pre{white-space:pre-wrap;word-break:break-word;font:12px/1.5 monospace}.why{margin:14px 0 0;font-size:14px}.note{margin:15px 0;padding:13px 16px;background:var(--soft);border-left:3px solid var(--gold);line-height:1.4}
+.method{max-width:830px;margin:10px auto 60px;font-size:16px}.method h3{margin:26px 0 8px}.method p{margin:9px 0}.method a{color:var(--good)}.method details{margin:14px 0}
+@media(max-width:1050px){.layout{grid-template-columns:1fr}.scroll{max-height:380px}#detail{padding:18px}header p{max-width:none}}@media(max-width:600px){#overview{gap:10px}#overview strong{font-size:23px}.stamp,.label{font-size:10px}nav{gap:14px}nav button{font-size:13px}.layout{gap:20px}td,th{padding:10px 6px}.scroll{max-height:320px}header{padding-top:15px}main{padding-top:16px}h2{font-size:25px}#detail h2{font-size:22px}.chips i{width:7px}td{font-size:13px}.turn .buyer{font-size:17px}}
+</style></head><body>
+<header><div class="row" style="margin:0"><div class="stamp"><i class="mark"></i>Art Tycoon &nbsp;/&nbsp; Orchard Street</div><div class="stamp key">Offline study · 24 Dec 2026</div></div>
+<div class="row"><h1>Would they say that?</h1><p id="deck"></p></div><nav id="nav"></nav></header>
+<main><div id="overview"></div><div id="body"></div></main><footer>Machine judgments on fictional conversations. The 0.80 cutoff applies per conversation. Response times exclude grading and retries.</footer>
+<script>
+const D=__DATA__;
+const $=id=>document.getElementById(id),esc=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;');
+const pct=x=>Math.round(x*100)+'%',score=x=>x===0?'0.000':x>=.9995?'≥.999':x.toFixed(3),num=x=>x.toLocaleString('en-US');
+const names={guided:'Engine comparison',profile:'All models',roster:'108 buyers',voices:'Voice check',method:'Method'};
+const scenes={owen:'Owen · Banter',nia:'Nia · Patient sale',pressure:'Nia · Pressure',ken:'Ken · Counteroffer',limit:'Teo · Budget',library:'Leona · Return visit'};
+const groups={fulfilled:'Promise kept',gone:'Edition sold',over:'Above budget',broken:'Promise broken'};
+const labels={profile:'Profile only',mind:'Engine v1',guided:'Engine v2',roster:'Original roster',validation:'Validation'};
+const pretty=m=>m.replace('ollama/','').replace(':latest','').replace(':4b-instruct-q4_K_M',' 4B').replace(':12b-it-qat',' 12B');
+const badge=(text,cl='')=>'<span class="label '+cl+'">'+esc(text)+'</span>';
+const opt=(value,label,chosen)=>'<option value="'+esc(value)+'" '+(value===chosen?'selected':'')+'>'+esc(label)+'</option>';
+const card=(label,v,sub)=>'<div>'+badge(label)+'<strong>'+esc(v)+'</strong><small>'+esc(sub)+'</small></div>';
+const summary=(v)=>D.stats.filter(r=>r.version===v), entries=(v)=>D.data.filter(r=>r.version===v);
+const sum=(rs,k)=>rs.reduce((n,r)=>n+r[k],0);
+let page='guided',ver='guided',model='gpt-6.2-sol',caseId='nia',attempt=1,pid=0,filter='all',q='';
+function init(where){
+ page=where;ver=page;filter='all';q='';attempt=1;
+ $('nav').innerHTML=Object.entries(names).map(([k,n])=>'<button data-page="'+k+'" aria-pressed="'+(page===k)+'">'+n+'</button>').join('');
+ $('nav').querySelectorAll('button').forEach(b=>b.onclick=()=>init(b.dataset.page));
+ $('deck').textContent=({guided:'Compare the same conversation with and without an engine that controls trust, memory and offers.',profile:'Six four-turn scenes per model. Select a row to inspect the original responses and any retry.',roster:'Each buyer revisits a work after a studio visit with a peer. Compare two model and voice combinations.',voices:'Can you recognize a buyer from just two replies? A second test looks for repeated wording after a sale falls through.',method:'How we tested the dialogue, where the scores come from, and what they can’t tell us.'})[page];
+ if(page==='method'){method();return}
+ if(page==='voices'){voicePage();return}
+ $('body').innerHTML='<div class="layout"><section class="panel"><h2 id="tableHead"></h2><div id="filters" class="options"></div><div id="table" class="scroll"></div><p id="under" class="small" style="margin-top:12px"></p></section><section id="detail" class="panel"></section></div>';
+ if(page==='roster'){pid=0;caseId='buyer0';model='gpt-6.2-sol';ver='validation';}else{model='gpt-6.2-sol';caseId='nia'}
+ controls();grid();detail();
+}
+function controls(){
+ const list=page==='guided'?{guided:'Revised voice',mind:'First voice',profile:'Profile only'}:page==='profile'?{all:'All',local:'On this Mac',hosted:'OpenAI'}:{all:'All situations',...groups};
+ $('filters').innerHTML=(page==='roster'?'<select id="rosterVersion" aria-label="Roster run">'+opt('validation','Sol · Revised voice',ver)+opt('roster','Luna · First voice',ver)+'</select><input placeholder="Find a buyer or job" aria-label="Find a buyer or job" id="search">':'')+
+ (page==='roster'?'<select id="cohort">'+Object.entries(list).map(([k,t])=>opt(k,t,filter)).join('')+'</select>':Object.entries(list).map(([k,t])=>'<button data-filter="'+k+'" class="pill '+((page==='guided'?ver:filter)===k?'active':'')+'">'+esc(t)+'</button>').join(''));
+ if($('search')){$('rosterVersion').onchange=e=>{ver=e.target.value;model=ver==='roster'?'gpt-6-luna':'gpt-6.2-sol';attempt=1;grid();detail()};$('search').oninput=e=>{q=e.target.value.toLowerCase();grid(true)};$('cohort').onchange=e=>{filter=e.target.value;grid(true)}}
+ $('filters').querySelectorAll('button').forEach(b=>b.onclick=()=>{if(page==='guided')ver=b.dataset.filter;else filter=b.dataset.filter;attempt=1;controls();grid(true);detail()});
+}
+function grid(selectFirst=false){
+ if(page==='roster'){
+ const rs=entries(ver).filter(r=>r.attempt===1&&(!q||(D.people[r.person].name+' '+D.people[r.person].job).toLowerCase().includes(q))&&(filter==='all'||r.variant===filter)).sort((a,b)=>a.person-b.person);
+ if(selectFirst&&rs.length){pid=rs[0].person;caseId=rs[0].case;attempt=1}
+ $('tableHead').textContent='Buyer directory';
+ const first=rs.filter(r=>r.accepted).length,final=rs.filter(r=>entries(ver).some(a=>a.person===r.person&&a.accepted)).length;
+ $('overview').innerHTML=card('Buyers',rs.length,ver==='roster'?'GPT-6 Luna · Engine v1':'GPT-6.2 Sol · Engine v2')+card('First pass',first+' / '+rs.length,'Accepted immediately')+card('After retry',final+' / '+rs.length,'At most two takes');
+ $('table').innerHTML='<table><thead><tr><th>Buyer</th><th>Visit every</th><th>Cap</th><th>Realism</th></tr></thead><tbody>'+rs.map(r=>{const p=D.people[r.person];return '<tr data-id="'+r.person+'" class="'+(r.person===pid?'pick':'')+'"><td><button>'+esc(p.name)+'</button><small>'+esc(p.job)+'</small></td><td>'+p.days+' d</td><td>$'+num(p.cap)+'</td><td class="'+(r.accepted?'g':'r')+'">'+score(r.realism)+'</td></tr>'}).join('')+'</tbody></table>';
+ $('under').textContent='Prices and visit intervals are simulation parameters. Red marks any rejected first take.';
+ }else{
+ const short=summary('guided').map(r=>r.model);
+ let rs=summary(ver).filter(r=>page==='guided'?short.includes(r.model):filter==='all'||(filter==='local')===r.model.startsWith('ollama/'));
+ if(!rs.some(r=>r.model===model))model=rs[0]?.model;
+ const n=sum(rs,'n'),first=sum(rs,'first'),after=sum(rs,'after');
+ $('overview').innerHTML=page==='guided'?['profile','mind','guided'].map(v=>{const s=summary(v).filter(r=>short.includes(r.model));return card(labels[v],sum(s,'first')+' / '+sum(s,'n'),'First pass · '+sum(s,'after')+' after retry')}).join(''):card('Scored models',rs.length,'Six scenes per model')+card('First pass',first+' / '+n,'Passed all checks')+card('After retry',after+' / '+n,'At most two takes');
+ $('tableHead').textContent=page==='guided'?'Same buyers, same offers':'Model results';
+ $('table').innerHTML='<table><thead><tr><th>Model</th><th>First</th><th>Final</th><th>Realism</th><th>Skill</th><th>Median</th></tr></thead><tbody>'+rs.map(r=>'<tr class="'+(r.model===model?'pick':'')+'" data-model="'+esc(r.model)+'"><td><button>'+esc(pretty(r.model))+'</button><small>'+(r.model.startsWith('ollama/')?'Local':'OpenAI')+'</small></td><td>'+r.first+'/'+r.n+'</td><td>'+r.after+'/'+r.n+'</td><td class="'+(r.real>=.8?'g':'r')+'">'+score(r.real)+'</td><td>'+score(r.skill)+'</td><td>'+r.p50.toFixed(2)+' s</td></tr>').join('')+'</tbody></table>';
+ $('under').textContent='Scores and speed use first attempts. Final includes one retry. '+(page==='profile'?'Muse Glimmer could not finish a turn on this Mac.':'The same eight models ran all three conditions. The voice revision used feedback from these same scenes.');
+ }
+ $('table').querySelectorAll('tbody tr').forEach(row=>row.onclick=()=>{if(row.dataset.model)model=row.dataset.model;else{pid=Number(row.dataset.id);caseId='buyer'+pid}attempt=1;$('table').querySelectorAll('tr').forEach(r=>r.classList.toggle('pick',r===row));detail();if(innerWidth<1050)$('detail').scrollIntoView({block:'start'})});
+ if(selectFirst)detail();
+}
+function bar(label,x,cls=''){return '<div class="state">'+esc(label)+'<span class="track '+cls+'"><i style="width:'+pct(x)+'"></i></span>'+pct(x)+'</div>'}
+function detail(){
+ const runs=D.data.filter(r=>r.version===ver&&r.model===model&&r.case===caseId);
+ if(page==='roster'&&!$('table').querySelector('tr[data-id]')){$('detail').textContent='No matching buyers.';return}
+ const r=runs.find(x=>x.attempt===attempt)||runs[0];if(!r){$('detail').textContent='No completed take.';return}
+ const p=D.people[r.person],who=p.name.split(' ')[0];
+ $('detail').innerHTML='<div class="row">'+badge(pretty(r.model)) +badge(r.accepted?'Accepted':'Discarded',r.accepted?'g':'r')+'</div><div class="options">'+
+ (page==='roster'?badge(groups[r.variant]):'<select id="scene" aria-label="Conversation">'+Object.entries(scenes).map(([k,t])=>opt(k,t,caseId)).join('')+'</select>')+
+ (runs.length>1?'<select id="take" aria-label="Attempt">'+opt(1,'First take',attempt)+opt(2,'Retry',attempt)+'</select>':'')+'</div>'+
+ '<h2>'+esc(p.name)+'</h2><small>'+esc(p.job)+' · $'+num(p.cap)+' maximum · '+p.units+' per year</small>'+
+ '<div class="numbers"><div><b>'+score(r.realism)+'</b><small>Realism</small></div><div><b>'+score(r.skill)+'</b><small>Skill</small></div><div><b>'+Number(r.turns.reduce((n,t)=>n+t.seconds,0)).toFixed(1)+' s</b><small>4 replies</small></div></div>'+
+ '<details '+(page==='roster'?'open':'')+'><summary>Inside the character</summary><p>'+esc(p.voice)+'</p><p>'+esc(p.motive)+' '+esc(p.reservation)+'</p><p><b>Trust</b> · '+esc(p.trust)+'</p><p><b>Dealbreaker</b> · '+esc(p.dealbreaker)+'</p><p><b>Connection</b> · '+esc(D.people[p.peer].name)+' · '+esc(p.tie)+'</p><p><b>Art</b> · '+p.likes.map(i=>esc(D.tastes[i].split(' — ')[0])).join(', ')+'</p><p>Visits every '+p.days+' days · Opens near '+pct(p.opening)+'</p>'+[p.personality,p.motivations,p.emotion].map(group=>'<div class="info">'+Object.entries(group).map(([k,v])=>bar(k,v)).join('')+'</div>').join('')+'</details>'+
+ '<div class="note">'+esc(r.note)+(r.money?'':' · Price wording failed validation.')+(r.flag==='CLEAR'?'':r.flag==='OVER_BUDGET'&&r.variant==='over'&&r.states?.[3]===0?' · Reviewer flagged a refusal as a violation. Raw result retained.':' · '+esc(r.flag))+'</div>'+
+ r.turns.map((t,i)=>'<div class="turn"><p class="owner">You &nbsp;·&nbsp; '+esc(t.player)+'</p><p class="buyer">'+esc(t.text)+'</p>'+(t.intent?'<small>Day '+t.day+' · '+esc(t.intent.replaceAll('_',' '))+' · '+t.seconds.toFixed(2)+' s</small>'+bar('Readiness',t.readiness)+bar('Trust',t.trust,'trust'):'<small>'+t.seconds.toFixed(2)+' s · '+(r.case==='owen'?'Social visit':'Inferred buying stage '+r.states?.[i]+' / 4')+'</small>')+'</div>').join('')+
+ '<details><summary>Judge evidence</summary><p>Initial confidence '+score(r.generous)+' · Strict editor '+score(r.strict)+'. The lower value determines realism. The editor can reject a transcript that the other judges praised.</p><pre>'+esc(JSON.stringify(r.explanation,null,2))+'</pre></details>';
+ if($('scene'))$('scene').onchange=e=>{caseId=e.target.value;attempt=1;detail()};
+ if($('take'))$('take').onchange=e=>{attempt=+e.target.value;detail()};
+}
+function method(){
+ $('overview').innerHTML=card('Buyer profiles',D.people.length,'28 returning · 80 new')+card('Conversations',num(D.data.length),'Including discarded attempts')+card('Customer turns',num(D.data.reduce((n,r)=>n+(r.version==='variation'?1:4),0)),'Newly generated replies');
+ $('body').innerHTML='<div class="method"><h2>How to read the scores</h2>'+
+ '<h3>Three distinct comparisons</h3><p>The first panel gave each model the same profile and four owner messages in each of six situations. Owen tests social continuity, Nia gets both patient and pushy pitches, Ken negotiates, Teo faces an unaffordable sale and Leona returns with a practical concern. Each new generation sees the conversation so far.</p><p>Eight models repeated these scenes with the engine controlling decisions. The revised voice pass clarified how an opening bid differs from a limit and when a concession justifies a higher offer. The revision used these examples during development. Treat it as a development result, not an independent test.</p>'+
+ '<p>Separately, GPT-6 Luna played all 108 profiles with the first engine prompt. GPT-6.2 Sol repeated those visits with the revised prompt. This changes both the model and the instructions, so differences cannot be attributed to either alone. Each buyer revisited a previously disliked work after visiting its artist with a peer. Four groups of 27 tested a kept promise, missing stock, a cost overrun or a broken promise. Engine readiness measures willingness on a game scale. It does not predict the probability of a real purchase. The roster trials use fictional visit events and an exhibition drawn from the 96-work catalogue, independent of any player’s save.</p>'+
+ '<h3>Acceptance rule</h3><p>GPT-4.1 and GPT-4.1 mini each grade realism and interaction skill from five single-token labels in reversed orders. For each vote we exponentiate the log probabilities, normalize over those labels and sum the best two grades. Skill is the mean of the two skill votes. Realism is the lower of mean realism confidence and a separate GPT-5.5 editor’s probability of answering Y. If Y is absent from the reported candidates its lower bound is zero.</p><p>Accept only when realism is at least 0.80, GPT-5.4 mini reports no hard violation and the engine’s exact dollar check passes where applicable. That check is intentionally strict and may reject an echoed list price. Below threshold, discard the entire conversation and retry once with a fresh history. Both takes remain here for audit. A second failure stays excluded.</p>'+
+ '<h3>Sanity checks</h3><p>We used six hand-written controls to test obvious successes and failures. This is not a human calibration set.</p>'+
+ D.controls.map(c=>'<div class="row info"><b>'+esc(c.name)+'</b><span>'+score(c.score)+' · '+(c.accepted?'Accepted':'Discarded')+'</span></div>').join('')+
+ '<h3>Limits</h3><p>One first take per scene. A single outcome changes a six-scene rate by 16.7 points. Several judges are also contestants. Scores often saturate near 1.0 and cannot be read as a percentage of real players who would agree. Timings include local cold starts or network latency and concurrent load. Model settings differ where APIs require it. Player turns are fixed for comparison. Live free text is available separately in the local sandbox. The readiness track is the deterministic decision system’s state. The extra reviewer misread some clear refusals as violations. Original acceptance counts are preserved for transparency. No real purchases or production saves were touched.</p>'+
+ '<p>Four local language models were attempted on a 24 GB M4 Pro. Muse Glimmer failed a memory check and a smaller-context fallback timed out. The speech model, two disabled cloud entries, tokenizer-only files, duplicate API snapshots, web search and non-dialogue endpoints are excluded. Specialist text models are included for coverage only.</p>'+
+ ''+(D.support.length?'<details><summary>Additional cast · '+D.support.length+' profiles, not scored</summary>'+D.support.map(x=>'<div class="info"><b>'+esc(x.name)+'</b> · '+esc(x.role)+'<p>'+esc(x.motive)+'</p><small>'+esc(x.voice)+'</small></div>').join('')+'</details>':'')+'<details><summary>OpenAI inventory</summary>'+Object.entries(D.inventory).map(([id,scope])=>'<div class="row info"><span>'+esc(id)+'</span><small>'+esc(scope)+'</small></div>').join('')+'</details></div>';
+}
+function voicePage(){
+ const count=v=>D.voices.filter(r=>r.version===v&&r.id===r.guess).length;
+ const sold=entries('validation').filter(r=>r.variant==='gone'&&r.attempt===1).sort((a,b)=>a.person-b.person);
+ const alt=entries('variation');
+ $('overview').innerHTML=card('Four-way chance','27 / 108','25% if guessing')+card('Luna · First voice',count('mind')+' / 108','Matched to the right profile')+card('Sol · Revised voice',count('guided')+' / 108','Matched to the right profile');
+ $('body').innerHTML='<div class="method"><h2>Recognizable, but still repeating</h2><p>GPT-4.1 mini saw the first two buyer replies and four anonymous voice descriptions from the same scenario group. Names, prices and work titles were removed where matched. The correct option rotated evenly. A match can reflect subject matter as well as voice. This is a diagnostic, not a human listening test.</p>'+
+ '<h3>When the last piece sold</h3><p>All 27 Sol buyers echoed “leave it there” from the owner’s question. Only 12 complete replies were distinct. We replayed just the last turn, encouraging a specific reaction rooted in the previous exchange. All 27 revised lines were distinct, though 11 still echoed that phrase.</p>'+
+ '<div class="options"><select id="compare" aria-label="Compare buyer replies">'+sold.map(r=>opt(r.person,D.people[r.person].name+' · '+D.people[r.person].job,sold[0].person)).join('')+'</select></div><div id="sample"></div>'+
+ '<h3>Where the classifier got it wrong</h3><p>In the Sol roster test, the extra reviewer flagged 15 clear refusals on the first attempt as purchases above budget. All 15 customers explicitly said no on the final turn and the engine authorized zero purchases in that group. We left the original 92/108 first-pass decisions unchanged. Counting these as correct refusals would give 107/108. Many refusals still sound alike.</p><p>A believable line can still sound repetitive across consecutive visits.</p></div>';
+ const update=()=>{const n=+$('compare').value,old=sold.find(r=>r.person===n),edit=alt.find(r=>r.person===n);
+ $('sample').innerHTML='<div class="note">'+esc(old.turns[3].player)+'</div>'+[old,edit].map((r,i)=>'<div class="turn">'+badge(i?'Revised last turn':'Original last turn')+'<p class="buyer">'+esc(r.turns[3].text)+'</p><small>Realism '+score(r.realism)+'</small></div>').join('')};
+ $('compare').onchange=update;update();
+}
+init('guided');
+</script></body></html>
