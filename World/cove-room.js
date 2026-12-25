@@ -18,14 +18,18 @@ function finish(base,wood=false){
  });
  return new T.MeshStandardMaterial({map:t,color:base,roughness:.94})
 }
-function artTexture(src){
- // Keep cream paper on the wall until the texture is decoded. An
- // incomplete WebGL texture otherwise appears as solid black.
- const t=texture(2,2,(ctx,w,h)=>{ctx.fillStyle='#f4e4c9';ctx.fillRect(0,0,w,h)});
- const image=new Image();
- image.onload=()=>{t.image=image;t.needsUpdate=true};
- image.src=src;
- return t
+// Never resize an allocated GPU texture. Keep the old picture on the
+// wall while the next decodes, and ignore late loads after another swap.
+const pending=new WeakMap();
+function loadArt(material,src){
+ const request={};
+ pending.set(material,request);
+ const t=new T.TextureLoader().load(src,loaded=>{
+   if(pending.get(material)!==request){loaded.dispose();return}
+   material.map?.dispose();material.map=loaded;
+   material.color.set(0xffffff);material.needsUpdate=true
+ });
+ t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;
 }
 function framed(parent,x,y,z,index,side,api){
  const g=group(parent,x,y,z),border=side+.17;
@@ -41,7 +45,7 @@ function framed(parent,x,y,z,index,side,api){
  }
  box(backing,0xa87a42,0,side*.5+.33,.162,.54,.046,.085);
  box(backing,0xffdda0,0,side*.5+.304,.162,.49,.008,.074);
- const print=plane(backing,new T.MeshBasicMaterial({color:0xffffff,toneMapped:false}),0,0,.075,side,side);
+ const print=plane(backing,new T.MeshBasicMaterial({color:0xf4e4c9,toneMapped:false}),0,0,.075,side,side);
  const vacant=lettering(g,0,0,.025,.8,.24,'+   Hang art',{color:'#625340',back:'#ffefcb',type:'Arial',size:.8});
  const hook=box(g,gold,0,.55,0,.045,.055,.04);
  let workId=-1,card;
@@ -50,9 +54,9 @@ function framed(parent,x,y,z,index,side,api){
    workId=id;const filled=Number.isInteger(id);
    vacant.visible=hook.visible=!filled;backing.visible=filled;
    if(card){card.material.map.dispose();card.material.dispose();card.removeFromParent();card=null}
-   print.material.map?.dispose();print.material.map=null;
+   if(!filled){pending.delete(print.material);print.material.map?.dispose();print.material.map=null;print.material.color.set(0xf4e4c9);print.material.needsUpdate=true}
    if(filled){
-     print.material.map=artTexture(api.image(id));print.material.needsUpdate=true;
+     loadArt(print.material,api.image(id));
      const w=api.work(id);
      card=lettering(g,side*.5-.12,-side*.5-.245,.051,.42,.132,w.name,{color:'#353127',back:'#fff3d9',type:'Georgia',size:1,sub:w.artist});
    }
@@ -82,7 +86,8 @@ export function makeRoom(scene,api){
  const n=api.state.capacity,half=n<=3?3.62:n===4?4.86:5.88,back=-3.18,front=3.35,high=3.56;
  const floor=group(scene),roof=group(scene),props=group(scene),frontWall=group(scene);
  const walls=finish(0xfff1d2),boards=finish(0xe0ab79,true);
- const view=new T.MeshBasicMaterial({map:artTexture(window.artPack?.['cove-bay']||'art/cove-bay.webp'),toneMapped:false});
+ const view=new T.MeshBasicMaterial({color:0xb8dfe2,toneMapped:false});
+ loadArt(view,window.artPack?.['cove-bay']||'art/cove-bay.webp');
  const lumber=new T.MeshStandardMaterial({color:0xa67048,roughness:.88});
  // Each oak plank has its own seam and alternating butt joints.
  box(floor,oak,0,-.058,.03,2*half,.07,6.76);
@@ -188,7 +193,7 @@ export function makeRoom(scene,api){
      sun.color.set([0xffe4b2,0xffc687,0xe0ecff,0xfff1d9][s.decor.lights]);
      fill.color.set(night?0xffdfbc:0xfff7eb);fill.intensity=night?.95:1.4;
      sun.intensity=night?.16:2.85;light.intensity=night?1.01:.68;
-     view.color.set(night?0x44609b:0xffffff);
+     view.color.set(night?0x44609b:view.map?0xffffff:0xb8dfe2);
      frames.forEach((f,i)=>f.set(s.wall[i]));
    }}
 }

@@ -22,7 +22,7 @@ export function studio(el,api){
  const canvas=document.createElement('canvas'),gl=canvas.getContext('webgl2',{antialias:true,powerPreference:'high-performance'});
  if(!gl)return null;
  const renderer=new T.WebGLRenderer({canvas,context:gl,antialias:true});
- renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
+ renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFShadowMap;
  const scene=new T.Scene(),room=makeRoom(scene,api),cam=new T.PerspectiveCamera(48,1,.035,65),top=new T.OrthographicCamera(-5,5,4,-4,.01,45);
  scene.background=new T.Color(0x314e50);
  const ray=new T.Raycaster(),ground=new T.Plane(new T.Vector3(0,1,0),0);
