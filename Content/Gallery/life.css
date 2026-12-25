@@ -96,3 +96,4 @@
  .harbor .bayStudio .loft.atFair .galleryGuests,.harbor .bayStudio .loft:not(.atFair) .galleryGuests{top:60px;right:8px}
  .harbor .bayStudio .loft.atFair .floorAction{bottom:9px}.bayPanel .inside{padding:13px}.bayPanel header{padding:12px}
 }
+#moreTopics[hidden]{display:none}

@@ -142,13 +142,13 @@
  }
  function assistant(i){
    const s=h.s,employed=s.staff.includes(i);
-   support('staff'+i,'staff',employed?'How’s the gallery doing?':'What could you help me with?',employed?i?'I’ll follow up with visitors who are still thinking about a purchase.':'I’m watching for the paintings people come back to. Check their journal entries.':i?'I can close a sale when a customer has had a chance to think it over.':'I’ll pay attention to the details your visitors linger over.','journal:town',()=>btn('business',employed?'Manage team':'Hiring terms','listen'))
+   support('staff'+i,'staff',employed?'How’s the gallery doing?':'What could you help me with?',employed?i?'I’ll follow up with visitors who are still thinking about a purchase.':'I’ll keep an eye on which paintings people come back to and let you know.':i?'I can close a sale when a customer has had a chance to think it over.':'I can welcome people and see which paintings they spend time with.','journal:town',()=>btn('business',employed?'Manage team':'Hiring terms','listen'))
  }
  h.register({map,travelMap:map,story:()=>journal(),journal,person:id=>person(+id),artists:()=>journal('artists'),studio:i=>studio(+i),
  rival:i=>panel(rivals[i].gallery,rivals[i].name,`<p>${rivals[i].line}</p>${btn('business','Studio opportunities','listen')}`,'small'),
  schedule:i=>{h.s.queue.push(+i);hide();toast('Invitation sent to '+first(+i)+'.')},assist:i=>assistant(+i),
  fair,attend,fairboard:fairBoard,booth:i=>meet(+i),meet:i=>meet(+i),exitfair:()=>h.act('go:town'),
- askArtist:i=>{const s=h.s;s.fairConvos[i]=true;support('a'+i,'artist','What would make a good show?',fairReplies[i],'fairboard',()=>artistOptions(+i))},
+ askArtist:i=>{const s=h.s;s.fairConvos[i]=true;support('a'+i,'artist','What would make a good show?',+i===0?'I’d like to check the wall labels. I want to keep the addresses of those windows private.':fairReplies[i],'fairboard',()=>artistOptions(+i))},
  pitchArtist:(i,j)=>pitch(+i,+j),
  ballot:()=>panel('Fair visitors','Pin a blue ribbon',h.s.booths.map(i=>h.card(artistFace(i),artists[i].name,artists[i].medium,'ribbon:'+i)).join(''),'small'),
  ribbon:i=>{const s=h.s;if(!s.ribbon&&s.booths.includes(+i)&&s.booths.every(j=>s.fairConvos[j])){s.ribbon={artist:+i,month:s.month};s.rep=Math.min(100,s.rep+1);h.refresh()}fairBoard()},

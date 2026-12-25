@@ -155,3 +155,6 @@ assert.equal(typeof L.turn, 'function');
 }
 
 console.log('life-social.cjs passed for 108 guests, crowding, negotiation, pressure, promises, studio visits, stock, annual limits, memory and settlement');
+
+// Run the currently shipped Alder Cove dialogue, including the reply controls.
+require('./life-scenes.cjs');

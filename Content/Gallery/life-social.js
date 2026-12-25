@@ -67,7 +67,7 @@ window.LifeSocial=(()=>{
    const p=buyers[id],a=ev.action,d=s.day,old=pick(s,id),place=ev.place||'gallery',w=ev.work??null;
    const event={day:d,place,stock:stock(s)};
    const once=k=>{if(old.days[k]===d)return false;old.days[k]=d;return true};
-   const social=['social','reply','follow','chat','free','help','favor','gossip','apologize','invite'];
+   const social=['social','reply','follow','personal','ask','finish','chat','free','help','favor','gossip','apologize','invite'];
    const gain=once(a);old.met=true;old.lastSeen=d;
    if(a==='greet'&&gain)event.welcome=true;
    if(social.includes(a)&&gain)event.social=true;

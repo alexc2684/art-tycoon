@@ -14,7 +14,7 @@ try{
   const index=await page.evaluate(x=>Bay.chat.options.findIndex(o=>o.action===x),action);
   assert(index>=0,'Missing action '+action);await act('say:'+index)
  };
- const record=async()=>{const r=await page.evaluate(()=>[Bay.lastModel,Bay.chat?.decision.intent,Bay.chat?.line,Bay.chat?.decision.readiness]);models.push(r[0]);console.log(r.join(' / '))};
+ const record=async()=>{const r=await page.evaluate(()=>[Bay.chat?.source,Bay.chat?.decision.intent,Bay.chat?.line,Bay.chat?.decision.readiness]);models.push(r[0]);console.log(r.join(' / '))};
  const shot=async name=>{await page.waitForTimeout(330);await page.screenshot({path:'QA/proofs/harbor/'+name+'.png'})};
  await page.goto(url);await act('new');await act('begin');await act('go:gallery');await act('door');await act('chat:0');await record();
  await say('space');await record();await say('art');await record();await say('proof');await record();
