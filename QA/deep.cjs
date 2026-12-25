@@ -1,12 +1,12 @@
 
 const fs=require('fs'),vm=require('vm'),assert=require('assert');
 const dir='Content/Gallery/';
-const code=['cast','ensemble','voices','sim'].map(f=>fs.readFileSync(dir+f+'.js','utf8')).join('\n');
+const code=['cast','ensemble','voices','neighbors','block','sim','cameos','backstories','negotiation','encounters','conversation'].map(f=>fs.readFileSync(dir+f+'.js','utf8')).join('\n');
 vm.runInNewContext(code+`
 assert.equal(artists.length,24);
-assert.equal(people.length,24);
+assert.equal(people.length,28);
 assert.equal(works.length,96);
-assert.equal(asks.length,24);
+assert.equal(asks.length,people.length);
 assert.equal(new Set(works.map(w=>w.name)).size,96);
 for(let i=0;i<24;i++){
  assert.equal(works[firstWork(i)].a,i);assert.equal(works[seriesStart(i)].a,i);

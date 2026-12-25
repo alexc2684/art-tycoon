@@ -1,6 +1,6 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
 
-const source=['cast','ensemble','voices','sim','campaign','neighbors','block'].map(f=>fs.readFileSync(`Content/Gallery/${f}.js`,'utf8')).join('\n');
+const source=['cast','ensemble','voices','sim','encounters','negotiation','campaign','neighbors','block'].map(f=>fs.readFileSync(`Content/Gallery/${f}.js`,'utf8')).join('\n');
 
 function checks(){
   const originalCount=24;
@@ -15,6 +15,11 @@ function checks(){
   assert.equal(migrated.contacts.length,people.length);
   assert.equal(migrated.contacts.length,originalCount+newNeighbors.length);
   assert(migrated.contacts.slice(originalCount).every(c=>c.seen===0&&!c.lost&&Array.isArray(c.observations)));
+  assert(visitShop(migrated,'cafe'));
+  const restoredNeighbor=aroundTown(migrated,'cafe')[0];
+  assert(restoredNeighbor!==undefined);assert(meetNeighbor(migrated,restoredNeighbor));
+  assert(replyToNeighbor(migrated,restoredNeighbor,0));
+  leaveVenue(migrated);
 
   // New buyers expose both voice topics through the normal walk-in path.
   assert.equal(people.length,28);
@@ -25,17 +30,19 @@ function checks(){
   for(const id of regulars){
     const story=neighborStories[id];
     assert(story.collector.includes('{title}'));
-    assert(story.options.every(row=>row.length===3&&row.every(Boolean)));
+    assert(story.options.every(row=>row.length===5&&row.every(Boolean)));
     assert(wallChoice(base(),id));
   }
   for(let newcomer=originalCount;newcomer<people.length;newcomer++)for(const topic of ['art','pace','price']){
     const s=base();openAt(s,newcomer);
     assert(listen(s,newcomer,topic));
     assert.equal(s.visitors[0].topic,topic);
-    assert.equal(guestReply(s.visitors[0]),topic==='price'?priceReply(people[newcomer]):buyerVoices[newcomer][topic]);
+    assert.equal(guestReply(s.visitors[0]),newReply(s.visitors[0]));
+    assert(guestReply(s.visitors[0]));
   }
 
-  // Counter purchases: insufficient cash, one treat per day, and the fifth cafe stamp is free.
+  // Counter purchases apply independently: coffee enables one extra question, pears
+  // extend the next gallery visit, and neither action shares anything with a neighbor.
   const cafe='cafe',grocery='grocery';
   const c=base();assert(visitShop(c,cafe));c.cash=counterGoods[cafe].price-1;
   assert.equal(buyTreat(c),false);c.cash=100;assert.equal(buyTreat(c),true);assert.equal(buyTreat(c),false);
@@ -43,24 +50,26 @@ function checks(){
   const free=base();assert(visitShop(free,cafe));free.stamps=4;free.cash=0;
   assert.equal(buyTreat(free),true);assert.equal(free.cash,0);assert.equal(free.stamps,0);
 
-  assert(enjoyTreat(c));assert(!enjoyTreat(c));leaveVenue(c);switchDoor(c);
+  leaveVenue(c);switchDoor(c);
   assert(listen(c,0));assert(!listen(c,0));assert(listen(c,0,'art'));assert(!listen(c,0,'price'));
-  assert(enjoyTreat(g));leaveVenue(g);switchDoor(g);assert.equal(g.visitors[0].ttl,10);
+  leaveVenue(g);switchDoor(g);assert.equal(g.visitors[0].ttl,10);
   assert(!g.fruitBowl);
   const cat=base();visitShop(cat,cafe);
   assert.equal(catPick(cat).pats,1);assert.equal(catPick(cat).pats,1);
   leaveAndNext(cat);visitShop(cat,grocery);assert.equal(catPick(cat).pats,2);
 
-  // A regular neighborhood contact can meet on separate days, answer once, and receive a gift.
+  // A regular neighborhood contact must meet, choose, continue, ask about art,
+  // and explicitly request a postcard before they can return to the gallery.
   const m=base();assert(visitShop(m,cafe));
   const id=aroundTown(m,cafe).find(i=>{const next=base();next.day=2;next.outing=cafe;return aroundTown(next,cafe).includes(i);});
-  assert(id!==undefined);assert(meetNeighbor(m,id));assert.equal(m.contacts[id].social.days,1);
-  assert(replyToNeighbor(m,id,0));assert.equal(m.contacts[id].social.choice,0);
-  assert(!replyToNeighbor(m,id,1));
-  leaveAndNext(m);assert(visitShop(m,cafe));assert(meetNeighbor(m,id));
-  assert.equal(m.contacts[id].social.days,2);
-  assert(shareTreat(m,id)===false);assert.equal(buyTreat(m),true);assert(shareTreat(m,id));
-  assert.equal(m.contacts[id].social.choice,0);assert.equal(m.treat.shared,id);assert.equal(m.treat.place,cafe);
+  assert(id!==undefined);assert.equal(replyToNeighbor(m,id,0),false);assert.equal(followConversation(m,id),false);
+  assert.equal(askAboutArt(m,id),false);assert.equal(meetNeighbor(m,id),m.contacts[id].social);
+  assert.equal(m.contacts[id].social.days,1);assert(replyToNeighbor(m,id,0));assert.equal(m.contacts[id].social.choice,0);
+  assert.equal(replyToNeighbor(m,id,1),false);assert(followConversation(m,id));assert.equal(followConversation(m,id),false);
+  assert(askAboutArt(m,id));const bond=m.contacts[id].social.bond;assert.equal(askAboutArt(m,id),true);assert.equal(m.contacts[id].social.bond,bond);
+  assert.equal(postcard(m,id,999),false);assert.equal(postcard(m,id,m.wall[0]),compatible(m,id,works[m.wall[0]])?true:false);
+  assert.equal(m.contacts[id].social.wish,compatible(m,id,works[m.wall[0]])?m.wall[0]:undefined);
+  leaveVenue(m);advanceDay(m);assert(visitShop(m,cafe));assert(meetNeighbor(m,id));assert.equal(m.contacts[id].social.days,2);
   assert(neighborMemory(m,id).length>0);
 
   // Lost contacts never return, and gallery visitors never duplicate.
@@ -88,17 +97,18 @@ function checks(){
 
   // Postcard request -> walk back -> eligible sale; title is remembered and the sale cannot repeat.
   const sale=base(), buyer=aroundTown(sale,cafe)[0];assert(visitShop(sale,cafe));assert(meetNeighbor(sale,buyer));
-  assert(replyToNeighbor(sale,buyer,0));assert(buyTreat(sale));assert(shareTreat(sale,buyer));
+  assert(replyToNeighbor(sale,buyer,0));assert(followConversation(sale,buyer));assert(askAboutArt(sale,buyer));
   const work=wallChoice(sale,buyer);assert(work);assert(postcard(sale,buyer,work.id));assert.equal(sale.contacts[buyer].social.wish,work.id);
   assert(walkBack(sale,buyer));assert.equal(requestedWork(sale,buyer),work);
+  assert.equal(walkBack(sale,buyer),false);assert.equal(postcard(sale,buyer,work.id),false);
   const sold=pitch(sale,buyer,work.id,people[buyer].style);assert.equal(sold[0],'Sold');
   assert.equal(sale.saleBook.length,1);assert(sale.contacts[buyer].bought.includes(work.id));
-  assert(neighborMemory(sale,buyer).includes(work.name));
+  assert.equal(sale.contacts[buyer].social.letter.work,work.id);
   assert.equal(pitch(sale,buyer,work.id,people[buyer].style),null);
   assert.equal(sale.saleBook.length,1);
-  advanceDay(sale);advanceDay(sale);
-  assert.equal(sale.inbox.filter(m=>m.type==='postcard'&&m.guest===buyer&&m.w===work.id).length,1);
-  assert.equal(sale.cash,18000-counterGoods.cafe.price+work.price/2);
+  advanceDay(sale);assert.equal(sale.inbox.filter(m=>m.type==='postcard'&&m.guest===buyer&&m.w===work.id).length,1);
+  advanceDay(sale);assert.equal(sale.inbox.filter(m=>m.type==='postcard'&&m.guest===buyer&&m.w===work.id).length,1);
+  assert.equal(sale.cash,18000+work.price/2);
   console.log('Passed neighborhood migration, buyers, counters, meetings, fair return, and postcard sale checks.');
 }
 

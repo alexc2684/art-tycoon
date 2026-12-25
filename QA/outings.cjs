@@ -1,8 +1,8 @@
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
-const {chromium}=require('playwright-core');
+const {chromium,webkit}=require('playwright-core');
 fs.mkdirSync('QA/proofs',{recursive:true});
 (async()=>{
- const browser=await chromium.launch({channel:'chrome',headless:true});
+ const browser=await (process.env.WEBKIT_PATH?webkit.launch({executablePath:process.env.WEBKIT_PATH,headless:true}):chromium.launch({channel:'chrome',headless:true}));
  try{
   const modes=process.argv.length>3?process.argv.slice(3):['walk','phone','illustrated'];
   for(const mode of modes){
@@ -16,7 +16,8 @@ fs.mkdirSync('QA/proofs',{recursive:true});
     const a=k=>click('[data-act="'+k+'"]'),r=k=>click('[data-room="'+k+'"]');
     const shot=async name=>{await page.waitForTimeout(340);await page.screenshot({path:'QA/proofs/'+mode+'-'+name+'.png'})};
     try{
-      await page.goto('file://'+path.resolve(process.argv[2]||'Content/Gallery/index.html'));
+      const target=process.argv[2]||'Content/Gallery/index.html';
+      await page.goto(/^https?:/.test(target)?target:'file://'+path.resolve(target));
       // Exercise the visible buttons without waiting for every sheet animation.
       await page.addInitScript(()=>localStorage.setItem('at-motion','false'));
       await page.evaluate(()=>{motion=false;motionPref()});
@@ -25,8 +26,8 @@ fs.mkdirSync('QA/proofs',{recursive:true});
       await shot('map');
       assert(await page.evaluate(async()=>{
         const src=getComputedStyle(document.querySelector('.neighborFace')).backgroundImage;
-        if(!src.startsWith('url("'))return false;
-        const image=new Image();image.src=src.slice(5,-2);await image.decode();return image.naturalWidth>0;
+        if(!src.startsWith('url('))return false;
+        const image=new Image();image.src=src.slice(4,-1).replace(/^"|"$/g,'');await image.decode();return image.naturalWidth>0;
       }),'The neighborhood portrait atlas failed to load');
       await a('visit:cafe');
       if(!classic){
@@ -44,7 +45,9 @@ fs.mkdirSync('QA/proofs',{recursive:true});
         await page.evaluate(()=>{if(world)act('changeView')});
         await a('chat:24');
       }
-      await shot('conversation');await a('reply:24:1');await a('share:24');
+      await shot('conversation');await a('reply:24:1');
+      assert.equal(await page.locator('[data-act="taste:24"],[data-act^="showcard:"],textarea').count(),0);
+      await a('continueChat:24');await a('taste:24');
       await a('showcard:24:4');
       assert.equal(await page.evaluate(()=>s.contacts[24].social.wish),undefined);
       await a('showcard:24:0');await shot('wish');await a('bring:24');
@@ -54,12 +57,18 @@ fs.mkdirSync('QA/proofs',{recursive:true});
       assert((await page.locator('.contact').first().innerText()).includes('No. 6, Rear'));
       await a('dismiss');await a('nearby');await a('visit:grocery');
       if(!classic){await shot('grocery');await r('neighbors')}
-      await a('chat:26');await a('reply:26:0');await a('neighbors');await a('home');
+      await a('chat:25');await a('reply:25:1');await shot('owen');
+      const scene=await page.locator('.dialog').innerText();
+      assert.match(scene,/Can it wink/);assert.doesNotMatch(scene,/collage|cut paper|catch up|share coffee|my notes/i);
+      await a('continueChat:25');assert.match(await page.locator('.dialog').innerText(),/curtain/);
+      await a('neighbors');await a('chat:26');await a('reply:26:0');await a('neighbors');await a('home');
       await a('fair');await a('attend');
       if(!classic){await shot('fair');await r('booths')}
       await shot('guide');await a('chat:24');
-      assert((await page.locator('.dialog').innerText()).includes('No. 6, Rear'));
-      await a('neighbors');await a('chat:26');await page.waitForSelector('[data-act="showcard:26:4"]');
+      assert.match(await page.locator('.dialog').innerText(),/meowed once/);
+      await a('neighbors');await a('chat:25');
+      assert.match(await page.locator('.dialog').innerText(),/winked back/);
+      await a('taste:25');await page.waitForSelector('[data-act="showcard:25:4"]');
       await a('neighbors');await a('exitfair');
       const pass=()=>page.evaluate(()=>[s.cash,s.day,s.booths,s.fairGuests]);
       const ticket=await pass();
@@ -80,7 +89,7 @@ fs.mkdirSync('QA/proofs',{recursive:true});
       assert.equal(await page.evaluate(()=>s.ribbon.artist),4);
       assert.deepEqual(await pass(),ticket);
       await a('exitfair');await a('mail');
-      assert((await page.locator('.dialog').innerText()).includes('Mara described No. 6, Rear'));
+      assert((await page.locator('.dialog').innerText()).includes('I described No. 6, Rear'));
       await a('dismiss');
       if(mode==='walk'){
         // Walk through the gallery entrance to a storefront, then use
@@ -89,7 +98,7 @@ fs.mkdirSync('QA/proofs',{recursive:true});
         await page.waitForFunction(()=>s.outing==='grocery',null,{timeout:18000});
         await page.evaluate(()=>world.approach('counter'));
         await page.waitForSelector('[data-act="treat"]');
-        await a('treat');await a('enjoy');await a('dismiss');
+        await a('treat');await a('dismiss');
         await page.evaluate(()=>world.approach('back'));
         await page.waitForFunction(()=>!s.outing);await shot('sidewalk');
       }
@@ -106,7 +115,7 @@ fs.mkdirSync('QA/proofs',{recursive:true});
         assert.deepEqual(imported,[24,'Window light',28,'New note']);
       }
       assert.deepEqual(errors,[]);
-      console.log(mode,'passed shops, gift, sale, reload, fair, reentry and one pitch');
+      console.log(mode,'passed shops, follow-up, sale, reload, fair, reentry and one pitch');
     }catch(e){console.error(mode,errors,e);if(!page.isClosed())await shot('error').catch(()=>{});throw e}
     finally{await page.close()}
   }

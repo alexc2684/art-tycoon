@@ -28,10 +28,10 @@ function submitShow(s){
 const canInvite=c=>c.seen>0||c.social?.bond>=2;
 function invite(s,i){
   let c=s.contacts[i];
-  if(!c||!canInvite(c)||c.lost||s.appointment===s.month||s.visitors.length>=3||s.visitors.some(v=>v.id===i))return false;
+  if(!c||!canInvite(c)||c.lost||s.followups.some(t=>t.i===i)||s.appointment===s.month||s.visitors.length>=3||s.visitors.some(v=>v.id===i))return false;
   if(!s.open||!s.firstOpen)return false;
   const place=[0,1,2].find(j=>!s.visitors.some(v=>v.place===j));
-  c.seen++;s.visitors.push({id:i,ttl:s.items.includes(0)?11:8,place,heard:false});s.appointment=s.month;return true;
+  plannedVisit(s,i,place,true);s.appointment=s.month;return true;
 }
 function renderBrief(){
   const [title,desc,pass]=assignment(s),done=s.show===s.month;
@@ -40,30 +40,30 @@ function renderBrief(){
 }
 // In stable artist order. Their answers hint at the agreement they value.
 const fairReplies=[
- 'I’ll mark up the captions myself. My mother still knows half the people behind those windows.',
- 'Put a copy of the day’s sales in my hand before I get on the bus. My father made me promise to ask.',
- 'My aunt wants to bring oranges. Give her a microphone for five minutes and the whole block will come.',
- 'I need to see the names you print. Nobody on that platform agreed to sit for a portrait.',
- 'No medical history on the wall, please. Let me give you the words for each painting.',
- 'Our sewing circle wants to meet the people on the other side of the stitches. Can we put out chairs?',
- 'A day’s delay on a check costs me a night of rendering. Can we settle before I head home?',
- 'I want to hear two strangers disagree about who left the room first. Let me ask them in person.',
- 'Mamá has very definite views on spelling. I promised her we’d proofread everything together.',
- 'I spend more time chasing checks than mixing paint. I need my half when the collector pays.',
- 'Let me read the labels first. Last time a gallery called my grackle a very small crow.',
- 'Give me an audience. My sister will show us the footwork in the paintings.',
- 'My parents have a roofer on the way. I’d like to send them my share the night we sell.',
- 'I’ll bring fabric. People can ask me things while we unpick a seam.',
- 'Could we put the youth studio on a panel? The kids have better questions than the critics.',
- 'I want to get the street names right. Send the wall text over before you print it.',
- 'Let the kids run a Q and A. They know all the weeds by their proper names.',
- 'I’d like the last word on the captions. There’s only so much of my grandmother’s life that’s mine to share.',
- 'The repair club’s landlord won’t take a ceramic clock. I need my cut at closing time.',
- 'I promised the young printers a crowd. They’re practicing their answers on the train.',
- 'I bring the broken tiles home by the pound. I need a clear split and a date on the receipt.',
- 'I need the money by the time I catch the last ferry. Half on the day would do it.',
- 'My grandmother’s handwriting belongs beside those flowers. Can I choose what goes on the wall?',
- 'Give me a roomful of people and one light switch. I’ll tell them what happens when the lights come on.'
+ 'Let me mark the captions. My mother still knows half the people behind those windows.',
+ 'Put the day’s sales and my half on paper before I get on the bus.',
+ 'Give my aunt a microphone. She can tell the whole block where those oranges came from.',
+ 'Show me the names before they print. Nobody on that platform agreed to be identified.',
+ 'No recovery story on the wall. I’ll write the words for each painting myself.',
+ 'Put out chairs for the conductors and the sewing circle. They made this together.',
+ 'Pay me the day the work sells. A delay costs me a night of rendering.',
+ 'Give me a room full of people. I want to ask them who they think left that diner first.',
+ 'My mother notices every neon sign. Let us proof the block names together.',
+ 'Put the measurements and payment date in the contract before I mix another color.',
+ 'Let me check the labels. The last gallery called my grackle a crow.',
+ 'Give my sister the microphone. She can show the footwork these paintings hold.',
+ 'Let me check the name of the town on the label. My aunt still lives there.',
+ 'My cousins split the proceeds. Can I tell them we’ll settle on the day each piece sells?',
+ 'Let the kids from the studio take questions before the plywood comes down.',
+ 'My parents are moving. Can we settle up the day each print sells?',
+ 'Let my students check the plant names on my labels. They know every weed by the river.',
+ 'Let me approve the captions. My grandmother’s postcards are not yours to explain.',
+ 'Can the repair club give a talk? They can show people what became of the broken clocks.',
+ 'I owe the print shop a deposit. Can you pay my share the same day the print sells?',
+ 'Put the family calendar beside the mosaic, and let me approve every label.',
+ 'Let me write the harbor captions. I want to put the tide and time on each one.',
+ 'Give me one quiet corner and let me choose the line from my grandmother’s handwriting.',
+ 'I’ve got an electrician to pay. When a piece sells, can I take my half that night?'
 ];
 function tourPage(at=0){
   const id=s.wall[at],w=works[id],a=artists[w.a];

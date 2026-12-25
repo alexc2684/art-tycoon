@@ -10,6 +10,7 @@ const {chromium}=require('playwright-core'),path=require('path'),fs=require('fs'
  const x=()=>p.keyboard.press('Escape');
  const pic=async (n,m=370)=>{await p.waitForTimeout(m);await p.screenshot({path:'QA/proofs/'+n+'.png'})};
  const key=async(k,t)=>{await p.keyboard.down(k);await p.waitForTimeout(t);await p.keyboard.up(k);await p.waitForTimeout(220)};
+ const assertNoNotes=async()=>{assert.equal(await p.locator('.myNotes').count(),0);assert.equal(await p.locator('textarea[data-note]').count(),0);const text=await p.locator('body').innerText();assert(!/My notes|What did you notice\?|Keep your own notes|notebook/i.test(text),text)};
  const log=async()=>console.log(await p.evaluate(()=>({room:world?.state(),layout:s.loft?.furniture,cash:s.cash,wait:s.clock})));
  try{
  await p.evaluate(()=>document.fonts.ready);await a('start');await a('autopick');await a('hang');await p.waitForSelector('#loft canvas');await pic('startwalk');
@@ -20,9 +21,10 @@ const {chromium}=require('playwright-core'),path=require('path'),fs=require('fs'
  await a('shop');await a('buy:3');await r('cancel');assert.equal(await p.evaluate(()=>s.cash),16900);await pic('placed');
  await r('walk');await a('door');await pic('walkopen',2150);
  await a('talk:0');await p.locator('.conversation').waitFor();await a('ask:0:art');await pic('encounter');
- await p.locator('.myNotes summary').first().click();await p.locator('textarea[data-note="0"]').fill('City windows');await a('offer:0:0');await a('pitch:0:0:0');
- assert.equal(await p.locator('h2').innerText(),'Sold');await x();await p.reload();await a('resume');await p.waitForSelector('#loft canvas');
- assert.deepEqual(await p.evaluate(()=>[s.items,s.loft.furniture[0].r,s.loft.furniture[7].z,s.contacts[0].note,s.sold]),[[0],1,-2.5,'City windows',1]);
+ await assertNoNotes();await a('offer:0:0');await a('pitch:0:0:0');
+ assert.equal(await p.locator('h2').innerText(),'Sold');await assertNoNotes();await x();await p.reload();await a('resume');await p.waitForSelector('#loft canvas');
+ await a('staff');await assertNoNotes();await x();
+ assert.deepEqual(await p.evaluate(()=>[s.items,s.loft.furniture[0].r,s.loft.furniture[7].z,s.contacts[0].note,s.sold]),[[0],1,-2.5,'',1]);
  await a('fair');await a('attend');await pic('walkfair');
  await p.locator('.actor-artist:visible').first().click();await p.waitForSelector('.dialog.speaker');await pic('pitchartist');
  await a('pitchFair:4:0');await pic('signed');await x();assert.equal(await p.evaluate(()=>s.roster.length),5);

@@ -165,20 +165,20 @@ svg{display:block;flex-shrink:0}.ic{vertical-align:middle}.row,.actions,.identit
 #overlay:not(:empty)~#notice{top:1.6vh;bottom:auto}
 @media(max-height:780px){.dialog:has(.recap) .sceneImg{height:110px}.dialog:has(.recap) .pair{padding:7px 0}.dialog:has(.recap) .inside>.primary{margin-top:8px}.dialog:has(.recap) .inside>p{margin:5px 0 12px}.dialog:has(.recap) details{margin:8px 0}}
 
-/* Visitor interviews and the contact notebook */
+/* Visitor interviews */
 .askBlock{margin:16px 0 12px}
 .askBlock h4{margin:0 0 6px}
-.askBlock button,.myNotes summary,.soldRow summary{display:flex;align-items:center;gap:9px;width:100%;text-align:left}
+.askBlock button,.soldRow summary{display:flex;align-items:center;gap:9px;width:100%;text-align:left}
 .askBlock button{padding:9px 12px;background:var(--paper2);border-bottom:2px solid var(--paper);font-size:15px;justify-content:space-between}
 .askBlock button:first-of-type{border-radius:5px 5px 0 0}.askBlock button:last-child{border-radius:0 0 5px 5px}
 .askBlock button:hover{background:var(--ink);color:var(--paper)}
-.myNotes{margin:12px 0 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
-.myNotes summary{padding:10px 2px;font-size:14px}.myNotes summary small{margin-left:auto;font-weight:500}
-.myNotes summary::-webkit-details-marker,.soldRow summary::-webkit-details-marker{display:none}
-.myNotes[open] summary .ic:last-child,.soldRow[open] summary .ic:last-child{transform:rotate(180deg)}
-.myNotes textarea{display:block;width:100%;min-height:72px;max-height:175px;resize:vertical;padding:10px 12px;box-sizing:border-box;margin-bottom:12px;background:#fffdf6;color:var(--ink);font:15px/1.45 DM,Arial,sans-serif;border:1px solid #b8b099;border-radius:4px}
-.myNotes textarea:focus{outline:2px solid var(--ink);outline-offset:1px}
-.contact{padding:14px 0 17px;border-bottom:1px solid var(--line)}.contact .myNotes{border-bottom:0;margin-top:8px}.contact .myNotes:not([open]) summary{padding-bottom:0}
+
+
+.soldRow summary::-webkit-details-marker{display:none}
+.soldRow[open] summary .ic:last-child{transform:rotate(180deg)}
+
+
+.contact{padding:14px 0 17px;border-bottom:1px solid var(--line)}
 .contact .identity small,.teamMember .identity small{display:block;margin-top:6px}
 .fieldNotes{margin:13px 0 0;padding:11px 14px;border-left:3px solid #668c73;background:#e5e9d7}.fieldNotes ul{list-style:none;margin:0;padding:0}.fieldNotes li,.pastBuys{font-size:14px;line-height:1.4;margin:5px 0 0}.fieldNotes small,.pastBuys small{margin-right:5px;font-weight:700}.fieldNotes .nextNote{font-size:13px;color:#475649}
 .pastBuys{margin:10px 0 0}.conversation h4{margin-top:16px}.conversation .actions{margin-top:12px}
@@ -190,8 +190,8 @@ svg{display:block;flex-shrink:0}.ic{vertical-align:middle}.row,.actions,.identit
 .hostPlans button>small{margin-bottom:7px}.hostPlans button:hover:not(:disabled){border-color:var(--red)}.hostPlans button:hover:not(:disabled) span{background:var(--red)}
 .hostPlans .current{background:#e6ead9;opacity:1;border-color:#466e57}.hostPlans :disabled span{background:transparent;color:var(--ink)}
 .soldRow{margin:0;padding:15px 0;border-bottom:1px solid var(--line)}.soldRow img{width:59px}.soldRow summary{gap:13px}.soldRow summary b{font-size:14px;white-space:nowrap}.soldRow small{display:inline-block;padding:3px 0}
-@media(max-height:735px){.conversation .askBlock{margin:10px 0 6px}.askBlock button{padding:6px 10px;font-size:14px}.conversation .myNotes{margin:7px 0}.conversation h4{margin-top:10px}.conversation .actions{margin-top:5px}.conversation .myNotes summary{padding:7px 2px}}
-@media(max-width:570px){.hostPlans{gap:7px;display:flex;flex-direction:column}.hostPlans button{display:grid;grid-template-columns:1fr auto 76px;align-items:center;gap:1px 9px;padding:9px}.hostPlans strong{font-size:17px;grid-column:2;grid-row:1/3}.hostPlans span{grid-column:3;grid-row:1/3;margin:auto}.hostPlans button>small{margin:0}.contact h3,.teamMember h3{font-size:18px}.myNotes textarea{font-size:16px}.askBlock button{font-size:14px}.contact .identity,.teamMember .identity{gap:8px}.soldRow h3{font-size:18px}.soldRow summary{gap:8px}.soldRow img{width:45px}}
+@media(max-height:735px){.conversation .askBlock{margin:10px 0 6px}.askBlock button{padding:6px 10px;font-size:14px}.conversation h4{margin-top:10px}.conversation .actions{margin-top:5px}}
+@media(max-width:570px){.hostPlans{gap:7px;display:flex;flex-direction:column}.hostPlans button{display:grid;grid-template-columns:1fr auto 76px;align-items:center;gap:1px 9px;padding:9px}.hostPlans strong{font-size:17px;grid-column:2;grid-row:1/3}.hostPlans span{grid-column:3;grid-row:1/3;margin:auto}.hostPlans button>small{margin:0}.contact h3,.teamMember h3{font-size:18px}.askBlock button{font-size:14px}.contact .identity,.teamMember .identity{gap:8px}.soldRow h3{font-size:18px}.soldRow summary{gap:8px}.soldRow img{width:45px}}
 
 
 /* 3D gallery */
@@ -307,12 +307,12 @@ svg{display:block;flex-shrink:0}.ic{vertical-align:middle}.row,.actions,.identit
 .touch .hud{padding-top:var(--safeT)}.touch .dock{padding-bottom:var(--safeB)}
 .touch .iconbtn,.touch button.outline,.touch .textbtn,.touch .choices button,.touch .tabs button,.touch summary,.touch .askBlock button,.touch .actions button{min-height:44px}
 .touch .iconbtn{width:44px;height:44px}
-.touch .myNotes textarea{font-size:16px}
+
 .touch .scrim{inset:var(--sheetTop,0) 0 auto;height:var(--sheetH,100dvh);padding:max(var(--safeT),10px) max(var(--safeR),10px) max(var(--safeB),10px) max(var(--safeL),10px);overscroll-behavior:none}
 .touch .dialog{min-height:0;max-height:100%;min-width:0}
 .touch .dialog header{flex:none}
 .touch .inside{min-height:0;scroll-padding:14px;-webkit-overflow-scrolling:touch;overflow-x:hidden}
-.touch .inside>details>summary:not(.myNotes summary,.soldRow summary){padding-block:11px}
+.touch .inside>details>summary:not(.soldRow summary){padding-block:11px}
 .touch .viewButtons{bottom:12px;right:max(var(--safeR),12px);gap:0;padding:3px}
 .touch .viewButtons button,.touch .buildBar button,.touch .floorPrompt,.touch .galleryGuests button{min-width:44px;min-height:44px}
 .touch .viewButtons .resetCamera{display:flex}
@@ -601,7 +601,7 @@ svg{display:block;flex-shrink:0}.ic{vertical-align:middle}.row,.actions,.identit
 .touch .loft button{ -webkit-touch-callout:none }
 .touch .dialog input,.touch .dialog textarea{scroll-margin-block:16px}
 .touch .dialog header>div{min-width:0;overflow-wrap:anywhere}
-.touch :is(.newName,.myNotes textarea){-webkit-user-select:text;user-select:text}
+.touch .newName{-webkit-user-select:text;user-select:text}
 @media (min-width:580px) and (max-height:540px) and (orientation:landscape){
  .touch .dialog:has(.booths),.touch .dialog.speaker,.touch .dialog.conversation{width:min(94vw,805px)}
  .touch .booths{grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:8px 0}
@@ -621,7 +621,7 @@ svg{display:block;flex-shrink:0}.ic{vertical-align:middle}.row,.actions,.identit
  .touch .conversation .inside{display:grid;grid-template-columns:minmax(0, .94fr) minmax(0,1.1fr);gap:9px 18px;align-content:start;align-items:start}
  .touch .conversation .inside .identity{grid-area:1 / 1}
  .touch .conversation .inside .askBlock{grid-column:1;margin:0}
- .touch .conversation .inside .fieldNotes,.touch .conversation .inside .myNotes{grid-column:1;margin:0}
+ .touch .conversation .inside .fieldNotes{grid-column:1;margin:0}
  .touch .conversation .inside>h4:first-of-type{grid-area:1 / 2;margin:0}
  .touch .conversation .wallmini{grid-area:1 / 2 / span 3;align-self:start;margin-top:21px}
  .touch .conversation .inside>h4:nth-of-type(2){grid-area:1 / 2 / span 3;align-self:start;margin-top:135px}
@@ -632,7 +632,7 @@ svg{display:block;flex-shrink:0}.ic{vertical-align:middle}.row,.actions,.identit
  .touch .conversation .identity.large{gap:10px}
  .touch .conversation .inside .actions button{font-size:13px}
  .touch .conversation .askBlock button{min-height:40px;font-size:14px}
- .touch .conversation .inside .myNotes textarea{min-height:70px;line-height:1.3}
+
  .touch .conversation .inside .choices.compact button{padding:8px 10px;font-size:14px}
  .touch .conversation .inside .quote{font-size:15px!important}
 }
@@ -660,7 +660,7 @@ svg{display:block;flex-shrink:0}.ic{vertical-align:middle}.row,.actions,.identit
  .touch .dialog .inside:has(.receipt) .receipt img{max-height:68px;width:auto}
  .touch .dialog .inside:has(.receipt)>p{margin:7px 0}
  .touch .dialog .inside:has(.receipt)>.primary{margin:9px 0 0;min-height:44px}
- .touch .dialog .myNotes textarea{font-size:16px}
+
  .touch .cover{padding-top:max(4px,var(--safeT))}
  .touch .header{min-width:0}
 }
@@ -690,10 +690,8 @@ svg{display:block;flex-shrink:0}.ic{vertical-align:middle}.row,.actions,.identit
 .neighborList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
 .neighborList button{padding:9px;gap:10px;border:1px solid var(--line);border-radius:5px;font-size:15px}
 .neighborList button:hover{background:var(--paper2)}
-.outing .quote{margin:16px 0}.outing .myNotes{margin:14px 0 0}
-.outing .identity p{font-size:16px}
-.recollection,.inside .recollection{padding:12px 14px;background:#f1e7cf;border-left:3px solid var(--gold);font-size:15px;line-height:1.45;margin:13px 0}
-.recollection p{margin:5px 0}.recollection .textbtn{padding:5px 0 0}
+.outing .identity .quote{margin:0}
+.outing .identity p{font-size:16px}.neighborStatus{margin:7px 0}.neighborStatus .textbtn{padding:4px 0;font-size:14px}
 .stamps,.wish{display:flex;align-items:center;gap:7px;margin-top:14px}
 .stamps i{font:22px Georgia;width:28px;height:28px;background:var(--paper2);color:#c6b392;display:grid;place-items:center;border-radius:50%}
 .stamps .inked{color:var(--red)}.stamps small{margin-left:5px}
@@ -724,3 +722,21 @@ svg{display:block;flex-shrink:0}.ic{vertical-align:middle}.row,.actions,.identit
 }
 .fairStamps{padding:8px 0;margin:0}.fairStamps i{flex:none}
 .ballot .booths img{width:85%}.prize{display:flex;align-items:center;gap:9px;color:#24457c;font-weight:650;padding:8px 0}
+/* Conversations, reservations and consignment terms */
+.actorTag.intent{background:#ffe0a0}.actorTag.intent svg{color:#8b3118}
+.dealCard{border-bottom:1px solid var(--line);padding:18px 0}.dealCard:first-of-type{padding-top:0}.dealCard:last-child{border-bottom:0;padding-bottom:0}
+.dealCard h3{margin-top:4px}.dealCard p{margin:11px 0 6px;font:460 16px/1.45 var(--serif)}
+.dealCard .stamp,.identity .stamp,.wanted .stamp{width:64px;height:64px;object-fit:cover;border-radius:4px;flex:none}
+.dealCard .pair{font-size:14px;gap:7px;flex-wrap:wrap}.dealCard .pair b{white-space:normal}
+.dealLabel{margin:10px 0 4px;font:700 12px var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--red)}
+.dealBtns,.offerField,.wanted{display:flex;align-items:center;gap:12px}
+.dealBtns{margin-top:12px;gap:10px;flex-wrap:wrap}.dealBtns .outline{font-weight:700;min-height:42px;padding-inline:18px}
+.dealBtns .acceptDeal{background:var(--ink);color:var(--paper)}.dealBtns .textbtn{margin-left:auto;font-size:14px}
+.offerField{margin:17px 0;justify-content:space-between;font-weight:650}
+.offerField input,.offerField select{font:500 16px DM,sans-serif;padding:10px;border-radius:5px;border:1px solid #b9b7a0;background:#fffdf7;color:var(--ink);width:132px;min-height:44px;max-width:52%}
+#dealMath .pair{flex-wrap:wrap}.wanted{margin:18px 0 12px}.wanted small{display:block;margin-top:6px}.payLine{font-weight:700;color:var(--ink);margin-top:12px}
+.pledge{background:#efe7d2;border-left:3px solid #c24923;padding:10px 13px;margin:10px 0;font-size:14px}.memory{display:block;margin-block:8px}
+@media(max-width:570px){.dealBtns{gap:7px}.dealBtns .outline{padding:10px 15px}.dealCard p{font-size:15.5px}.offerField input,.offerField select{width:117px}.wanted .stamp{width:54px;height:54px}.actorTag.intent{max-width:134px}}
+@media(min-width:580px) and (max-height:540px) and (orientation:landscape){
+ .touch .conversation .guestNotes{grid-column:1}
+}

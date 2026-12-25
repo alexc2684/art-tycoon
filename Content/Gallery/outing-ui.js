@@ -14,7 +14,7 @@ function blockMap(){
   }).join('');
   modal(dateText(s),'Orchard Street',`<div class="blockStops">${stops}
     ${btn('fair',`<span class="shopSign market">${icon('fair',32)}</span><span class="grow"><b>${fairs[(s.month-1)%12]}</b><small>Art fair · ${s.fair?'Pass valid this month':s.day>28?'Opens next month':'$450 · 2 days'}</small></span>${icon('arrow')}`,'walkLink')}</div>
-    <p class="hint">Time pauses in the shops. The crowd changes each day.</p>`,'outing');
+`,'outing');
 }
 function neighborList(){
   const ids=aroundTown(s);
@@ -26,18 +26,12 @@ function neighborList(){
 function counterMenu(){
   const place=s.outing,goods=counterGoods[place],price=counterPrice(s);
   if(!goods)return;
-  const purchase=s.treat?.day===blockDay(s)?s.treat:null;
-  const stamp=place==='cafe'?`<div class="stamps" aria-label="${s.stamps||0} of 4 stamps">${[1,2,3,4].map(n=>`<i class="${n<=s.stamps?'inked':''}">✳</i>`).join('')}<small>${price?'Fifth cup free':'On the house'}</small></div>`:'';
-  let order;
-  if(purchase){
-    const bought=counterGoods[purchase.place];
-    order=`<div class="purchase"><b>${bought.item}</b><p>${dailySpecials[purchase.place][blockDay(s)%4]}</p>
-      <small>${haveTreat(s)?'Share with a neighbor today.':purchase.shared===null?(purchase.place==='cafe'?(s.coffee===blockDay(s)?'One extra gallery question today.':'Coffee finished.'):(s.fruitBowl?'Your next walk-in will stay two extra days.':'Fruit bowl emptied.')):'Shared with '+people[purchase.shared].name+'.'} One treat a day.</small></div>`;
-    if(haveTreat(s))order+=btn('enjoy',purchase.place==='cafe'?'Drink coffee · Extra question today':'Fill gallery fruit bowl · +2 days for next walk-in','listen');
-  }else{
-    order=btn('treat',goods.item+' · '+(price?cash(price):'Free')+icon('plus'),'primary',dis(!cover(s,price)));
-    if(!cover(s,price))order+='<p class="hint">Not enough cash.</p>';
-  }
+  const coffee=place==='cafe',purchased=purchaseToday(s,place);
+  const stamp=coffee?`<div class="stamps" aria-label="${s.stamps||0} of 4 stamps">${[1,2,3,4].map(n=>`<i class="${n<=s.stamps?'inked':''}">✳</i>`).join('')}<small>${price?'Fifth cup free':'Next cup free'}</small></div>`:'';
+  const stocked=!coffee&&s.fruitBowl;
+  const label=coffee?'Cardamom coffee':'Pears for the gallery';
+  const order=purchased||stocked?`<div class="purchase">${stocked&&!purchased?'The gallery fruit bowl is full.':dailySpecials[place][blockDay(s)%4]}</div>`:
+    btn('treat',label+' · '+(price?cash(price):'Free')+icon('plus'),'primary',dis(!cover(s,price)));
   const other=place==='cafe'?'grocery':'cafe';
   modal('Orchard Street · '+balance(s),shopNames[place],`${order}${stamp}
     <h4>Here today</h4>${neighborList()}
@@ -45,53 +39,44 @@ function counterMenu(){
     <div class="actions">${btn('visit:'+other,shopNames[other]+icon('arrow',16),'textbtn')}${btn('home','Back to gallery','outline')}</div>`,world?'outing':'outing required');
 }
 function returnToFloor(){
-  if(world)hide();
-  else if(s.meeting)fairBoard();
+  if(s.meeting)fairBoard();
   else counterMenu();
 }
-function neighborChat(i,remark=''){
+function neighborChat(i,topic='story',remark=''){
   const m=meetNeighbor(s,i);
   if(!m)return;
-  const here=whereabouts(s),story=neighborStories[i],c=s.contacts[i],p=people[i];
-  const answered=m.choice!==undefined,first=p.name.split(' ')[0],price=counterPrice(s);
-  let choices='',line=remark||neighborMemory(s,i);
-  // Seeing the work at home and the consequence of a player's earlier advice
-  // are separate memories, even when the first conversation led to a sale.
-  if(answered&&!remark&&m.days===2&&c.bought.length)line=story.options[m.choice][2]+' '+line;
-  const wish=works[m.wish];
-  if(!answered){
-    choices=`<p class="quote">“${story.question}”</p><div class="choices compact">${story.options.map(([t],k)=>btn('reply:'+i+':'+k,t+icon('arrow',16))).join('')}</div>`;
-  }else{
-    if(m.viewed===s.month)choices='<p class="hint">You’ve already had a private viewing together this month.</p>';
-    else if(m.bond>=2){
-      if(wish&&s.wall.includes(m.wish)&&compatible(s,i,wish)){
-        choices=`<div class="wish">${img(wish.id)}<p>“Can we see <b>${wish.name}</b> at your gallery?”</p></div>`+
-          (s.visitors.length>=3?'<p class="hint">Make room in the gallery first.</p>':btn('bring:'+i,'Walk back with '+first+icon('arrow'),'primary'));
-      }else{
-        choices=`<h4>Show a postcard</h4><div class="wallmini">${s.wall.map(id=>
-          btn('showcard:'+i+':'+id,`${img(id)}<small>${artists[works[id].a].name.split(' ')[0]}</small><b>${c.bought.includes(id)?'Owned':cash(works[id].price)}</b>`,'',dis(c.bought.includes(id)))).join('')}</div>`;
-      }
-    }else if(haveTreat(s)){
-      choices=btn('share:'+i,'Share your '+counterGoods[s.treat.place].gift+icon('arrow'),'primary');
-    }else if(s.outing&&s.treat?.day!==blockDay(s)&&cover(s,price)){
-      choices=btn('give:'+i,`Share ${counterGoods[s.outing].gift} · ${price?cash(price):'Free'}${icon('arrow')}`,'primary');
+  const story=neighborStories[i],c=s.contacts[i],p=people[i];
+  const art=topic==='art'&&m.askedArt;
+  const wish=works[m.wish],ready=wish&&s.wall.includes(wish.id)&&compatible(s,i,wish);
+  const option=story.options[m.choice];
+  const answer=art?(remark||(ready?`Could we see ${wish.name} at your gallery?`:buyerVoices[i].art)):neighborMemory(s,i);
+  let choices='';
+  if(art){
+    if(ready){
+      choices=`<div class="wish">${img(wish.id)}<span>${nameOf(wish.a)} · ${cash(wish.price)}</span></div>`+
+        (s.visitors.length>=3?'<p>The gallery is full.</p>':btn('bring:'+i,'Walk back together '+icon('arrow'),'primary'));
+    }else if(m.viewed!==s.month){
+      const cards=s.wall.filter(id=>!c.bought.includes(id));
+      if(cards.length)choices=`<h4>Show a postcard</h4><div class="wallmini">${cards.map(id=>
+        btn('showcard:'+i+':'+id,`${img(id)}<small>${artists[works[id].a].name.split(' ')[0]}</small><b>${cash(works[id].price)}</b>`)).join('')}</div>`;
     }
-    if(m.bond<2)choices+='<p class="hint">Catch up another day or share a treat to show your art.</p>';
+  }else if(!option){
+    choices=`<div class="choices">${story.options.map(([t],k)=>btn('reply:'+i+':'+k,t+icon('arrow',16))).join('')}</div>`;
+  }else if(!m.followed){
+    choices=btn('continueChat:'+i,option[2]+icon('arrow',16),'listen');
+  }else if(m.viewed!==s.month){
+    choices=btn('taste:'+i,story.artAsk+icon('arrow',16),'listen');
   }
-  const bringBack=here==='fair'?'Fair floor':shopNames[here];
-  modal(p.job+' · '+neighborRank(c),p.name,`<div class="identity">${face(portrait(i),82)}<p class="grow">${story[here]}</p></div>
-    ${line?`<p class="recollection">${line}</p>`:''}
-    ${answered?`<p class="quote">“${buyerVoices[i].art}”</p>`:''}${choices}
-    ${notebook(i)}<div class="actions">${btn('neighbors',icon('back',16)+bringBack,'textbtn')}${world?btn('dismiss','Keep walking','outline'):''}</div>`,'outing');
+  const back=s.meeting?'Fair guide':shopNames[s.outing];
+  modal(p.job+' · '+neighborRank(c),p.name,`<div class="identity large">${face(portrait(i),72)}<p class="grow quote">“${esc(answer)}”</p></div>
+    ${choices}<div class="actions">${btn('neighbors',icon('back',16)+back,'textbtn')}${world?btn('dismiss','See you around','textbtn'):''}</div>`,'outing');
 }
 function neighborNote(i){
   const c=s.contacts[i],m=c.social;
-  if(!m)return '';
-  const where=m.met==='fair'?'the fair':shopNames[m.met],story=neighborStories[i];
+  if(!m||c.lost)return '';
   const now=['cafe','grocery'].find(place=>aroundTown(s,place).includes(i));
-  return `<div class="recollection"><b>${neighborRank(c)}</b> · Met at ${where}<br>${story.habit}.
-    ${m.choice!==undefined?`<p>“${buyerVoices[i].art}”</p>`:''}
-    ${now&&!c.lost?btn('visit:'+now,'Find at '+shopNames[now]+icon('arrow',15),'textbtn'):''}</div>`;
+  return `<div class="neighborStatus"><small>${neighborRank(c)} · ${neighborStories[i].habit}</small>
+    ${now?btn('visit:'+now,shopNames[now]+icon('arrow',15),'textbtn'):''}</div>`;
 }
 function outingAction(k,args,i,j){
   switch(k){
@@ -102,25 +87,17 @@ function outingAction(k,args,i,j){
     case 'home':case 'exitfair':
       leaveVenue(s);forceHide();refresh();break;
     case 'neighbors':case 'counter':
+      if(k==='counter'&&!s.outing)return false;
       if(s.meeting)fairBoard();else counterMenu();break;
     case 'treat':buyTreat(s);refresh();counterMenu();break;
-    case 'enjoy':
-      enjoyTreat(s);
-      counterMenu();break;
     case 'chat':neighborChat(i);break;
-    case 'reply':replyToNeighbor(s,i,j);neighborChat(i);break;
-    case 'give':case 'share':{
-      if(k==='give'&&!buyTreat(s))break;
-      if(shareTreat(s,i)){
-        refresh();
-        neighborChat(i,s.treat.place==='cafe'?'You split the coffee. The barista draws half a moon on each cup.':'You each take a pear. The paper bag becomes a tiny hat.');
-      }
-      break;
-    }
+    case 'reply':if(replyToNeighbor(s,i,j))neighborChat(i);break;
+    case 'continueChat':if(followConversation(s,i))neighborChat(i);break;
+    case 'taste':if(askAboutArt(s,i))neighborChat(i,'art');break;
     case 'showcard':{
       const p=people[i],w=works[j];
-      if(postcard(s,i,j))neighborChat(i);
-      else if(w&&p)neighborChat(i,w.price>p.cap?'“That’s a little steep for me.”':`“${w.name} is lovely. I’m looking for ${motifs[p.likes[0]]}.”`);
+      if(postcard(s,i,j))neighborChat(i,'art');
+      else if(w&&p)neighborChat(i,'art',w.price>p.cap?`${cash(w.price)} is more than I can spend.`:`I’d pass on ${w.name}. Do you have anything with ${motifs[p.likes.find(a=>a<4)]}?`);
       break;
     }
     case 'bring':

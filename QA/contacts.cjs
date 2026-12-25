@@ -1,6 +1,6 @@
 
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
-const source=['cast','ensemble','voices','sim','campaign'].map(f=>fs.readFileSync(`Content/Gallery/${f}.js`,'utf8')).join('\n');
+const source=['cast','ensemble','voices','neighbors','block','sim','cameos','backstories','negotiation','encounters','conversation','campaign'].map(f=>fs.readFileSync(`Content/Gallery/${f}.js`,'utf8')).join('\n');
 function checks(){
  const base=()=>startGame(1,'Test',[0,2,4,6,1]),days=(s,n)=>{for(let d=0;d<n;d++)advanceDay(s)};
  assert.equal(buyerVoices.length,people.length);
@@ -39,6 +39,6 @@ function checks(){
  order(old,'collector');let msg=old.inbox[0];msg.w=0;assert(mailSale(old,msg));assert.equal(old.saleBook[0].edition,2);
  assert.equal(old.saleBook[0].month,2);assert.equal(old.saleBook.length,1);
  let reject=base();switchDoor(reject);assert(!pitch(reject,0,1,0).join('').includes('$3,800'));
- console.log('Passed 72 interview paths, visit caps, upgrades, observation timing, old saves, payroll, archive and assisted sales.');
+ console.log('Passed 84 interview paths, visit caps, upgrades, observation timing, old saves, payroll, archive and assisted sales.');
 }
 vm.runInNewContext(source+'\n;('+checks.toString()+')()',{assert,console});

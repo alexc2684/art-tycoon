@@ -1,11 +1,11 @@
 
-const {chromium}=require('playwright-core'),fs=require('fs'),path=require('path'),assert=require('assert');
+const {chromium,webkit}=require('playwright-core'),fs=require('fs'),path=require('path'),assert=require('assert');
 (async()=>{
- const browser=await chromium.launch({channel:'chrome',headless:true});
+ const browser=await (process.env.WEBKIT_PATH?webkit.launch({executablePath:process.env.WEBKIT_PATH,headless:true}):chromium.launch({channel:'chrome',headless:true}));
  const errors=[];
  const run=async(style)=>{
    const p=await browser.newPage({viewport:{width:1280,height:720}});p.on('pageerror',e=>errors.push(e.message));p.on('requestfailed',r=>{if(!r.failure().errorText.includes("ABORTED"))errors.push([r.url(),r.failure()])});
-   await p.goto('file://'+path.resolve('Content/Gallery/index.html'));
+   await p.goto(process.argv[2]||'file://'+path.resolve('Content/Gallery/index.html'));
    await p.evaluate(()=>{classicSession=true}); // Test accelerated campaign rules in the illustrated interface.
    const out=await p.evaluate((style)=>{
     const click=selector=>{let e=document.querySelector(selector);if(!e||e.disabled)throw Error(selector+' missing in '+(document.querySelector('h2')?.textContent||'room')+' '+(s?.month||0)+' '+(s?.day||0));e.click()};
@@ -18,10 +18,23 @@ const {chromium}=require('playwright-core'),fs=require('fs'),path=require('path'
       a('door');
       while(s.day<28){
         for(const v of [...s.visitors]){
-          let i=v.id,w=unlocked(s).find(w=>compatible(s,i,w));
-          if(w&&!s.wall.includes(w.id)){a('works');a('available:'+w.id);a('swap:0:'+w.id)}
-          a('talk:'+i);a('listen:'+i);
+          const i=v.id;
+          const hang=(piece,slot)=>{
+            if(s.wall[slot]===piece)return;
+            a('works');
+            if(s.wall.includes(piece)){a('piece:'+slot);a('replace:'+slot);a('swap:'+slot+':'+piece)}
+            else {a('available:'+piece);a('swap:'+slot+':'+piece)}
+          };
+          if(v.kind==='hunt')hang(v.focus,1);
+          if(v.kind==='pair'){hang(v.focus,0);hang(v.mate,1)}
+          a('talk:'+i);
+          if(v.kind==='favor'){a('favor:'+i);dismiss();continue}
+          if(v.kind==='hold'){a('pass:'+i);continue}
+          if(v.kind==='offer'){a('finishBid:'+i);dismiss();continue}
+          if(v.kind==='hunt'||v.kind==='pair'){a('match:'+i);dismiss();continue}
+          const w=s.wall.map(k=>works[k]).find(w=>compatible(s,i,w));
           if(!w){a('pass:'+i);continue}
+          click('.askBlock button');
           a('offer:'+i+':'+w.id);a('pitch:'+i+':'+w.id+':'+people[i].style);dismiss();
         }
         if(s.day>12&&s.day<16&&month===1&&s.items.length===0){a('shop');a('buy:0');a('buy:2');dismiss()}
@@ -39,7 +52,7 @@ const {chromium}=require('playwright-core'),fs=require('fs'),path=require('path'
  };
  try{
  await Promise.all([0,1,2].map(run));
- const p=await browser.newPage({viewport:{width:1280,height:720}});p.on('pageerror',e=>errors.push(e.message));await p.goto('file://'+path.resolve('Content/Gallery/index.html'));
+ const p=await browser.newPage({viewport:{width:1280,height:720}});p.on('pageerror',e=>errors.push(e.message));await p.goto(process.argv[2]||'file://'+path.resolve('Content/Gallery/index.html'));
  const paths=await p.evaluate(()=>{
    classicSession=true;
    const a=k=>{const b=document.querySelector(`[data-act="${k}"]`);if(!b||b.disabled)throw Error(k);b.click()};

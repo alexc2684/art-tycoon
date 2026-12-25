@@ -167,7 +167,9 @@ export function mount(el,api){
    unit.goal=point
  }
  function routeGuest(a,v,first=false){
-   const place=(v.place*2+v.id+1+(a.cycle||0))%5;
+   const interest=s.wall.indexOf(v.focus);
+   const linger=interest!==-1&&(!(a.cycle%2)||first);
+   const place=linger?interest:(v.place*2+v.id+1+(a.cycle||0))%5;
    a.cycle=(a.cycle||0)+1;
    let j=place;
    for(let n=0;n<5;n++){
@@ -175,7 +177,7 @@ export function mount(el,api){
      if(!Array.from(live.values()).some(o=>o!==a&&o.role==='guest'&&!o.leaving&&o.wall===j)&&floor.clear(viewTargets[j].x,viewTargets[j].z,.3))break;
    }
    a.wall=j;a.heading=hang[j][2]+PI;
-   setTrail(a,viewTargets[j]);a.wait=4+.8*(v.id%4);
+   setTrail(a,viewTargets[j]);a.wait=(j===interest?6.4:2.5)+.6*(v.id%4);
    if(first&&a.root.position.z>5){
      // Clear the entry before peeling off toward a painting, avoiding the follow camera.
      const bend=safeLoc(xz(1.9,3.15),xz(.66,4),.30);
@@ -208,7 +210,12 @@ export function mount(el,api){
      for(let v of s.visitors){
        const key=toSlot('guest',v.id);
        const a=addPerson('guest',v.id,.69-v.place*.32,6.62,PI);
-       if(!a.v||a.leaving){a.leaving=0;a.v=v;routeGuest(a,v,true)}
+       if(!a.v||a.leaving||a.v!==v){a.leaving=0;a.v=v;routeGuest(a,v,true)}
+       const interest=s.wall.indexOf(v.focus);
+       if(interest>=0&&a.lastInterest!==undefined&&a.lastInterest!==interest){a.cycle=0;routeGuest(a,v)}
+       a.lastInterest=interest;
+       const tag=tags.get(key),hint=api.tag(v);
+       if(tag){tag.lastChild.textContent=a.label.split(' ')[0]+(hint?' · '+hint:'');tag.classList.toggle('intent',!!hint)}
        keep.add(key)
      }
      for(let id of s.staff){
@@ -225,10 +232,11 @@ export function mount(el,api){
    }
    const visitors=away?neighbors:s.visitors.map(v=>v.id);
    const staff=away?[]:s.staff;
-   const tagSig=place+'/'+visitors.join(',')+'/'+s.guided+'/'+staff.join('-');
+   const tagFor=id=>away?'':api.tag(s.visitors.find(v=>v.id===id));
+   const tagSig=place+'/'+visitors.map(id=>id+tagFor(id)).join(',')+'/'+s.guided+'/'+staff.join('-');
    if(faces.dataset.sig!==tagSig){
      faces.dataset.sig=tagSig;
-     faces.innerHTML=visitors.map(id=>'<button title="Approach '+api.guest(id)+'" aria-label="Find '+api.guest(id)+'" '+(away?'data-room="to:guest:':'data-act="talk:')+id+'">'+api.face(id)+'<span>'+api.guest(id).split(' ')[0]+'</span></button>').join('')+
+     faces.innerHTML=visitors.map(id=>'<button title="Approach '+api.guest(id)+'" aria-label="Find '+api.guest(id)+'" '+(away?'data-room="to:guest:':'data-act="talk:')+id+'">'+api.face(id)+'<span>'+api.guest(id).split(' ')[0]+(tagFor(id)?' · '+tagFor(id):'')+'</span></button>').join('')+
        staff.map(i=>'<button aria-label="Find '+api.employee(i)+'" title="'+api.employee(i)+'" class="staffCall" data-room="to:staff:'+i+'"><strong>'+api.employee(i)[0]+'</strong><span>'+api.employee(i)+'</span></button>').join('');
    }
  }
