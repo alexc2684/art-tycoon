@@ -3,7 +3,7 @@ const fs=require('node:fs'),esbuild=require('esbuild');
 const folder='Content/Gallery/';
 esbuild.buildSync({
  nodePaths:[require('node:path').resolve(require.resolve('three'),'../../..')],
- entryPoints:['World/walk.js'],outfile:folder+'gallery3d.js',globalName:'Orchard3D',
+ entryPoints:['World/entry.js'],outfile:folder+'gallery3d.js',globalName:'Orchard3D',
  format:'iife',platform:'browser',target:'es2021',bundle:true,minify:true,legalComments:'inline'
 });
 const prints={};

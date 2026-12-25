@@ -11,9 +11,29 @@ window.LifeBusiness=(()=>{
  const dollars=x=>'$'+x.toLocaleString('en-US'),rep=(s,n)=>s.rep=Math.min(100,Math.max(0,s.rep+n));
  const seasons=['Spring','Summer','Autumn','Winter'];
  const base=()=>({wall:[null,null,null,null,null],capacity:2,items:[],decor:{wall:0,floor:0,lights:0},loft:{furniture:{},avatar:0}});
+ function inheritance(){
+   const extra=[['Last Light',3400,0,'Gouache'],['Three Pears',3200,2,'Oil'],['The Red Sail',2800,10,'Linocut']];
+   return {capacity:3,inherited:[96,97,98],extra,wall:[96,97,98,null,null],volumes:Array(99).fill(0),coveEdition:1}
+ }
+ const owned=(s,w)=>(s.inherited||[0,4]).includes(w);
  function init(s){
    for(const [k,v] of Object.entries({...base(),day:1,hour:8,season:0,city:'haven',cash:1250,rep:0,volumes:Array(96).fill(0),
     roster:[0,1,2,3],staff:[],log:[],mail:[],social:{},visitors:[],saleBook:[],branches:{},career:{},press:[],extra:[],damaged:[],contracts:{},seenToday:[],milestones:{}}))s[k]??=v;
+   if(s.schema===2&&!s.coveEdition){
+     // Earlier saves keep their exact receipts, existing titles and consignment terms.
+     s.inherited=[0,4];s.coveEdition=1;
+     const town=s.city==='haven'?s:s.branches.haven;
+     const untouched=s.city==='haven'&&s.day===1&&s.capacity===2&&s.wall[0]===0&&s.wall[1]===4&&!s.saleBook.length&&!s.extra.length&&!s.mail.some(x=>x.work!=null)&&
+       !Object.values(s.social).some(q=>q.promise||q.studioVisit||q.observed?.[0]||q.observed?.[4]||q.days?.art);
+     if(untouched){
+       Object.assign(s,inheritance());
+       for(const v of s.visitors){if(v.focus===0)v.focus=96;else if(v.focus===4)v.focus=97}
+     }else if(town&&town.capacity===2){
+       const id=96+s.extra.length;
+       s.extra.push(inheritance().extra[2]);s.volumes[id]=0;
+       s.inherited.push(id);town.capacity=3;town.wall[2]=id;
+     }
+   }
    s.queue??=[];s.month=Math.ceil(s.day/28);W.splice(96,W.length-96,...s.extra);
    return s
  }
@@ -23,7 +43,7 @@ window.LifeBusiness=(()=>{
  }
  function spend(s,label,n){if(!Number.isSafeInteger(n)||n<0||n>s.cash)return false;post(s,label,-n);return true}
  function note(s,title,body){s.mail.unshift({title,body,day:s.day,read:false});s.mail=s.mail.slice(0,100)}
- const offered=(s,w)=>Number.isInteger(w)&&W[w]&&!s.volumes[w]&&!s.damaged.includes(w)&&s.roster.includes(W[w][2]);
+ const offered=(s,w)=>Number.isInteger(w)&&W[w]&&!s.volumes[w]&&!s.damaged.includes(w)&&(owned(s,w)||s.roster.includes(W[w][2]));
  function available(s){
    const hung=new Set([s.wall,...Object.values(s.branches).map(x=>x.wall)].flat());
    return W.map((_,i)=>i).filter(id=>offered(s,id)&&!hung.has(id))
@@ -39,7 +59,7 @@ window.LifeBusiness=(()=>{
      if(available(s).length>=3)break;
    }
  }
- const rate=(s,w)=>w===0||w===4?0:s.contracts[W[w][2]]??50;
+ const rate=(s,w)=>owned(s,w)?0:s.contracts[W[w][2]]??50;
  const take=(s,w,n)=>n-Math.round(n*rate(s,w)/100);
  function book(s,id,w,n,city=s.city){
    const branch=city===s.city?s:s.branches[city],person=buyers[id];
@@ -60,9 +80,10 @@ window.LifeBusiness=(()=>{
    for(const v of s.visitors)if(v.focus===w)v.focus=null;
    ensureSupply(s);return true
  }
+ const roomRent=(id,n)=>Math.max(0,n-(id==='haven'?3:2))*130;
  function weekly(s){
-   return location(s.city).rent+(s.capacity-2)*130+(s.staff.includes(0)?325:0)+(s.staff.includes(1)?450:0)+
-    Object.entries(s.branches).reduce((n,[id,b])=>n+location(id).rent+300+(b.capacity-2)*130,0)+(s.insured?95:0)
+   return location(s.city).rent+roomRent(s.city,s.capacity)+(s.staff.includes(0)?325:0)+(s.staff.includes(1)?450:0)+
+    Object.entries(s.branches).reduce((n,[id,b])=>n+location(id).rent+300+roomRent(id,b.capacity),0)+(s.insured?95:0)
  }
  const proceeds=(s,id=s.city)=>Math.round(location(id).cost*.45+((id===s.city?s:s.branches[id]).capacity-2)*500);
  function citiesView(s){
@@ -85,7 +106,8 @@ window.LifeBusiness=(()=>{
    else s.branches[old]={wall:s.wall,capacity:s.capacity,decor:s.decor,items:s.items,loft:s.loft};
    delete s.branches[id];Object.assign(s,dest);s.city=id;s.loft.avatar=avatar;
    if(['boston','chicago'].includes(id))s.regional=true;
-   if(!c.owned)for(let i=0;i<2;i++){ensureSupply(s);s.wall[i]=available(s)[0]??null}
+   if(!c.owned&&id==='haven')s.capacity=3;
+   if(!c.owned)for(let i=0;i<s.capacity;i++){ensureSupply(s);s.wall[i]=available(s)[0]??null}
    s.open=false;s.visitors=[];s.meeting=false;s.outing=null;s.seenToday=[];
    note(s,'Keys to '+c.name,mode==='sell'?'The lease transfer is complete. The unsold work is back in your collection.':location(old).name+' is under management. Watch the weekly statement for sales and fees.');
    (s.visited??={}).gallery=true;return 'Welcome to '+c.name+'.'
@@ -114,7 +136,7 @@ window.LifeBusiness=(()=>{
    const choice=choices(s).find(x=>x.id===id);if(!choice||choice.disabled)return 'Unavailable.';
    if(id==='rival'){const artist=names.findIndex((_,i)=>!s.roster.includes(i)&&i>=8);return sign(s,artist,choice.cost)?names[artist]+' joined you.':'Unavailable.'}
    if(choice.cost&&!spend(s,choice.title,choice.cost))return 'Not enough cash.';
-   if(id==='space')s.capacity++;
+   if(id==='space'){s.capacity++;s.expanded=true}
    if(id==='insurance')s.insured=!s.insured;
    if(id==='advertising')s.adsUntil=s.day+2;
    if(id.startsWith('staff-')){const n=+id.slice(-1);s.staff=s.staff.includes(n)?s.staff.filter(x=>x!==n):s.staff.concat(n)}
@@ -186,7 +208,7 @@ window.LifeBusiness=(()=>{
      else c.loyalty-=35;
      if(c.loyalty<40&&s.roster.length>2){
        s.roster=s.roster.filter(k=>k!==a);
-       for(const branch of [s,...Object.values(s.branches)])branch.wall=branch.wall.map(w=>w!=null&&W[w][2]===a?null:w);
+       for(const branch of [s,...Object.values(s.branches)])branch.wall=branch.wall.map(w=>w!=null&&!owned(s,w)&&W[w][2]===a?null:w);
        msg=names[a]+' signed with the rival. Their unsold work returned to the studio.';rep(s,-2);ensureSupply(s)
      }else msg=names[a]+' stayed for another show.';
    }else if(e.id==='celebrity'){
@@ -210,13 +232,13 @@ window.LifeBusiness=(()=>{
    s.pending=null;note(s,e.title,msg);return msg
  }
  function goals(s){
-   return [['Carry on the gallery','Sell an inherited painting.',s.saleBook.some(x=>[0,4].includes(x.work))],
+   return [['Carry on the gallery','Sell an inherited painting.',s.saleBook.some(x=>owned(s,x.work))],
     ['Settle in','Make a friend in town.',Object.values(s.social).some(q=>q.friendship>.32)],
-    ['More room','Rent a larger gallery.',s.capacity>2],['A second address','Open in Boston or Chicago.',s.regional],
+    ['More room','Rent a larger gallery.',s.expanded||s.capacity>(s.city==='haven'?3:2)],['A second address','Open in Boston or Chicago.',s.regional],
     ['A rising artist','Sell three originals by one artist.',Object.values(s.career).some(c=>c.sales>=3)],
     ['A familiar face on screen','Sell to Frankie Vale.',s.starSale],['Chelsea','Open on West 24th Street in New York.',s.premier],
     ['Art Basel','Win a premier booth.',s.basel],['Art Magazine','Make the Top Five at the weekly review with 78 reputation, 24 sales and 9 artists.',s.topFive]
    ].map(([title,detail,done])=>({title,detail,done:!!done}))
  }
- return {init,post,spend,book,available,sign,choices,act,cities:citiesView,move,sleep,event,resolve,goals,take,rate,weekly,proceeds,note,ensureSupply,offered,seasons};
+ return {inheritance,owned,roomRent,init,post,spend,book,available,sign,choices,act,cities:citiesView,move,sleep,event,resolve,goals,take,rate,weekly,proceeds,note,ensureSupply,offered,seasons};
 })();

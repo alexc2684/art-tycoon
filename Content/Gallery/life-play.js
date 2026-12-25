@@ -1,7 +1,7 @@
 'use strict';
 (function(h){
  const {app,by,icon,btn,esc,art,image,face,artistFace,panel,toast,hide,save,read,who,work,place,date,time,money,locationName,city,B,S}=h;
- const looks=['Pine & paprika','Midnight blue','Studio linen','Mulberry','Olive twill','Denim'];
+ const looks=['Ochre & denim','Midnight blue','Studio linen','Mulberry','Olive twill','Denim'];
  let draft={owner:'',name:'Harborlight',look:0};
  let last=performance.now(),lastWrite=0;
  const stamp='<span class="mark"></span>';
@@ -18,7 +18,7 @@
     ${old?btn('resume','Continue '+esc(old.name)+icon('arrow'),'primary')+btn('new','New story','textbtn'):btn('new','Come home '+icon('arrow',23),'primary')}
     ${old?`<small>Day ${old.day} · ${city(old.city)} · ${money(old.cash)}</small>`:''}</div>
     <div class="row landingFoot">${btn('slots','Saved galleries','textbtn')}${previous&&!window.artPack?'<a href="classic.html">Orchard Street saves</a>':btn('about','How to play','textbtn')}</div></div>
-    <div class="bayCover" aria-label="The inherited gallery on the harbor in Alder Cove" role="img" style="background-image:url('${art('alder-cover')}')"></div></section>`;
+    <div class="bayCover" aria-label="The inherited gallery on the harbor in Alder Cove" role="img" style="background-image:url('${art('cove-room')}')"></div></section>`;
  }
  function slots(){
   panel('On this device','Saved galleries',[1,2,3].map(i=>{
@@ -33,7 +33,7 @@
  function create(n){
   if(h.s)save();release();h.s=null;h.slot=+n;hide();
   draft={owner:'',name:'Harborlight',look:0};
-  app.innerHTML=`<section class="landing setup"><div class="bayCover" style="background-image:url('${art('alder-cover')}')"></div><div class="introPage">
+  app.innerHTML=`<section class="landing setup"><div class="bayCover" style="background-image:url('${art('cove-room')}')"></div><div class="introPage">
    ${btn('title',icon('back')+' Back','textbtn')}
    <div class="customize"><div class="micro red">A new chapter</div><h2>Back to Alder Cove</h2>
    <p>You hand in your office badge and take the last ferry home. In your coat pocket, an envelope from Grandma.</p>
@@ -45,13 +45,14 @@
  }
  function begin(){
   const s=h.s=B.init({schema:2,name:by('newGallery').value.trim()||'Harborlight',owner:by('newOwner').value.trim()||'Alex',
-   day:1,hour:8,season:0,city:'haven',cash:1250,rep:0,wall:[0,4,null,null,null],capacity:2,volumes:Array(96).fill(0),staff:[],roster:[0,1,2,3],items:[],saleBook:[],log:[],mail:[],visitors:[],social:{},decor:{wall:0,floor:0,lights:0},loft:{avatar:draft.look,furniture:{}},open:false,outing:'home',meeting:false,speed:1,guided:true,paused:false,visited:{home:true},learned:{},queue:[],notes:[],bookmarks:[],records:[],badges:[],lastFair:0,archived:[]});
+   day:1,hour:8,season:0,city:'haven',cash:1250,rep:0,...B.inheritance(),staff:[],roster:[0,1,2,3],items:[],saleBook:[],log:[],mail:[],visitors:[],social:{},decor:{wall:0,floor:0,lights:0},loft:{avatar:draft.look,furniture:{}},open:false,outing:null,meeting:false,speed:1,guided:true,paused:false,visited:{gallery:true},learned:{},queue:[],notes:[],bookmarks:[],records:[],badges:[],lastFair:0,archived:[]});
+  B.note(s,'Nia Brooks','Your grandmother saved me a seat at every opening. I’d love to see what you’ve hung. I’ll come by when you open the door.');
   mount();letter()
  }
  function letter(){
    const s=h.s;
-   panel('A letter from Grandma','Dear '+s.owner+',',`<div class="letterPage"><p>The key sticks. Lift the handle a little when you turn it.</p><p>I left you two paintings and ${money(1250)} in the till. Sell them, keep them, turn the place into a dance hall if you like.</p><p>Nia said she’d stop by. Give her time. She looks at a painting the way some people listen to a whole record.</p><p>Love,<br><em>Grandma</em></p></div>
-    ${btn('go:gallery','Go to the gallery '+icon('arrow'),'primary')}${btn('dismiss','Stay at the cottage','textbtn')}`,'small')
+   panel('A letter from Grandma','Dear '+s.owner+',',`<div class="letterPage"><p>I left the key under the blue pot. The handle still sticks a little.</p><p>The three pictures are yours. I hung them the way I liked them. Move them around until the room feels like yours.</p><p>There’s ${money(1250)} in the desk and a note from Nia. She’d like to visit.</p><p>Love,<br><em>Grandma</em></p></div>
+    ${btn('go:gallery','Look around '+icon('arrow'),'primary')}${btn('works','Arrange the paintings','textbtn')}`,'small')
  }
  function look(){
    panel('Wardrobe','Your look',`<div class="outfitGrid">${looks.map((n,i)=>btn('wear:'+i,portrait(i,70)+'<span>'+n+'</span>',i===h.s.loft.avatar?'selected':'' )).join('')}</div>`)
@@ -100,11 +101,11 @@
    by('localAction').innerHTML=btn(quick[0],icon(quick[2],17)+quick[1],gal&&!s.open?'locationAction hot':'locationAction')+(!gal?btn(at==='town'?'go:gallery':'go:town',icon('exit',17)+(at==='town'?'Gallery':'Leave'),'locationAction'):'');
    const contacts=choicesHere();
    const guide=!s.skip&&!s.saleBook.length&&gal&&s.open&&contacts.length?'Meet '+who(contacts[0]).name.split(' ')[0]:null;
-   by('bayTip').innerHTML=guide?btn(s.open&&contacts.length?'chat:'+contacts[0]:s.open?'neighbors':'door',guide+icon('arrow',15),'bayPill'):'';
-   const dock=[['map','town','Map'],['works','works','Art'],['neighbors','chat','Here'],['journal','journal','Journal'],['mail','mail','Mail'],['business','business','Manage'],['goals','goals','Goals'],[at==='home'?'sleep':'go:home',at==='home'?'sleep':'home',at==='home'?'Sleep':'Home']];
+   by('bayTip').innerHTML=guide?btn(s.open&&contacts.length?'chat:'+contacts[0]:s.open?'neighbors':'door',guide+icon('arrow',15),'bayPill'):gal&&!s.open?btn('works','Arrange paintings '+icon('works',16),'bayPill'):'';
+   const dock=[['map','town','Map'],['works','works','Hang art'],['neighbors','chat','Here'],['journal','journal','Journal'],['mail','mail','Mail'],['business','business','Manage'],['goals','goals','Goals'],[at==='home'?'sleep':'go:home',at==='home'?'sleep':'home',at==='home'?'Sleep':'Home']];
    by('bayDock').innerHTML=dock.map(([a,k,n])=>btn(a,icon(k,22)+`<span>${n}</span>${(a==='neighbors'&&contacts.length||a==='mail'&&s.mail.some(m=>!m.read))?'<i></i>':''}`,'bayTool')).join('');
    if(h.world)h.world.sync();else{
-     const view=by('paperView');view.style.backgroundImage=`url("${art(gal?'room':at==='fair'?'s4':'alder-cover')}")`;
+     const view=by('paperView');view.style.backgroundImage=`url("${art(at==='fair'?'s4':'cove-room')}")`;
      view.innerHTML=`<div class="paperInner"><h2>${esc(locationName())}</h2>${gal?`<div class="hangStrip">${s.wall.slice(0,s.capacity).map((id,i)=>btn('piece:'+i,id==null?icon('plus'):image(id),'')).join('')}</div>`:''}<div class="row">${contacts.map(i=>btn('chat:'+i,face(i,58)+who(i).name.split(' ')[0],'paperGuest')).join('')}</div>${!gal?btn(quick[0],quick[1],'primary'):''}</div>`
    }
  }

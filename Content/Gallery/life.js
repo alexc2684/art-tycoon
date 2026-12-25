@@ -27,13 +27,17 @@ window.Bay=(()=>{
  };
  const icon=(k,w=20)=>`<svg aria-hidden="true" class="ic" width="${w}" height="${w}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="${icons[k]||icons.arrow}"/></svg>`;
  const btn=(action,text,cls='bayBtn',disabled=false,attr='')=>`<button type="button" class="${cls}" data-act="${esc(action)}" ${disabled?'disabled':''} ${attr}>${text}</button>`;
- const art=id=>window.artPack?.[id]||'art/'+id+(['d','v'].includes(id[0])||id==='alder-cover'?'.png':'.jpg');
+ const art=id=>window.artPack?.[id]||'art/'+id+(['d','v'].includes(id[0])||id==='alder-cover'||id.startsWith('cove-')?'.png':'.jpg');
  const studies=new Map();
  function artwork(id){
   if(id<96)return art('w'+id);
   // Artists can send new monotypes after selling their complete catalogue.
   // Keep every new composition stable across travel, saves and offline play.
-  const w=D.catalog.works[id],key=id+'/'+w[2];if(studies.has(key))return studies.get(key);
+  const w=D.catalog.works[id];
+  if(w[0]==='Last Light')return art('cove-window');
+  if(w[0]==='Three Pears')return art('cove-fruit');
+  if(w[0]==='The Red Sail')return art('cove-boat');
+  const key=id+'/'+w[2];if(studies.has(key))return studies.get(key);
   const canvas=document.createElement('canvas');canvas.width=canvas.height=512;
   const ctx=canvas.getContext('2d');let seed=(id+1)*713+w[2]*125;
   const rand=()=>{seed=seed*16807%2147483647;return seed/2147483647};

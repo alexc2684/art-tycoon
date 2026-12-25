@@ -2,12 +2,12 @@
 
 [Play on the web](https://art-tycoon.vercel.app/) · [Orchard Street campaign](https://art-tycoon.vercel.app/classic.html)
 
-Come home to your grandmother’s gallery in a coastal New England town. You have $1,250 and two originals. Open the doors, notice where people linger and make a sale. The seasons change every 28 days. Stay by the harbor, move to Boston or Chicago, then open in New York. Keep a manager at any gallery you want to revisit.
+Come home to your grandmother’s gallery in a coastal New England town. You have $1,250 and three originals. Open the doors, notice where people linger and make a sale. The seasons change every 28 days. Stay by the harbor, move to Boston or Chicago, then open in New York. Keep a manager at any gallery you want to revisit.
 
 ## First day
 
 - Choose **Come home**, customize your look and open the envelope. Go to the gallery and open the door. Nia likes a quiet minute before you discuss the art. You can use the reply buttons throughout.
-- Choose **Offer** to discuss a price. A typed dollar offer opens a review screen. Only **Sell** settles your own deal. Choose **Art** to refill the wall. You keep the full price of the two inherited paintings. Check the gallery share on consigned work.
+- Choose **Offer** to discuss a price. A typed dollar offer opens a review screen. Only **Sell** settles your own deal. Use **Hang art** to move a work. Select one frame and then another to swap them or choose a replacement. You keep the full price of your three inherited works. Check the gallery share on consigned work.
 - Use WASD or tap a destination to walk. Drag to turn, press E to interact and R to recover. **Map** travels instantly. Try a coffee at Half Moon, shop for pears, visit a neighbor or meet four artists at the weekly fair. **Here** shows people nearby. **Journal** records what you learn.
 - A full day lasts about 17 minutes in active play. Conversations and building pause time. Tap the date or sleep at home to advance. Every seventh night brings bills. A framing shift on the map pays $620 if you need a cushion.
 - **Manage** covers advertising, insurance, assistants, renovations, artist support and city travel. Choose **Interior** in the gallery to move furniture. Keep a branch to pay a manager, or confirm selling the lease to recover cash. **Goals** tracks career milestones.
@@ -31,12 +31,14 @@ Set OPENAI_API_KEY or OPENAI_KEY_FILE only for the server process. The Mac app a
 
 ```sh
 npm run test:harbor
+node QA/cove.cjs "$GAME_URL"
+node QA/harbor-local.cjs "$GAME_URL"
 node QA/harbor-ui.cjs "$GAME_URL"
 node QA/harbor-dialogue.cjs "$GAME_URL"
 node QA/harbor-career.cjs "$GAME_URL"
 ```
 
-Set GAME_URL to the printed address. The three interface tests use Playwright WebKit and isolated saves. Set WEBKIT_PATH if needed. Add --live to the dialogue test to make real, billable model calls. Browser tests otherwise exercise written replies. The development [benchmark](benchmark/README.md) is independent of the game’s release checks.
+Set GAME_URL to the printed address. The interface tests use Playwright WebKit and isolated saves. Set WEBKIT_PATH if needed. Add --live to the dialogue test to make real, billable model calls. Browser tests otherwise exercise written replies. The development [benchmark](benchmark/README.md) is independent of the game’s release checks.
 
 ## Design and code
 

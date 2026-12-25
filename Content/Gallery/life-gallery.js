@@ -4,16 +4,34 @@
  const card=(a,text,sub,action,disabled=false)=>btn(action,`${a||''}<span class="grow"><b>${esc(text)}</b><small>${esc(sub)}</small></span>${icon('arrow',17)}`,'bayCard',disabled);
  const swatches={wall:[['Chalk','#f5e8d4'],['Sea glass','#adc8b6'],['Blush','#e9b1a1'],['Indigo','#7c8eab']],floor:[['Oak','#cc9460'],['Maple','#ffe0b9'],['Walnut','#7c4836'],['Slate','#7e9094']],lights:[['Daylight','#f1e5b7'],['Amber','#ffb658'],['Cool','#c0d7ee'],['Spotlight','#fffdf7']]};
  const tabs=(list,selected)=>`<div class="bayTabs">${list.map(([id,n])=>btn(id,n,id===selected?'selected':'')).join('')}</div>`;
+ let selectedSlot=null,selectionOwner=null;
+ function selection(s){
+   if(selectionOwner!==s.wall){selectionOwner=s.wall;selectedSlot=null}
+   if(selectedSlot!=null&&selectedSlot>=s.capacity)selectedSlot=null;
+ }
+ function visitorFocus(s){
+   for(const v of s.visitors||[])if(!s.wall.includes(v.focus)||v.focus==null){v.focus=S.focus(s,v.id);v.studied=false}
+ }
+ const origin=(s,id)=>(Array.isArray(s.inherited)?s.inherited:[0,4]).includes(id)||B.rate?.(s,id)===0?'Inherited original':'On consignment';
  function collection(){
-   const s=h.s;
-   panel('On view',s.name,`${tabs([['works','Wall'],['archive','Sold ('+s.saleBook.length+')'],['artists','Artists']],'works')}
-   <div class="displayWall">${s.wall.slice(0,s.capacity).map((id,k)=>btn('piece:'+k,id==null?`<span class="emptyArt">${icon('plus',32)}</span><b>Hang a work</b>`:`${image(id)}<b>${esc(work(id).name)}</b><small>${esc(work(id).artist)} · ${money(work(id).price)}</small>`,'bayTile')).join('')}</div>
-   ${s.capacity<5?btn('business','Expand to '+(s.capacity+1)+' works '+icon('arrow'),'listen'):''}
-   <h4>In storage · ${B.available(s).length}</h4>
-   <div class="bayGrid">${B.available(s).map(id=>btn('chooseSlot:'+id,`${image(id)}<b>${esc(work(id).name)}</b><small>${work(id).artist}</small>`,'bayTile')).join('')}</div>`,'wide')
+   const s=h.s;selection(s);
+   const available=B.available(s),selected=selectedSlot!=null&&selectedSlot<s.capacity?selectedSlot:null;
+   const slots=s.wall.slice(0,s.capacity).map((id,k)=>{
+    const w=id==null?null:work(id),active=selected===k;
+    return `<div class="hangSlot${active?' isSelected':''}${w?'':' isEmpty'}" role="listitem"><span class="hangNumber">${String(k+1).padStart(2,'0')}</span>${btn('select:'+k,`<span class="hangFrame">${w?image(id,'hangImage'):`<span class="hangEmpty">${icon('plus',24)}</span>`}</span>`,'hangSelect',false,`aria-label="Select wall ${k+1}${w?' · '+esc(w.name):' · empty'}" aria-pressed="${active}"`)}<span class="hangMeta"><b>${w?esc(w.name):'Empty wall'}</b><small>${active?'Selected':w?esc(w.artist):'Select to place'}</small></span>${w?btn('piece:'+k,'Details','hangDetails'):''}</div>`
+   }).join('');
+   const shelf=list=>list.map(id=>{const w=work(id);return btn(selected==null?'chooseSlot:'+id:'hang:'+selected+':'+id,`${image(id,'hangThumb')}<span class="hangMeta"><b>${esc(w.name)}</b><small>${esc(w.artist)} · ${origin(s,id)}</small></span>${selected==null?icon('arrow',16):'<span class="hangPlace">Hang</span>'}`,'hangWork',false,`aria-label="${selected==null?'Choose a wall for ':'Hang '}${esc(w.name)}"`)}).join('');
+   const own=available.filter(id=>B.owned(s,id)),loans=available.filter(id=>!B.owned(s,id));
+   panel('Collection','Hang a show',`${tabs([['works','Wall'],['archive','Sold ('+s.saleBook.length+')'],['artists','Artists']],'works')}<div class="hangEditor">
+    <div class="hangTop"><span>${selected==null?'On view':'Swap with another wall or pick a replacement'}</span><b>${s.wall.slice(0,s.capacity).filter(id=>id!=null).length} / ${s.capacity}</b></div>
+    <div class="hangWall" role="list" aria-label="Wall positions">${slots}</div>
+    <div class="hangActions">${selected!=null&&s.wall[selected]!=null?btn('unhang:'+selected,icon('swap',16)+' Unhang','hangGhost'):''}${s.capacity<5?btn('business','Expand to '+(s.capacity+1),'hangQuiet'):''}${btn('dismiss','Done','hangDone')}</div>
+    ${own.length?`<section class="hangSection"><h3>In storage</h3><div class="hangStorage">${shelf(own)}</div></section>`:''}
+    ${loans.length?`<details class="loanList" ${selected!=null?'open':''}><summary>Borrow from your artists · ${loans.length} works</summary><div class="hangStorage">${shelf(loans)}</div></details>`:''}
+   </div>`,'wide')
  }
  function piece(k){
-   const s=h.s,id=s.wall[k];
+   const s=h.s;selection(s);const id=s.wall[k];
    if(k>=s.capacity)return;
    if(id==null)return choose(k);
    const w=work(id);
@@ -21,25 +39,37 @@
      <div class="identity">${artistFace(w.a)}<h3>${esc(w.artist)}</h3></div><p>${artists[w.a].bio}</p>
      ${row('Asking price',money(w.price))}${row('Your share',money(B.take(s,id,w.price)))}
      ${btn('choose:'+k,'Change work '+icon('works'),'primary')}
+     ${btn('unhang:'+k,'Unhang','textbtn')}
      ${s.visitors.length&&place()==='gallery'?btn('showTo:'+id,'Show a visitor '+icon('chat'),'listen'):''}</div></div>
      ${btn('works',icon('back')+' Collection','textbtn')}`,'wide')
  }
  function choose(k){
-   const s=h.s;B.ensureSupply(s);
+   const s=h.s;selection(s);selectedSlot=k;B.ensureSupply(s);
    const ids=[...B.available(s),...s.wall.filter(id=>id!=null&&id!==s.wall[k])];
    panel(s.name,'Choose a work',`<div class="bayGrid">${ids.map(id=>btn('hang:'+k+':'+id,`${image(id)}<b>${esc(work(id).name)}</b><small>${work(id).artist} · ${money(work(id).price)}</small>${s.wall.includes(id)?'<small>Swap with wall '+(s.wall.indexOf(id)+1)+'</small>':''}`,'bayTile')).join('')}</div>
     ${!ids.length?btn('fair','Meet more artists','primary'):''}${btn('works',icon('back')+' Collection','textbtn')}`,'wide')
  }
  function chooseSlot(id){
-    const s=h.s;panel(work(id).name,'Where should it hang?',`<div class="displayWall">${s.wall.slice(0,s.capacity).map((w,i)=>btn('hang:'+i+':'+id,(w==null?'<span class="emptyArt">+</span>':image(w))+'<b>Wall '+(i+1)+'</b>','bayTile')).join('')}</div>${btn('works','Back','textbtn')}`)
+    const s=h.s;selection(s);panel(work(id).name,'Where should it hang?',`<div class="displayWall">${s.wall.slice(0,s.capacity).map((w,i)=>btn('hang:'+i+':'+id,(w==null?'<span class="emptyArt">+</span>':image(w))+'<b>Wall '+(i+1)+'</b>','bayTile')).join('')}</div>${btn('works','Back','textbtn')}`)
  }
+  function select(k){
+   const s=h.s;selection(s);if(!Number.isInteger(k)||k<0||k>=s.capacity)return;
+   if(selectedSlot==null){selectedSlot=k;collection();return}
+   if(selectedSlot===k){selectedSlot=null;collection();return}
+   const from=selectedSlot,to=k;[s.wall[from],s.wall[to]]=[s.wall[to],s.wall[from]];selectedSlot=to;visitorFocus(s);h.world?.sync();collection();
+  }
+  function unhang(k){
+   const s=h.s;selection(s);if(!Number.isInteger(k)||k<0||k>=s.capacity||s.wall[k]==null)return;
+   const title=work(s.wall[k]).name;s.wall[k]=null;selectedSlot=k;visitorFocus(s);
+   if(document.querySelector('.hangEditor')){h.world?.sync();collection()}else hide();toast(title+' moved to storage.');
+  }
  function hang(k,id){
-   const s=h.s;
+   const s=h.s;selection(s);
    if(k<0||k>=s.capacity||!Number.isInteger(k)||!B.offered(s,id)||!s.wall.includes(id)&&!B.available(s).includes(id))return;
    const old=s.wall[k],other=s.wall.indexOf(id);
    if(other>=0)s.wall[other]=old;s.wall[k]=id;
-   for(const v of s.visitors)if(!s.wall.includes(v.focus)||v.focus==null){v.focus=S.focus(s,v.id);v.studied=false}
-   hide();toast(work(id).name+' is on view.')
+   selectedSlot=k;visitorFocus(s);
+   if(document.querySelector('.hangEditor')){h.world?.sync();collection()}else hide();toast(work(id).name+' is on view.')
  }
  function archive(){
    const s=h.s;panel('Sales','Sold originals',`${tabs([['works','Wall'],['archive','Sold ('+s.saleBook.length+')'],['artists','Artists']],'archive')}
@@ -78,7 +108,7 @@
  function route(id){
    const s=h.s,c=B.cities(s).find(x=>x.id===id);
    if(!c?.unlocked||id===s.city)return;
-   const n=city(s.city),rent=B.cities(s).find(x=>x.id===s.city).rent+300+130*(s.capacity-2);
+   const n=city(s.city),rent=B.cities(s).find(x=>x.id===s.city).rent+300+B.roomRent(s.city,s.capacity);
    panel('New address',c.name,`${row(c.owned?'Travel':'Opening cost',c.owned?'Free':money(c.cost))}${row('Local rent',money(c.rent)+' / week')}
     ${c.owned?btn('moveCity:'+id+':visit','Visit '+c.name+' '+icon('arrow'),'primary')+btn('sellBranch:'+id,'Sell this lease · '+money(B.proceeds(s,id)),'textbtn'):
      `<h4>What happens to ${n}?</h4>${card('','Keep it with a manager',money(rent)+' per week including rent · automatic sales','moveCity:'+id+':keep')}
@@ -112,7 +142,7 @@
    hide();if(s.pending)return event();
    toast(date()+(s.cash!==before?' · '+money(s.cash-before):''))
  }
- h.register({works:collection,piece:k=>piece(+k),choose:k=>choose(+k),chooseSlot:id=>chooseSlot(+id),hang:(k,id)=>hang(+k,+id),ledger,archive,business,shop,travel,route,goals,sleep:()=>sleep(false),night:()=>sleep(true),wake,moveCity,
+ h.register({works:()=>{selectedSlot=null;collection()},piece:k=>piece(+k),select:k=>select(+k),choose:k=>choose(+k),chooseSlot:id=>chooseSlot(+id),hang:(k,id)=>hang(+k,+id),unhang:k=>unhang(+k),ledger,archive,business,shop,travel,route,goals,sleep:()=>sleep(false),night:()=>sleep(true),wake,moveCity,
  sellBranch:id=>panel('Managed gallery','Sell the lease in '+city(id)+'?',`<p>Unsold paintings return to storage. You keep your current gallery.</p>${btn('closeBranch:'+id,'Sell for '+money(B.proceeds(h.s,id)),'primary')}${btn('route:'+id,'Go back','textbtn')}`,'small'),
  closeBranch:id=>{const msg=B.move(h.s,id,'sell');travel();toast(msg)},
  sellLease:id=>panel('Move to '+city(id),'Sell the lease in '+city(h.s.city)+'?',`<p>Unsold paintings return to storage. The room and furnishings are released.</p>${btn('moveCity:'+id+':sell','Sell for '+money(B.proceeds(h.s))+' and move','primary')}${btn('route:'+id,'Go back','textbtn')}`,'small'),

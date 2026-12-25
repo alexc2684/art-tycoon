@@ -212,7 +212,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
             await act('new'); await act('begin'); await act('go:gallery'); await act('door');
             await act('chat:0'); const first = Bay.lastModel;
             await say('space'); await say('art'); await say('proof');
-            await act('price:0'); await act('makeOffer:0'); const bid = Bay.lastModel;
+            await act('price:96'); await act('makeOffer:96'); const bid = Bay.lastModel;
             await act('acceptBid'); await act('sell');
             if (!Bay.world || Bay.s.saleBook.length !== 1 || Bay.s.wall[0] !== null) throw Error('Sale failed');
             return [first,bid,Bay.s.saleBook[0].price,Bay.s.cash,!!Bay.read(1)].join(' / ');

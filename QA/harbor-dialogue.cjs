@@ -18,9 +18,9 @@ try{
  const shot=async name=>{await page.waitForTimeout(330);await page.screenshot({path:'QA/proofs/harbor/'+name+'.png'})};
  await page.goto(url);await act('new');await act('begin');await act('go:gallery');await act('door');await act('chat:0');await record();
  await say('space');await record();await say('art');await record();await say('proof');await record();
- await act('price:0');await act('makeOffer:0');await record();await shot('negotiation');await act('acceptBid');await record();await act('sell');await shot('first-sale');
- assert.deepEqual(await page.evaluate(()=>[Bay.s.volumes[0],Bay.s.wall[0],Bay.s.saleBook.length,Bay.s.social[0].memory.purchases.length]),[1,null,1,1]);
- await act('works');await act('piece:0');await page.locator('[data-act^="hang:0:"]').first().click();assert(await page.evaluate(()=>Bay.s.wall[0]!==null));
+ await act('price:96');await act('makeOffer:96');await record();await shot('negotiation');await act('acceptBid');await record();await act('sell');await shot('first-sale');
+ assert.deepEqual(await page.evaluate(()=>[Bay.s.volumes[96],Bay.s.wall[0],Bay.s.saleBook.length,Bay.s.social[0].memory.purchases.length]),[1,null,1,1]);
+ await act('works');await act('select:0');await act('hang:0:2');await act('dismiss');assert(await page.evaluate(()=>Bay.s.wall[0]!==null));
  await act('map');await act('go:cafe');await act('counter');await act('order');await act('chat:25');await record();
  await act('say:1');await record();await shot('owen');await say('follow');await record();await act('dismiss');
  await act('map');await act('go:fair');await act('attend');await act('fairboard');await act('meet:4');await act('askArtist:4');await act('pitchArtist:4:0');assert(await page.evaluate(()=>Bay.s.roster.includes(4)));

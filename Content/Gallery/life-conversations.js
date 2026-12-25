@@ -105,6 +105,9 @@
    if(d.intent==='consider')return 'I’d like to think it over before I commit.';
    if(d.fit&&w!=null){
      if(q.interest[w]>=.45&&!who(id).likes.includes(work(w).a))return 'I didn’t expect to like it this much. The studio visit made a difference.';
+     if(title==='Last Light')return 'That one lit window makes me wonder who’s still up in the cottage.';
+     if(title==='Three Pears')return 'I like the purple in the shadows. I wouldn’t have thought to put it next to that yellow.';
+     if(title==='The Red Sail')return 'I like how the sail catches the wind. You can almost feel the boat tip.';
      if(w>=96)return 'I’d like to take a closer look at '+title+'.';
      return [
        'I keep going back to those windows. Each one looks like a different evening.',
@@ -251,6 +254,7 @@
     social?'Keep to this conversation. No new topic.':'',
     a==='art'?'You '+(d.fit?'like':'do not usually collect')+' this artist.':'',
     talkingMoney?(d.intent==='counter'?'Make this exact bid.':'Agree to this exact price.'):'',
+    at&&w>=96?'The work under discussion is '+work(w).name+' by '+work(w).artist+' ('+work(w).medium+').':'',
     ...raw.facts
    ].filter(Boolean).join(' ').slice(0,890);
    const history=q.currentTurns?before.history.slice(-Math.min(5,q.currentTurns)):[];

@@ -11,6 +11,7 @@ const fonts=read('game.css').replace('url(art/neighbors.png)',()=>'url('+pack.ne
 delete pack.neighbors;
 const copyright=read('THREE-LICENSE.txt')+'\n'+['fraunces','dm-sans'].map(n=>read(`art/${n}-LICENSE.txt`)).join('\n');
 let page=read('index.html')
+ .replace('<link rel="stylesheet" href="hanging.css">',()=>`<style>${read('hanging.css')}</style>`)
  .replace('<link rel="stylesheet" href="life.css">',()=>`<style>${read('life.css')}</style>`)
  .replace(/<link rel="manifest"[^>]*>/g,'')
  .replace('href="touch-icon.png"',()=>'href="'+uri('touch-icon.png','image/png')+'"')

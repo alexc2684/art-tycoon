@@ -66,3 +66,25 @@ const supply=openState(L,{cash:100000,roster:[0,1,2,3],wall:[null,null,null,null
 
 const long=openState(L,{cash:100000,rep:40,roster:[0,1,2,3,4,5],wall:[0,4,2,3,6]}); advance(L,long,114); assert.ok(long.day>112); assert.ok(long.log.length>15); assert.ok(long.season>=0&&long.season<=3); assert.ok(long.cash<100000);
 console.log('life-business VM QA passed: state, billing, sales, branches, staff, incidents, progression, supply, rehydration, and >112-day stability');
+
+// The three family works are held outright. The printmaker need not sign with
+// us to sell the inherited print, and old IDs must never collide with a study.
+const estate=openState(L,{...L.inheritance(),schema:2});
+assert.deepEqual([...estate.wall.slice(0,3)],[96,97,98]);
+assert.equal(estate.capacity,3);assert.equal(L.weekly(estate),350);
+for(const w of estate.inherited){
+ assert.equal(L.available(estate).includes(w),false);
+ assert(L.book(estate,'Family sale',w,c.BayData.catalog.works[w][1]));
+ assert.equal(estate.saleBook.at(-1).share,0);
+ assert(!L.book(estate,'Duplicate sale',w,300));
+}
+assert.equal(L.rate(estate,0),50);
+const prior=openState(L,{schema:2,day:8,extra:[['Ink',2600,1,'Monotype']],volumes:Array(97).fill(0),wall:[0,96,null,null,null]});
+assert.deepEqual([...prior.wall.slice(0,3)],[0,96,97]);
+assert.equal(c.BayData.catalog.works[96][0],'Ink');assert.equal(c.BayData.catalog.works[97][0],'The Red Sail');
+assert.equal(L.rate(prior,96),50);assert.equal(L.rate(prior,0),0);assert.equal(L.rate(prior,97),0);
+L.init(prior);assert.equal(prior.extra.length,2);
+const pristine=openState(L,{schema:2,day:1,social:{11:{met:true,days:{}}}});
+assert.deepEqual([...pristine.wall.slice(0,3)],[96,97,98]);
+assert.equal(pristine.social[11].met,true);
+console.log('PASS three wall inheritance, full proceeds, duplicate prevention and earlier-save migration');

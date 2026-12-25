@@ -1,0 +1,47 @@
+/* Hang a show editor. Kept separate so the live room and the visitor view stay untouched. */
+.hangEditor{color:var(--ink);font-family:DM,Arial,sans-serif}
+.hangTop,.hangSectionHead,.hangActions{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.hangTop{border-bottom:1px solid var(--line);padding:0 0 12px;color:var(--muted);font:700 12px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase}
+.hangTop b{color:var(--ink);font:700 14px DM,Arial;letter-spacing:0}
+.hangWall{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:16px 0 10px}
+.hangSlot{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto 1fr;gap:8px 10px;position:relative;min-width:0;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--paper2);color:var(--ink);text-align:left;transition:border-color .15s,box-shadow .15s,transform .15s}
+.hangSlot:hover{border-color:var(--hot);transform:translateY(-1px)}
+.hangSlot.isSelected{border:2px solid var(--hot);padding:9px;box-shadow:0 0 0 3px #ec552e24;background:#fff8ed}
+.hangNumber{grid-column:1;grid-row:1;color:var(--muted);font:700 11px var(--mono);letter-spacing:.08em}
+.hangSelect{grid-column:1/3;grid-row:2;display:block;min-width:0;padding:0;border:0;background:transparent;color:inherit;text-align:left}
+.hangFrame{grid-column:1/3;grid-row:2;display:block;min-width:0;aspect-ratio:1.22;overflow:hidden;background:#e8dac6;box-shadow:inset 0 0 0 7px #2b2922,inset 0 0 0 10px #ba8b5c}
+.hangImage{display:block;width:100%;height:100%;object-fit:cover}
+.hangEmpty{display:grid;place-items:center;width:100%;height:100%;color:var(--muted);background:#eee2d0;border:1px dashed #9f907e}
+.hangMeta{grid-column:1/3;grid-row:3;display:block;min-width:0}
+.hangMeta b{display:block;overflow:hidden;font:650 16px/1.12 var(--serif);letter-spacing:-.025em;text-overflow:ellipsis;white-space:nowrap}
+.hangMeta small{display:block;margin-top:4px;overflow:hidden;color:var(--muted);font:500 12px/1.2 DM,Arial;text-overflow:ellipsis;white-space:nowrap}
+.hangDetails{grid-column:1/3;grid-row:4;justify-self:start;padding:0;border:0;background:transparent;color:var(--muted);font:650 12px DM,Arial;text-decoration:underline;text-underline-offset:3px}
+.hangDetails:hover{color:var(--red)}
+.hangActions{justify-content:flex-start;flex-wrap:wrap;border-bottom:1px solid var(--line);padding:2px 0 14px}
+.hangActions button{min-height:36px;padding:8px 12px;border-radius:5px;font:650 13px DM,Arial}
+.hangGhost{border:1px solid var(--line);background:transparent;color:var(--ink)}
+.hangQuiet{border:1px solid var(--line);background:var(--paper2);color:var(--ink)}
+.hangGhost:hover,.hangQuiet:hover{background:var(--ink);color:var(--paper)}
+.hangSection{padding-top:17px}
+.hangSectionHead{margin-bottom:9px}
+.hangSectionHead h3{margin:0;font:650 21px/1 var(--serif);letter-spacing:-.025em}
+.hangSectionHead span{color:var(--muted);font:600 12px var(--mono);letter-spacing:.04em}
+.hangStorage{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.hangWork{display:grid;grid-template-columns:56px 1fr auto;align-items:center;gap:10px;min-width:0;padding:8px;border:1px solid var(--line);border-radius:7px;background:var(--paper2);color:var(--ink);text-align:left}
+.hangWork:hover{border-color:var(--hot);background:#fff8ed}
+.hangThumb{width:56px;height:56px;object-fit:cover;box-shadow:0 2px 5px #21160f21}
+.hangWork .hangMeta{grid-column:auto;grid-row:auto}
+.hangWork .hangMeta b{font-size:15px}
+.hangWork .hangMeta small{font-size:11px}
+.hangPlace{padding:4px 6px;border-radius:4px;background:var(--ink);color:var(--paper);font:700 11px DM,Arial}
+.hangEmptyState{grid-column:1/-1;margin:0;padding:19px 0;color:var(--muted);font:500 14px DM,Arial}
+@media(max-width:670px){
+ .hangWall{gap:7px}.hangSlot{padding:7px;gap:6px}.hangSlot.isSelected{padding:6px}.hangFrame{box-shadow:inset 0 0 0 4px #2b2922,inset 0 0 0 6px #ba8b5c}.hangMeta b{font-size:14px}.hangMeta small{font-size:11px}.hangStorage{grid-template-columns:1fr}.hangWork{grid-template-columns:52px 1fr auto}.hangThumb{width:52px;height:52px}
+}
+
+.coveStudio .galleryGuests button{border-radius:6px;padding:10px 13px;background:var(--paper);color:var(--ink);font-weight:650;min-height:38px}
+.hangFrame{aspect-ratio:1}.hangImage{object-fit:contain}
+.hangActions .hangDone,.hangActions .hangDone:hover{margin-left:auto;background:var(--ink);color:var(--paper);padding-inline:22px}
+.loanList summary{font-weight:650;cursor:pointer;padding:18px 0 10px}
+.hangStorage{padding:6px 0 14px}.hangTop span{text-transform:none;letter-spacing:0;font:650 14px DM,Arial}
+@media(max-width:500px){.hangTop span{font-size:12px}.hangActions{gap:6px}.hangActions button,.hangActions .hangDone{padding:7px}.hangFrame{aspect-ratio:1}.hangWork{padding:6px}.hangWall{gap:5px}.hangSlot{padding:5px}.hangSlot.isSelected{padding:4px}.hangMeta b{font-size:12px}}

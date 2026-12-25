@@ -4,6 +4,7 @@ import {shopRoom} from './shops.js';
 import {coastRoom} from './coast.js';
 import {cottageRoom} from './cottages.js';
 import {person} from './person.js';
+import {covePerson} from './cove-folk.js';
 import {FloorMap} from './path.js';
 import {furniture} from './furniture.js';
 
@@ -129,7 +130,7 @@ export function mount(el,api){
  };
  const observer=new ResizeObserver(updateSize);observer.observe(el);updateSize();
  function addActor(role,id,x,z,heading){
-   const unit=person(role,id);
+   const unit=api.harbor?covePerson(role,id):person(role,id);
    unit.root.position.set(x,0,z);unit.root.rotation.y=heading;
    shadow(unit.root,0,0,1.16,.84,.66,.026);scene.add(unit.root);
    unit.role=role;unit.id=id;unit.key=toSlot(role,id);unit.trail=[];unit.wait=0;unit.goal=null;
