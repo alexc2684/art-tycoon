@@ -11,7 +11,11 @@ const fonts=read('game.css').replace('url(art/neighbors.png)',()=>'url('+pack.ne
 delete pack.neighbors;
 const copyright=read('THREE-LICENSE.txt')+'\n'+['fraunces','dm-sans'].map(n=>read(`art/${n}-LICENSE.txt`)).join('\n');
 let page=read('index.html')
+ .replace('<link rel="stylesheet" href="life.css">',()=>`<style>${read('life.css')}</style>`)
  .replace(/<link rel="manifest"[^>]*>/g,'')
  .replace('href="touch-icon.png"',()=>'href="'+uri('touch-icon.png','image/png')+'"')
- .replace('<link rel="stylesheet" href="game.css">',()=>`<style>${fonts}</style>\n<!-- ${copyright} -->`).replace('<body>',()=>`<body><script>window.artSong=${JSON.stringify(uri("art/score.mp3","audio/mpeg"))};window.artPack=${JSON.stringify(pack)}</script>`).replace(/<script src="(.*?)"><\/script>/g,(_,src)=>`<script>\n${read(src)}\n</script>`);
+ .replace('<link rel="stylesheet" href="game.css">',()=>`<style>${fonts}</style>\n<!-- ${copyright} -->`)
+ .replace(/<body\b[^>]*>/,tag=>`${tag}<script>window.artSong=${JSON.stringify(uri("art/score.mp3","audio/mpeg"))};window.artPack=${JSON.stringify(pack)}</script>`)
+ .replace(/<script src="(.*?)"><\/script>/g,(_,src)=>`<script>\n${read(src)}\n</script>`);
+if(!page.includes('window.artPack=')||!page.includes('window.BayData='))throw Error('Missing offline data');
 fs.writeFileSync('Art Tycoon.html',page);console.log('Packed assets',Object.keys(pack).length);

@@ -5,7 +5,7 @@ require('fs').mkdirSync('QA/proofs',{recursive:true});const {chromium}=require('
  try{
  const p=await b.newPage({viewport:{width:1440,height:900}});p.setDefaultTimeout(9000);
  p.on('pageerror',err=>console.log("error",err));p.on('console',msg=>{if(msg.type()==='error')console.log(msg.text())});
- await p.goto('file://'+path.resolve(process.argv[2]||'Content/Gallery/index.html'));await p.evaluate(()=>document.fonts.ready);
+ await p.goto('file://'+path.resolve(process.argv[2]||'Content/Gallery/classic.html'));await p.evaluate(()=>document.fonts.ready);
  const pic=async name=>{await p.waitForTimeout(300);await p.screenshot({path:'QA/proofs/'+name+'.png',fullPage:true})};
  const click=async name=>p.locator(`[data-act="${name}"]`).first().click();
  const assertNoNotes=async()=>{if(await p.locator('.myNotes').count())throw new Error('My notes control is present');if(await p.locator('textarea[data-note]').count())throw new Error('My notes field is present');const text=await p.locator('body').innerText();if(/My notes|What did you notice\?|Keep your own notes|notebook/i.test(text))throw new Error('My notes copy is present');};

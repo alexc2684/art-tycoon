@@ -60,8 +60,13 @@ function build(part,fn){
  for(const o of bits)o.dispose();
 }
 const prefabs=new Map();
+function generatedGuest(id){
+ const n=Math.max(0,id-28),pick=(size,step,offset=0)=>(n*step+offset)%size;
+ return [pick(8,5,1),pick(10,3,2),pick(8,5,4),pick(15,7,3),pick(5,2,1),pick(6,5,2),n%7===0];
+}
 function mannequin(role,id){
- const isHost=role==='host',who=(isHost?hosts:role==='artist'?makers:role==='staff'?[hosts[3],clients[3]]:clients)[id];
+ const isHost=role==='host',roster=isHost?hosts:role==='artist'?makers:role==='staff'?[hosts[3],clients[3]]:clients;
+ const who=roster[id]||generatedGuest(id);
  const [face,cut,hair,outer,bot,acc,glasses]=who;
  const skin=skinColors[face],lock=hairColors[hair],shell=coats[outer],pants=cloth[bot],accent=trim[acc];
  const slim=[2,3,4,7].includes(cut),long=slim&&cut!==4,beard=([3,5,11,22,27].includes(id)&&role==='guest')||(role==='artist'&&[11,15,21].includes(id))||(role==='staff'&&id===1);

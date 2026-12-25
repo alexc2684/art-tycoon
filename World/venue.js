@@ -133,6 +133,7 @@ export function shadow(p,x,z,w,d,opacity=.57,y=.013){
 }
 const maps=new Map();
 function artTexture(src,id){
+ if(id>=96)id=src;
  if(!maps.has(id)){
   const image=new Image(),t=new T.Texture(image);
   t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;
@@ -236,6 +237,7 @@ export function venue(renderer,api){
  const glass=new T.MeshStandardMaterial({color:0x9dcdd7,roughness:.29,metalness:.18,opacity:.115,transparent:true,depthWrite:false,side:T.DoubleSide});
  const pale=material(0xc3b8a4),wainscot=material(0x494743),wood=material(0x865033);
  const floor=plane(main,oakMat,0,0,0,18,14,0,-PI/2);
+ const wallPalette=[0xf3e4cf,0xd8c5a7,0xc7d8d0,0xb8c8d7],floorPalette=[0x875536,0x6b4b35,0x9a7654,0x4b5960];
  // The long shadows of the storefront glazing fall across the oak at dusk.
  const lightPrint=texture(1536,1024,(ctx,w,h)=>{
    ctx.fillStyle='#1c1d260f';ctx.fillRect(0,0,w,h);
@@ -344,7 +346,7 @@ export function venue(renderer,api){
  for(let y of [3.91,5.49])box(frontObjects,teal,0,y,7.2,18.55,.115,.46);
  box(frontObjects,gold,0,4.034,7.28,18,.025,.02);
  lettering(frontObjects,0,4.7,7.282,10,1.2,api.name,{back:null,logo:true,size:1.25});
- lettering(frontObjects,0,3.62,6.787,2.32,.66,'18 ORCHARD ST',{back:null,angle:PI,size:.64,type:'Arial'});
+ lettering(frontObjects,0,3.62,6.787,2.32,.66,api.harbor?'ALDER COVE':'18 ORCHARD ST',{back:null,angle:PI,size:api.harbor?.58:.64,type:'Arial'});
  const doors=[];
  for(const sign of [-1,1]){
   const gate=group(front,sign*.544,0,7.13);
@@ -374,6 +376,11 @@ export function venue(renderer,api){
  box(desk,steel,-.53,1.39,.04,.76,.50,.046,0,-.13);
  box(desk,steel,-.53,1.154,-.12,.71,.056,.41);
  lettering(desk,-.53,1.39,.104,.672,.33,'MAIL',{type:'Arial',back:'#f0e6ca',color:'#192e2d',size:.7});
+ const chair=group(fixtures,-3.9,0,3.94,PI);
+ box(chair,wood,0,.68,0,1.05,.11,.92);box(chair,wood,0,1.28,-.38,1.05,1.16,.11);
+ for(const dx of [-.4,.4])for(const dz of [-.34,.34])box(chair,steel,dx,.32,dz,.07,.64,.07);
+ const mailbox=group(fixtures,-6.4,0,4.95,PI);
+ box(mailbox,teal,0,.76,0,.74,.86,.52);box(mailbox,brass,0,1.22,.27,.48,.045,.025);box(mailbox,brass,0,.71,.275,.08,.08,.035);
  const table=group(fixtures,5.8,0,4.72,PI);
  box(table,wood,0,.83,0,2.42,.086,1.01);
  for(let s of [-1,1])for(let k of [-1,1])box(table,steel,1.05*s,.41,k*.389,.076,.82,.075);
@@ -385,7 +392,7 @@ export function venue(renderer,api){
  shadow(main,-5.6,3.94,4.43,2.4,.57);shadow(main,5.8,4.72,4.33,2.26,.4);
  const placard=group(streetRoot,-6.4,0,10.45,PI);
  box(placard,wood,0,.68,0,1,1.25,.16);
- lettering(placard,0,.7,.099,.94,1.1,'FAIR',{back:'#e64f26',size:.87,sub:'NYC   /   01'});
+ lettering(placard,0,.7,.099,.94,1.1,'FAIR',{back:'#e64f26',size:.87,sub:api.harbor?'ALDER COVE':'NYC   /   01'});
  box(placard,ink,0,.08,0,1.13,.16,.43);
  // Two small businesses make the gallery edge feel like a real block: the
  // left cafe and right grocer face the walkable sidewalk at z=7.4.
@@ -457,7 +464,7 @@ export function venue(renderer,api){
  for(let s of [-1,1]){
    box(fairFixed,gold,2.38*s,.017,1,.027,.009,11.5);
    const table=furniture(2);table.position.set(7.67*s,0,2.42);table.rotation.y=-s*PI/2;fairFixed.add(table);
-   lettering(fairFixed,s*8.28,3.37,2.42,1.36,2.07,'NYC',{sub:'ART FAIR',back:s===1?'#163c33':'#c44525',angle:PI/2*(-s),size:.75});
+   lettering(fairFixed,s*8.28,3.37,2.42,1.36,2.07,api.harbor?'ALDER':'NYC',{sub:'ART FAIR',back:s===1?'#163c33':'#c44525',angle:PI/2*(-s),size:.75});
    shadow(fair,7.67*s,2.42,2.16,4)
  }
  for(let i=-2;i<=2;i++)box(fairFixed,steel,i*3.89,3.953,-4.013,.19,.058,2.3);
@@ -472,10 +479,15 @@ export function venue(renderer,api){
      }else mesh(fairFixed,new T.ConeGeometry(.23,.36,3),[clay,0xf2bf57,teal,0x4777a8][n%4],x,y-.185,row,PI/2,0,PI);
    }
  }
- lettering(fairFixed,0,3.12,6.69,2.08,.44,'EXIT  ·  ORCHARD ST',{back:'#b74325',type:'Arial',angle:PI,size:.77});
+ lettering(fairFixed,0,3.12,6.69,2.08,.44,api.harbor?'EXIT  ·  ALDER COVE':'EXIT  ·  ORCHARD ST',{back:'#b74325',type:'Arial',angle:PI,size:.77});
  collapse(roof);collapse(architecture);collapse(frontObjects);collapse(facade);collapse(fixtures);collapse(fairFixed);
- let lastFair='',lastName='',brand,banner,entry=0,currentFair=false;
+ let lastFair='',lastName='',brand,banner,entry=0,currentFair=false,outing=false,lastState=null;
+ function applyDecor(s){
+  const d=s.decor||{},wi=Math.max(0,Math.min(3,Number(d.wall)||0)),fi=Math.max(0,Math.min(3,Number(d.floor)||0)),li=Math.max(0,Math.min(3,Number(d.lights)||0));
+  plasterMat.color.set(wallPalette[wi]);oakMat.color.set(floorPalette[fi]);sun.intensity=(s.hour>=19||s.hour<7)?.42+[0,.12,.24,.38][li]:3.2+[0,.25,.55,.85][li];
+ }
  function sync(s){
+  lastState=s;applyDecor(s);
   currentFair=!!s.meeting;
   main.visible=!currentFair;fair.visible=currentFair;
   openSign.visible=s.open;shutSign.visible=!s.open;
@@ -508,14 +520,22 @@ export function venue(renderer,api){
   }
  }
  function visible(plan){
-   roof.visible=!plan;front.visible=!plan;facade.visible=!plan;streetRoot.visible=!plan;
-   scene.background.set(plan?0x243b38:sky);
-   sun.intensity=plan?1.36:4.12;
+   roof.visible=!plan&&!outing;front.visible=!plan&&!outing;facade.visible=!plan&&!outing;streetRoot.visible=!plan&&!outing;
+  const night=Number.isFinite(lastState?.hour)&&(lastState.hour>=19||lastState.hour<7);
+  scene.background.set(plan?0x243b38:night?(api.harbor?0x132a31:0x28384b):sky);
+  sun.intensity=plan?1.36:night?.52:4.12;
+   if(api.harbor&&lastState&&!plan){applyDecor(lastState);if(outing&&!night)scene.background.set(0xadd9e3)}
+ }
+ function setOuting(active,kind){
+  const show=!!active&&kind==='town';
+  outing=show;
+  architecture.visible=!show;roof.visible=!show;front.visible=!show;facade.visible=!show;streetRoot.visible=!show;
+  main.visible=!show&&!currentFair;fair.visible=currentFair&&!show;
  }
  function update(time,dt,insideDoor){
    town.update(time);
    entry=T.MathUtils.damp(entry,insideDoor&&!currentFair?1:0,7,dt);
    doors.forEach((d,i)=>d.position.x=(i?1:-1)*(.544+1.044*entry))
  }
- return {scene,frames,sync,visible,update,booths,fixtures,front,streetRoot,main,fair,sun,env};
+ return {scene,frames,sync,visible,update,setOuting,booths,fixtures,architecture,roof,front,streetRoot,facade,main,fair,sun,env};
 }

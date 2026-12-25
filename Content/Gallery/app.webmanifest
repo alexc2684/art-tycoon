@@ -1,7 +1,7 @@
 {
  "name":"Art Tycoon",
  "short_name":"Art Tycoon",
- "description":"Build and run your own art gallery on the Lower East Side.",
+ "description":"Inherit a coastal gallery and build a life in Alder Cove.",
  "display":"standalone",
  "start_url":"./",
  "scope":"./",

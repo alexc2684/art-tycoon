@@ -6,7 +6,7 @@ const browser=await chromium.launch({channel:'chrome',headless:true});const p=aw
 p.on('pageerror',e=>errors.push(e.message));
 try{
  const click=k=>p.locator(`[data-act="${k}"]`).first().click(),room=k=>p.locator(`[data-room="${k}"]`).first().click(),esc=()=>p.keyboard.press('Escape');
- await p.goto(process.argv[2]||'file://'+path.resolve('Content/Gallery/index.html'));
+ await p.goto(process.argv[2]||'file://'+path.resolve('Content/Gallery/classic.html'));
  await p.evaluate(()=>{act('start');act('autopick');act('hang');s.month=2;act('fair');act('attend')});
  const snapshot=()=>p.evaluate(()=>[s.name,s.month,s.day,s.cash,s.meeting,s.fair,JSON.stringify(s.booths),s.roster.length]);
  const before=await snapshot();assert.equal(before[4],true);

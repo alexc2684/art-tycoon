@@ -2,7 +2,7 @@ require('node:fs').mkdirSync('QA/proofs',{recursive:true});
 const {chromium}=require('playwright-core'),path=require('node:path'),assert=require('node:assert/strict');
 (async()=>{let b=await chromium.launch({channel:'chrome',headless:true});
 try{
-const p=await b.newPage({viewport:{width:1440,height:850}});p.setDefaultTimeout(6400);let errs=[];p.on('pageerror',e=>errs.push(e.message));await p.goto(process.argv[2]||'file://'+path.resolve('Content/Gallery/index.html'));
+const p=await b.newPage({viewport:{width:1440,height:850}});p.setDefaultTimeout(6400);let errs=[];p.on('pageerror',e=>errs.push(e.message));await p.goto(process.argv[2]||'file://'+path.resolve('Content/Gallery/classic.html'));
 const step=(k)=>p.locator('[data-act="'+k+'"]').first().click(),r=k=>p.locator('[data-room="'+k+'"]').first().click(),esc=()=>p.keyboard.press('Escape');
 await step('start');await step('autopick');await step('hang');await p.waitForSelector('#loft canvas');
 await p.mouse.move(720,440);await p.mouse.down();await p.mouse.move(913,411,{steps:12});await p.mouse.up();assert(await p.evaluate(()=>world.state().yaw>1));

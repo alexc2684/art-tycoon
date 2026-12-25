@@ -1,6 +1,6 @@
 
 const {chromium,webkit}=require('playwright-core'),path=require('node:path'),fs=require('node:fs');
-const target=process.argv[2]||'Content/Gallery/index.html',out=process.argv[3]||'before';
+const target=process.argv[2]||'Content/Gallery/classic.html',out=process.argv[3]||'before';
 const ww=process.argv.includes('wk'),dest='QA/proofs/'+out;
 fs.mkdirSync(dest,{recursive:true});
 (async()=>{

@@ -1,6 +1,6 @@
 
 const {chromium,webkit}=require('playwright-core'),path=require('path'),assert=require('node:assert/strict'),fs=require('fs');
-const target=process.argv[2]||'Content/Gallery/index.html',run=process.argv[3]||'flow',wk=process.argv.includes("wk");
+const target=process.argv[2]||'Content/Gallery/classic.html',run=process.argv[3]||'flow',wk=process.argv.includes("wk");
 const dir='QA/proofs/'+run+'/';fs.mkdirSync(dir,{recursive:true});
 (async()=>{
  const b=await (wk?webkit.launch({executablePath:process.env.WEBKIT_PATH||undefined,headless:true}):chromium.launch({channel:"chrome",headless:true}));

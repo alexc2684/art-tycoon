@@ -1,6 +1,6 @@
 
 const {chromium}=require('playwright-core'),path=require('path'),assert=require('node:assert/strict');
-const file=process.argv[2]||'Content/Gallery/index.html',dir='QA/proofs/touch/';
+const file=process.argv[2]||'Content/Gallery/classic.html',dir='QA/proofs/touch/';
 require('node:fs').mkdirSync(dir,{recursive:true});
 (async()=>{
  const b=await chromium.launch({channel:'chrome',headless:true});

@@ -2,6 +2,12 @@
   "framework": null,
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
+  "functions": {
+    "api/dialogue.js": {
+      "includeFiles": "benchmark/{personas/*.json,minds.json,catalog.json,supporting-cast.json}",
+      "maxDuration": 30
+    }
+  },
   "headers": [
     {
       "source": "/art/(.*)",

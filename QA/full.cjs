@@ -5,7 +5,7 @@ const {chromium,webkit}=require('playwright-core'),fs=require('fs'),path=require
  const errors=[];
  const run=async(style)=>{
    const p=await browser.newPage({viewport:{width:1280,height:720}});p.on('pageerror',e=>errors.push(e.message));p.on('requestfailed',r=>{if(!r.failure().errorText.includes("ABORTED"))errors.push([r.url(),r.failure()])});
-   await p.goto(process.argv[2]||'file://'+path.resolve('Content/Gallery/index.html'));
+   await p.goto(process.argv[2]||'file://'+path.resolve('Content/Gallery/classic.html'));
    await p.evaluate(()=>{classicSession=true}); // Test accelerated campaign rules in the illustrated interface.
    const out=await p.evaluate((style)=>{
     const click=selector=>{let e=document.querySelector(selector);if(!e||e.disabled)throw Error(selector+' missing in '+(document.querySelector('h2')?.textContent||'room')+' '+(s?.month||0)+' '+(s?.day||0));e.click()};
@@ -132,7 +132,7 @@ const {chromium,webkit}=require('playwright-core'),fs=require('fs'),path=require
  };
  try{
  await Promise.all([0,1,2].map(run));
- const p=await browser.newPage({viewport:{width:1280,height:720}});p.on('pageerror',e=>errors.push(e.message));await p.goto(process.argv[2]||'file://'+path.resolve('Content/Gallery/index.html'));
+ const p=await browser.newPage({viewport:{width:1280,height:720}});p.on('pageerror',e=>errors.push(e.message));await p.goto(process.argv[2]||'file://'+path.resolve('Content/Gallery/classic.html'));
  const paths=await p.evaluate(()=>{
    classicSession=true;
    const a=k=>{const b=document.querySelector(`[data-act="${k}"]`);if(!b||b.disabled)throw Error(k);b.click()};

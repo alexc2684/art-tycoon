@@ -16,7 +16,7 @@ fs.mkdirSync('QA/proofs',{recursive:true});
     const a=k=>click('[data-act="'+k+'"]'),r=k=>click('[data-room="'+k+'"]');
     const shot=async name=>{await page.waitForTimeout(340);await page.screenshot({path:'QA/proofs/'+mode+'-'+name+'.png'})};
     try{
-      const target=process.argv[2]||'Content/Gallery/index.html';
+      const target=process.argv[2]||'Content/Gallery/classic.html';
       await page.goto(/^https?:/.test(target)?target:'file://'+path.resolve(target));
       // Exercise the visible buttons without waiting for every sheet animation.
       await page.addInitScript(()=>localStorage.setItem('at-motion','false'));

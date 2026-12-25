@@ -4,7 +4,7 @@ const {chromium}=require('playwright-core'),path=require('path'),fs=require('fs'
 (async()=>{
  const b=await chromium.launch({channel:'chrome',headless:true});const p=await b.newPage({viewport:{width:1500,height:900}});
  const errors=[];p.on('pageerror',e=>{console.error('ERROR',e.message);errors.push(e.message)});p.on('response',r=>{if(r.status()>=400)errors.push(r.url().slice(-34))});p.setDefaultTimeout(7900);
- const res=await p.goto(process.argv[2]||'file://'+path.resolve('Content/Gallery/index.html'));assert.ok(res.ok());
+ const res=await p.goto(process.argv[2]||'file://'+path.resolve('Content/Gallery/classic.html'));assert.ok(res.ok());
  const a=async key=>p.locator('[data-act="'+key+'"]').first().click();
  const r=async key=>p.locator('[data-room="'+key+'"]').first().click();
  const x=()=>p.keyboard.press('Escape');

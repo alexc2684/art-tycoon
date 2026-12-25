@@ -85,6 +85,62 @@ final class LocalGameSchemeHandler: NSObject, WKURLSchemeHandler {
     }
 }
 
+/// Optional local voice service. The bundled game only receives a validated
+/// dialogue result. Credentials are never passed through the WebKit bridge.
+final class GalleryVoice: NSObject, WKScriptMessageHandlerWithReply {
+    private var recent = [Date]()
+    private let node: URL
+    private let script: URL
+    private let settings: [String:String]
+    override init() {
+        node = ["/opt/homebrew/bin/node", "/usr/local/bin/node"].map { URL(fileURLWithPath: $0) }
+            .first { FileManager.default.isExecutableFile(atPath: $0.path) } ?? URL(fileURLWithPath: "/usr/local/bin/node")
+        script = Bundle.main.resourceURL!.appendingPathComponent("Dialogue/server/mac-dialogue.cjs")
+        var env = ["HOME": NSHomeDirectory(), "PATH": "/usr/bin:/bin:/opt/homebrew/bin:/usr/local/bin"]
+        let supplied = ProcessInfo.processInfo.environment
+        if let key = supplied["OPENAI_API_KEY"] { env["OPENAI_API_KEY"] = key }
+        if let file = supplied["OPENAI_KEY_FILE"] { env["OPENAI_KEY_FILE"] = file }
+        else {
+            let config = Bundle.main.bundleURL.deletingLastPathComponent().appendingPathComponent(".alder-key-location")
+            if let file = try? String(contentsOf: config, encoding: .utf8).trimmingCharacters(in: .whitespacesAndNewlines),
+                file.hasPrefix(NSHomeDirectory() + "/") { env["OPENAI_KEY_FILE"] = file }
+        }
+        settings = env
+        super.init()
+    }
+    func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage, replyHandler: @escaping (Any?, String?) -> Void) {
+        let frame = message.frameInfo
+        let now = Date()
+        recent = recent.filter { now.timeIntervalSince($0) < 60 }
+        guard frame.isMainFrame, frame.request.url?.scheme == gameScheme, frame.request.url?.host == gameHost,
+              frame.request.url?.path == "/index.html", recent.count < 20,
+              JSONSerialization.isValidJSONObject(message.body),
+              let packet = try? JSONSerialization.data(withJSONObject: message.body), packet.count <= 16000
+        else { replyHandler(["fallback":true],nil); return }
+        recent.append(now)
+        let proc = Process(), output = Pipe(), input = Pipe()
+        proc.executableURL = node
+        proc.arguments = [script.path]
+        proc.environment = settings
+        proc.standardInput = input
+        proc.standardOutput = output
+        proc.standardError = FileHandle.nullDevice
+        DispatchQueue.global(qos: .userInitiated).async {
+            var response: Any = ["fallback":true]
+            do {
+                try proc.run()
+                try input.fileHandleForWriting.write(contentsOf: packet)
+                try input.fileHandleForWriting.close()
+                let bytes = output.fileHandleForReading.readDataToEndOfFile()
+                proc.waitUntilExit()
+                if proc.terminationStatus == 0 { response = try JSONSerialization.jsonObject(with: bytes) }
+            } catch { if proc.isRunning { proc.terminate() } }
+            let delivered = response
+            DispatchQueue.main.async { replyHandler(delivered,nil) }
+        }
+    }
+}
+
 @main
 final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavigationDelegate, WKUIDelegate {
     static func main() {
@@ -109,7 +165,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
 
         schemeHandler = LocalGameSchemeHandler(root: gameRoot)
         let configuration = WKWebViewConfiguration()
+        #if ATQA
+        configuration.websiteDataStore = .nonPersistent()
+        #else
         configuration.websiteDataStore = makeWebsiteDataStore()
+        #endif
+        configuration.userContentController.addScriptMessageHandler(GalleryVoice(), contentWorld: .page, name: "galleryVoice")
         configuration.setURLSchemeHandler(schemeHandler, forURLScheme: gameScheme)
         configuration.preferences.isElementFullscreenEnabled = true
         configuration.mediaTypesRequiringUserActionForPlayback = []
@@ -138,33 +199,34 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
 
         let startURL = URL(string: "\(gameScheme)://\(gameHost)/index.html")!
         webView.load(URLRequest(url: startURL, cachePolicy: .reloadIgnoringLocalCacheData))
-        NSApp.activate(ignoringOtherApps: true)
         #if ATQA
+        // Isolated smoke test of the full custom-scheme client and native bridge.
         DispatchQueue.main.asyncAfter(deadline: .now()+2.5) { [self] in
             let steps = """
-            (() => {
-                let A = window.Audio; window.Audio=function(...args){window.song=new A(...args);return window.song};
-                act('sound');
-                let first = document.querySelector('h1')?.innerText || 'no start screen';
-                let isRead = localStorage.getItem('arttycoon-les-save-1');
-                if (!isRead) {
-                    act('start');act('autopick');act('hang');act('door');act('talk:0');act('listen:0');act('offer:0:0');act('pitch:0:0:0');
-                } else {
-                    act('resume');act('ledger');
-                }
-                return [first,isRead?'restore':'new',document.querySelector('h2')?.innerText, s.sold, s.cash, document.querySelector('.room').naturalWidth, !!readGame(), document.fonts.check('20px Fraunces')].join(' ');
-            })()
+            const act = async key => { await Bay.act(key) };
+            const say = async action => {
+                const i = Bay.chat.options.findIndex(o => o.action === action);
+                if(i < 0) throw Error("Missing " + action);
+                await act('say:'+i);
+            };
+            await act('new'); await act('begin'); await act('go:gallery'); await act('door');
+            await act('chat:0'); const first = Bay.lastModel;
+            await say('space'); await say('art'); await say('proof');
+            await act('price:0'); await act('makeOffer:0'); const bid = Bay.lastModel;
+            await act('acceptBid'); await act('sell');
+            if (!Bay.world || Bay.s.saleBook.length !== 1 || Bay.s.wall[0] !== null) throw Error('Sale failed');
+            return [first,bid,Bay.s.saleBook[0].price,Bay.s.cash,!!Bay.read(1)].join(' / ');
             """
-            webView.evaluateJavaScript(steps) { answer, err in
-                NSLog("ArtTycoon QA %@ %@",String(describing:answer),String(describing:err))
-                DispatchQueue.main.asyncAfter(deadline: .now()+1.25) { [self] in
-                    webView.evaluateJavaScript("[document.querySelector('.room').naturalWidth, song.currentTime, song.duration, song.error?.code || 'no error'].join(' / ')") { a,e in
-                        NSLog("Mac verification %@", String(describing:a))
-                        NSApp.terminate(nil)
-                    }
-                }
+            Task { @MainActor in
+                do {
+                    let value = try await self.webView.callAsyncJavaScript(steps, arguments: [:], in: nil, contentWorld: .page)
+                    print("Mac sale verification", value as Any)
+                } catch { print("Mac verification failed", error) }
+                NSApp.terminate(nil)
             }
         }
+        #else
+        NSApp.activate(ignoringOtherApps: true)
         #endif
     }
 

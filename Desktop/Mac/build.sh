@@ -30,6 +30,12 @@ mkdir -p "$MACOS" "$RESOURCES/Game" "$TMP/icon.iconset" "$TMP/objects"
 
 print "Copying game folder: $GAME_DIR"
 ditto "$GAME_DIR/" "$RESOURCES/Game/"
+# Copy only the dialogue code and public profile data. No keys or API traces.
+VOICE_ROOT="${ART_TYCOON_SOURCE:-$PROJECT_DIR}"
+mkdir -p "$RESOURCES/Dialogue/server" "$RESOURCES/Dialogue/benchmark/personas"
+cp "$VOICE_ROOT/server/"{dialogue-service,mac-dialogue}.cjs "$RESOURCES/Dialogue/server/"
+cp "$VOICE_ROOT/benchmark/"{minds,catalog,supporting-cast}.json "$RESOURCES/Dialogue/benchmark/"
+cp "$VOICE_ROOT/benchmark/personas/"{orchard,neighborhood,collectors,clients}.json "$RESOURCES/Dialogue/benchmark/personas/"
 
 print "Generating Art Tycoon icon"
 ICON_GENERATOR="$TMP/GenerateIcon"

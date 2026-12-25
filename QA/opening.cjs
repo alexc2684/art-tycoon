@@ -1,7 +1,7 @@
 
 // The guide is a real first sale. This path uses the visible controls only.
 const {chromium,webkit}=require('playwright-core'),fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
-const url=process.argv[2]||'file://'+path.resolve('Content/Gallery/index.html'),mobile=process.argv.includes('phone'),wk=process.argv.includes('wk');
+const url=process.argv[2]||'file://'+path.resolve('Content/Gallery/classic.html'),mobile=process.argv.includes('phone'),wk=process.argv.includes('wk');
 const folder='QA/proofs/first-'+(mobile?'phone':'desktop');
 fs.mkdirSync(folder,{recursive:true});
 (async()=>{

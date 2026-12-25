@@ -3,7 +3,7 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
 const dir='Content/Gallery/';
 const read=file=>fs.readFileSync(dir+file,'utf8');
-const scripts=[...read('index.html').matchAll(/<script src="(.+?)"><\/script>/g)].map(m=>m[1]);
+const scripts=[...read('classic.html').matchAll(/<script src="(.+?)"><\/script>/g)].map(m=>m[1]);
 const code=scripts.filter(f=>!['gallery3d.js','sound.js','walk-loader.js'].includes(f)).map(read).join('\n');
 assert.doesNotMatch(code+read('game.css'),/my notes|\bmyNotes\b|data-note|share (a treat|coffee|your coffee)|shareTreat|I love cut paper/i);
 function checks(){

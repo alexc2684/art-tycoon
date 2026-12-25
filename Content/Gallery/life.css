@@ -1,0 +1,98 @@
+/* Alder Cove */
+.harbor{--blue:#266e7a;--tide:#dcebdc;--muted:#53675c}
+.landing{min-height:100dvh;display:grid;grid-template-columns:46% 54%}
+.bayCover{background-size:cover;background-position:center;box-shadow:inset 5px 0 25px #402b0c14}
+.introPage{display:flex;flex-direction:column;justify-content:space-between;gap:24px;padding:clamp(25px,4.2vh,50px) 5.4vw}
+.coverTitle{margin:2vh 0;max-width:480px;width:100%}
+.coverTitle h1{position:relative;display:inline-block;font:850 clamp(62px,min(10.35vw,17vh),170px)/.84 var(--serif);letter-spacing:-.073em;margin:0 0 2vh -.04em}
+.coverTitle h1 i{font:400 .64em/1 Arial;position:absolute;right:.06em;top:.08em;color:var(--hot);rotate:-12deg}
+.coverTitle p,.customize p,.letterPage p{font:430 clamp(17px,1.61vw,24px)/1.44 var(--serif);letter-spacing:-.025em;margin:18px 0 25px}
+.coverTitle .primary,.customize .primary{background:var(--red);font-size:18px;width:100%;min-height:56px}.coverTitle .primary:hover,.customize .primary:hover{background:var(--ink)}
+.landingFoot{justify-content:space-between;gap:8px;border-top:1px solid var(--line);padding-top:14px}
+.landingFoot a,.archiveLink{color:var(--muted);font-weight:650;font-size:14px}
+.setup{grid-template-columns:46% 54%}.customize{width:100%;max-width:560px;margin:auto}
+.customize h2{font-size:clamp(32px,3.75vw,64px);margin-top:10px}.customize p{font-size:clamp(17px,1.34vw,21px)}
+.customize label,.priceLabel{display:block;color:var(--muted);font:700 12px var(--mono);letter-spacing:.06em;text-transform:uppercase;margin:22px 0}
+.customize input,.priceLabel input{display:block;border:none;border-bottom:1px solid var(--ink);background:transparent;color:var(--ink);margin-top:5px;width:100%;font:580 21px Dm,Arial;padding:7px 0;outline-offset:2px;border-radius:0}
+.lookGrid,.outfitGrid,.bayGrid,.displayWall,.mapGrid,.swatchRow{display:grid;gap:14px;grid-template-columns:repeat(6,minmax(0,1fr))}
+.appearance{border-radius:50%;padding:3px}.appearance svg{width:100%;height:auto}.appearance.selected,.outfitGrid .selected,.swatchRow .selected{outline:3px solid var(--hot);outline-offset:2px}
+.outfitGrid,.mapGrid{grid-template-columns:1fr 1fr}.outfitGrid button{display:flex;align-items:center;gap:11px;padding:10px;text-align:left;border-radius:5px}
+#app .bayStudio{min-height:0;height:100dvh;display:flex;flex-direction:column}
+.bayHud,#bayDock,.bayTools,#clockBay,#funds,.bayName,.bayClock,.bayRep,.bayTool,.locationAction,.bayPill,#localAction,.bayRow,.bayCard,.bayItem,.bayTabs,.bayBtn,.bayTile,.paperGuest,.peopleHere,.miniActions{display:flex;align-items:center}
+.bayHud,#bayDock{flex:none;background:var(--paper);position:relative;z-index:4;gap:12px;justify-content:space-between}
+.bayHud{height:clamp(60px,8.1vh,83px);padding:0 2.3vw}
+#where{min-width:0;flex:1}.bayName{gap:12px;font:650 clamp(19px,1.9vw,29px) var(--serif);letter-spacing:-.035em;text-align:left;max-width:100%}.bayName span:last-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#clockBay{gap:17px;margin-inline:auto}.bayClock{gap:8px;font-size:16px;white-space:nowrap}.bayClock svg{background:var(--ink);color:var(--paper);border-radius:50%;width:29px;height:29px;padding:6px}
+.whenBay{font-weight:550;font-size:15px;white-space:nowrap}.shortDate{display:none}
+#funds{flex:1;justify-content:flex-end;gap:21px}.bayMoney{font:650 21px var(--serif);letter-spacing:-.03em;white-space:nowrap}.bayRep{gap:6px}.bayRep svg{fill:var(--gold);stroke:#875a1e}
+#bayDock{height:clamp(65px,9.1vh,94px);padding:0 5vw;gap:0}
+.bayTool{position:relative;flex:1;flex-direction:column;justify-content:center;gap:5px;font-size:14px;height:100%;min-width:0}
+.bayTool:hover,.bayName:hover,.bayClock:hover,.bayMoney:hover,.bayRep:hover,.whenBay:hover{color:var(--red)}
+.bayTool i{position:absolute;left:calc(50% + 9px);top:calc(50% - 24px);width:10px;height:10px;background:var(--hot);border:1px solid var(--paper);border-radius:50%}
+.bayStudio .outside{min-height:0}.harbor #localAction,.bayTip{position:absolute;z-index:3;top:16px;gap:8px;max-width:48%}
+#localAction{right:20px}.bayTip{left:20px}
+.locationAction,.bayPill{background:var(--paper);padding:11px 15px;gap:7px;color:var(--ink);box-shadow:0 3px 14px #29190633;border-radius:6px;font-size:14px;text-align:left}
+.locationAction.hot,.locationAction:hover,.bayPill:hover{background:var(--red);color:var(--paper)}
+.bayStudio .loft.atFair .viewButtons,.bayStudio .floorHint,.bayStudio.isBuilding #localAction,.bayStudio.isBuilding .bayTip{display:none!important}
+.harbor .bayStudio .loft.atFair .galleryGuests{display:flex;top:76px}
+.harbor .bayStudio .loft:not(.atFair) .galleryGuests{display:flex;top:72px}
+.harbor .bayStudio .loft .galleryGuests svg{width:40px;height:40px}
+.harbor .bayStudio .loft.atFair .floorAction{bottom:20px}
+.harbor .bayStudio .loft.atFair .moveDisk{bottom:12px}
+.bayPanel .inside{padding-bottom:24px}.bayPanel .inside .quote{font:470 clamp(17px,1.52vw,21px)/1.43 var(--serif)!important}
+.bayPanel .inside h4{margin:18px 0 10px}.bayPanel .inside h4:first-child{margin-top:0}
+.bayItem,.bayRow,.bayCard{border-bottom:1px solid var(--line);width:100%;padding:14px 0;gap:14px;text-align:left}
+.bayItem:first-child,.bayCard:first-child{padding-top:2px}.bayItem:last-child{border-bottom:none}
+.bayRow{justify-content:space-between;font-size:15px;padding:11px 0}
+.bayRow b{flex:none}.bayCard b,.bayTile b{font:620 19px/1.18 var(--serif);letter-spacing:-.025em}
+.bayCard small,.bayTile small,.bayItem small,.savedState{display:block;margin-top:4px;font:500 14px/1.34 DM,Arial}
+.bayCard:hover:not(:disabled) b,.bayCard:hover:not(:disabled) .ic,.bayTile:hover{color:var(--red)}
+.bayCard .ic:first-child{color:var(--blue)}.bayItem.done{color:var(--good,#1f7653)}.bayItem.done>.ic{stroke-width:3px}
+.bayItem .stampArt,.bayCard .stampArt{width:64px;aspect-ratio:1;object-fit:contain}.bayTabs,.miniActions{flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.bayTabs button,.miniActions button{font:650 14px DM,Arial;display:flex;align-items:center;gap:5px;border-radius:5px;border:1px solid var(--line);padding:9px 12px}
+.bayTabs .selected,.bayTabs button:hover,.miniActions button:hover{color:var(--paper);background:var(--ink)}
+.bayBtn{justify-content:space-between;padding:13px 16px;background:var(--paper2);color:var(--ink);border-radius:5px;text-align:left;gap:12px}
+.bayGrid{grid-template-columns:repeat(4,minmax(0,1fr))}.displayWall{grid-template-columns:repeat(auto-fit,minmax(96px,1fr))}
+.bayTile{display:flex;flex-direction:column;text-align:left;align-items:flex-start;min-width:0}
+.bayTile img,.emptyArt{width:100%;aspect-ratio:1;object-fit:cover;margin-bottom:9px;box-shadow:0 2px 5px #21160f21}
+.emptyArt{display:grid;place-items:center;font-size:30px;background:var(--paper2);border:1px dashed var(--muted)}
+.bayTile:hover img{outline:3px solid var(--hot);outline-offset:1px}.bayGrid .bayTile b{font-size:17px}
+.letterPage p{font-size:20px;margin:0 0 14px}
+.swatchRow{grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}.swatchRow button{font-size:14px;border-radius:4px;padding:5px 5px 8px}.swatchRow i{height:28px;width:100%;display:block;border:1px solid var(--line);border-radius:3px;margin:0 0 5px}.swatchRow small{display:block;font-size:11px;margin-top:3px}
+.mapGrid .bayCard{border:1px solid var(--line);padding:14px;border-radius:6px}.mapGrid .bayCard:hover{background:var(--paper2)}
+.mapGrid .bayCard b{font-size:19px}.mapGrid .bayCard small{font-size:13px}
+.bayPanel .speech{min-height:78px;display:flex;align-items:center;gap:18px;margin-bottom:18px}
+.bayPanel .choices button{min-height:46px}.bayPanel .actions{flex-wrap:wrap;gap:12px}.bayPanel .miniActions{margin:13px 0 0}
+.talkBox{display:flex;align-items:stretch;gap:8px;margin:13px 0}.talkBox input{width:0;flex:1;border:1px solid var(--line);border-radius:5px;padding:10px;font:500 16px DM,Arial;background:#fffaf1;color:var(--ink)}.talkBox button{padding:12px 17px;min-height:42px}
+.priceLabel{margin:16px 0}.priceLabel input[type=range]{accent-color:var(--red);border:none}
+.loadingLine{display:flex;gap:5px;padding:10px 0}.loadingLine i{width:7px;height:7px;border-radius:50%;background:var(--muted);animation:beat 1.2s ease-in-out infinite}.loadingLine i:nth-child(2){animation-delay:.2s}.loadingLine i:nth-child(3){animation-delay:.4s}
+@keyframes beat{0%,100%{opacity:.3}50%{opacity:1;transform:translateY(-3px)}}
+.bayDeal{display:flex;align-items:center;gap:13px;padding-block:10px}.bayDeal img{width:65px;height:65px}.bayDeal small{display:block;margin-top:6px}
+.harbor .inside .miniActions .warn{color:var(--red)}.miniActions button.warn:hover{background:#fbe5cb}
+.harbor .scrim:has(.sideTalk){justify-items:end;background:#102d251a;backdrop-filter:none;padding-right:3vw}
+.sideTalk{width:min(510px,95vw);box-shadow:0 7px 70px #1b201951}.sideTalk .inside{padding-top:18px}
+#paperView:not([hidden]){display:grid;place-items:center;position:absolute;inset:0;background-position:center;background-size:cover}
+.paperInner{padding:20px;max-width:90%;border-radius:7px;background:#fcf7ebf5;text-align:center;color:var(--ink)}.paperInner .row{justify-content:center}.paperInner h2{font-size:28px;margin-bottom:15px}.paperGuest{flex-direction:column;gap:6px}.hangStrip{display:flex;gap:10px;justify-content:center;margin:10px 0}.hangStrip button{max-width:120px;background:var(--paper2)}.hangStrip img{width:100%}
+@media(max-width:800px){
+ .bayHud{gap:6px}.bayName{font-size:18px;gap:7px}.bayName .mark{width:21px;height:21px}.whenBay{font-size:13px}#funds{gap:9px}#clockBay{gap:8px}.bayMoney{font-size:17px}
+ #bayDock{padding:0 1vw}.bayTool{font-size:12px}.bayPanel .inside{padding:16px}.mapGrid{gap:9px}.mapGrid .bayCard{gap:8px;padding:10px}.mapGrid .bayCard b{font-size:16px}.bayGrid{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .harbor .scrim:has(.sideTalk){justify-items:center;padding-right:12px}.bayPanel .speech{gap:12px;margin-bottom:10px}
+}
+@media(max-width:670px){
+ .landing{display:flex;flex-direction:column-reverse;justify-content:flex-end}.introPage{flex:1;gap:15px;padding:23px 7vw}.bayCover{min-height:32dvh;background-position:center 52%}.coverTitle{margin:1vh 0}.coverTitle h1{font-size:clamp(66px,11.5vh,105px)}.coverTitle p{font-size:18px;margin:16px 0}.coverTitle .primary{min-height:45px;font-size:16px}.setup{flex-direction:column}.setup .bayCover{min-height:19dvh}.setup .introPage{gap:13px;padding-top:12px}.customize h2{font-size:34px}.customize p{font-size:16px;margin:12px 0 20px}.customize label{margin:18px 0}.lookGrid{gap:5px}.landingFoot .textbtn{font-size:14px}.lookGrid .appearance{padding:2px}
+ .bayHud{display:grid;grid-template-columns:1fr 1fr auto;height:auto;min-height:82px;gap:4px 10px;padding:calc(3px + env(safe-area-inset-top)) 13px 7px}
+ #where{grid-column:1/3}.bayTools{grid-column:3;grid-row:1}.bayTools button{height:33px;width:33px}
+ #clockBay{grid-column:1/2;margin:0;gap:10px}.bayClock{font-size:14px}.bayClock svg{width:22px;height:22px;padding:4px}
+ #funds{grid-column:2/4;font-size:14px;gap:14px}.shortDate{display:block}.longDate{display:none}.bayRep{gap:3px}.bayMoney{font-size:17px}
+ #bayDock{height:calc(59px + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom)}.bayTool{font-size:clamp(10px,2.8vw,12px);letter-spacing:-.03em;gap:5px}
+ .bayTool .ic{width:20px;height:20px}.harbor #localAction,.bayTip{top:10px;max-width:60%;right:10px;gap:5px}.bayTip{left:10px;right:auto;max-width:40%}.locationAction,.bayPill{padding:9px 10px;font-size:13px;gap:5px}.locationAction .ic{width:15px}.bayTip .bayPill{max-width:100%}
+ .mapGrid .bayCard{min-height:65px}.mapGrid .bayCard .ic:last-child{display:none}.bayItem{gap:9px}.bayCard{gap:10px}.bayItem h3,.bayCard b{font-size:18px}.bayTile b,.bayGrid .bayTile b{font-size:15px}
+ .bayGrid,.outfitGrid{grid-template-columns:repeat(2,minmax(0,1fr))}.outfitGrid button{display:block}.outfitGrid svg{margin:0 auto 5px}.bayPanel .inside .quote{font-size:17px!important}
+ .swatchRow{gap:6px}.swatchRow button{font-size:12px;padding:4px}.bayPanel .miniActions button{font-size:13px;padding:9px}
+}
+@media(max-height:510px) and (orientation:landscape){
+ .bayHud{display:flex;min-height:0;height:42px;padding:2px 9px}.bayName .mark,.longDate{display:none}.shortDate{display:inline}.bayClock{font-size:13px}.bayRep{font-size:12px}#funds{gap:9px}.bayMoney{font-size:15px}
+ #bayDock{height:44px;padding:0}.bayTool{gap:2px;font-size:10.5px}.bayTool .ic{height:17px}.locationAction,.bayPill{padding:7px 9px;font-size:12px}
+ .harbor .bayStudio .loft.atFair .galleryGuests,.harbor .bayStudio .loft:not(.atFair) .galleryGuests{top:60px;right:8px}
+ .harbor .bayStudio .loft.atFair .floorAction{bottom:9px}.bayPanel .inside{padding:13px}.bayPanel header{padding:12px}
+}

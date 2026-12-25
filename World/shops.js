@@ -151,7 +151,7 @@ export function shopRoom(kind){
     }
     box(g,red,0,.009,1.1,4.1,.015,7.33);
     for(const side of [-1,1])box(g,gold,side*1.91,.02,1.1,.045,.008,7.33);
-    tabby(g,5.39,1,2.04);
+    tabby(g,5.39,1,.52);
   }else{
     for(const side of [-1,1]){
       for(let row=0;row<2;row++){
@@ -168,13 +168,13 @@ export function shopRoom(kind){
       mesh(g,new T.TorusGeometry(.126,.022,6,13,PI),nut,dx,1.894,-3.19);
       oval(g,moss,dx,1.574,-2.965,.12,.158,.028);
     }
-    tabby(g,-.41,1.235,-3.16);
+    tabby(g,-.41,1.235,.78);
   }
   for(const b of obstacles)shadow(root,b.x,b.z,b.w*1.55,b.d*2.3,.46);
   const exit={x:0,z:6.58};
-  lettering(g,0,3.11,6.665,2.03,.44,'EXIT  ·  ORCHARD ST',{angle:PI,type:'Arial',size:.77});
+  lettering(g,0,3.11,6.665,2.03,.44,'EXIT  ·  ALDER COVE',{angle:PI,type:'Arial',size:.77});
   collapse(g);
-  const cat=cafe?{x:5.39,y:1.22,z:2.04}:{x:-.41,y:1.44,z:-3.16};
+  const cat=cafe?{x:5.39,y:1.22,z:.52}:{x:-.41,y:1.44,z:.78};
   return {root,cat,spawn:{x:-.68,z:2.36},counter,exit,
     guestSpots:[{x:-2.32,z:-1.12,heading:.86},{x:2.11,z:-.35,heading:-.55},{x:4.5,z:.23,heading:-1.25}],
     collision:{bounds:{minX:-8.16,maxX:8.16,minZ:-4.72,maxZ:6.45},obstacles},

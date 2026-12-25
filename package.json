@@ -1,15 +1,17 @@
 {
   "name": "art-tycoon",
-  "version": "1.4.0",
+  "version": "2.0.0",
   "private": true,
-  "description": "Art Tycoon \u2014 a single-player 3D gallery management game on the Lower East Side",
+  "description": "Art Tycoon - inherit a coastal gallery and grow it across four cities",
   "scripts": {
     "test": "node World/path.test.mjs && node QA/originals.cjs && node QA/deep.cjs && node QA/contacts.cjs && node QA/visits.cjs && node QA/conversation.cjs && node QA/neighborhood.cjs && node QA/dialogue.cjs && node QA/review.cjs && node QA/exhibitions.cjs && node QA/opening.cjs && node QA/full.cjs && node QA/play3d.cjs && node QA/nav3d.cjs && node QA/fair.cjs && node QA/outings.cjs",
     "offline": "npm run world && node QA/bundle.cjs",
     "world": "node QA/world.cjs",
     "build": "npm run world && node QA/site.cjs",
-    "pretest": "npm run world",
-    "test:mobile": "npm run world && node QA/opening.cjs \"\" phone && node QA/touch.cjs && node QA/phone.cjs && node QA/viewports.cjs"
+    "pretest": "npm run test:harbor",
+    "test:mobile": "npm run world && node QA/opening.cjs \"\" phone && node QA/touch.cjs && node QA/phone.cjs && node QA/viewports.cjs",
+    "start": "node server/local-dialogue.cjs",
+    "test:harbor": "npm run world && node QA/life-social.cjs && node QA/life-business.cjs && node QA/life-world.mjs && node QA/agent-service.cjs && node benchmark/mind.test.cjs && node benchmark/compatibility.test.cjs"
   },
   "devDependencies": {
     "pe-library": "2.0.3",

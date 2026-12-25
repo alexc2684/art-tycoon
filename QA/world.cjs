@@ -11,3 +11,10 @@ for(let id=0;id<96;id++)prints[id]='data:image/jpeg;base64,'+fs.readFileSync(fol
 fs.writeFileSync(folder+'prints.js','window.galleryPrints='+JSON.stringify(prints)+';');
 fs.copyFileSync(require.resolve('three').replace(/build[/\\]three\.cjs$/,'LICENSE'),folder+'THREE-LICENSE.txt');
 console.log('Bundled 3D scene and local textures.');
+
+// Bundle public game content separately from private benchmark captures and server configuration.
+const readJson=name=>JSON.parse(fs.readFileSync('benchmark/'+name+'.json','utf8'));
+const buyers=['orchard','neighborhood','collectors','clients'].flatMap(f=>readJson('personas/'+f));
+const bayData={buyers,minds:readJson('minds'),cast:readJson('supporting-cast'),catalog:readJson('catalog')};
+if(buyers.length!==108||buyers.some((p,i)=>p.id!==i))throw Error('Bad cast ordering');
+fs.writeFileSync(folder+'life-data.js','window.BayData='+JSON.stringify(bayData)+';');
