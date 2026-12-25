@@ -21,7 +21,13 @@ The offline game, the macOS and Windows apps and the Unreal project share the sa
 
 Start the Mac app, open the standalone HTML in Chrome, or extract the whole Windows folder and run **Art Tycoon.exe**. Keep the packaged files together. Local autosaves use three slots. Each host keeps its own saves. Moving or renaming the standalone HTML may change which saves the browser sees.
 
-Choose five works or use **Auto-pick five**. Open the doors and watch where visitors stop. Browsers have one collecting question per visit. Guests can also bid, request a two-day hold, ask to compare neighboring pieces, look for a work from storage or ask a favor. Taking a reserved title off view cancels that sale. Look for replies in **Mail**. A pushy pitch can end a relationship for good. Under **People**, switch to **Assistants** to hire. **Collection** includes a monthly guest show and a **Sold** archive. This version can import an earlier gallery from the same host and keeps the old save intact. **Goals** shows your progress, monthly brief and story journal.
+**First show.** Stay solvent through at least 12 months, sell 24 originals, represent six artists and reach 80 reputation. The optional guide follows your own decisions from the first five works to the first sale, replacement and artist report. Choose **Skip guide** to start independently. The gallery menu can bring the guide back. The monthly fair and full set of controls stay available.
+
+**Originals.** Each of the 96 works can sell only once. Walk-ins, personal viewings, holds, staff and mail all draw from the same stock. A sale clears the frame and cancels competing offers. Select the empty frame or choose **Collection → Fill wall** to hang another original on consignment. There is no upfront fee for work by an artist you represent. Two sales by one artist unlock their next pair. Existing saves retain past receipts, payments and progress. Previously sold titles move off the walls.
+
+**Artist results.** Open **Collection → Artists** or the Ledger to compare time on view, interest, passes, sales and receipts after the artist’s share. Exposure and interest start with this version.
+
+Choose five works or use **Auto-pick five**. Open the doors and watch where visitors stop. Ask a question before you pitch. Your first guided visitor has time for two questions. Other browsers allow one per visit unless you have coffee. Learn two different details across visits, help someone or get to know them in town to build a relationship. Buyers may need two days to consider a higher price. Return to **People** to invite them back. Recommendations that sell can earn referrals. Guests can also bid, request a two-day hold, ask to compare neighboring pieces, look for a work from storage or ask a favor. Taking a reserved title off view cancels that sale. Look for replies in **Mail**. A pushy pitch can end a relationship for good. Under **People**, switch to **Assistants** to hire. **Collection** includes the guest show and the **Sold** archive. This version can import an earlier gallery from the same host and keeps the old save intact. **Goals** shows your progress, monthly brief and story journal.
 
 **Walk** with WASD, drag to turn, scroll to zoom, hold Shift to run or tap a destination. Press E near a person or object. Selecting a name or portrait walks over to them. C centers the camera. R resets your position to the gallery entrance or the fair aisle. The gallery menu lets you change your character under Your look.
 
@@ -31,13 +37,13 @@ Choose five works or use **Auto-pick five**. Open the doors and watch where visi
 
 **Around Orchard Street**, choose **Nearby** (**Town** on a phone), press N, or walk out of the gallery and turn left for Half Moon Coffee or right for Lucky Pear Grocery. Shop visits pause the clock. The crowd changes each day. A $4 coffee gives you an extra question that day. Every fifth cup is free. A $3 bag of pears fills the gallery fruit bowl and gives your next walk-in two more days to browse. Biscuit the shop cat picks a favorite work every day.
 
-**Meet the neighbors.** Get to know 12 regulars, including four new buyers. Follow up on their story. You can pick it up again on a later visit. Ask what they’d hang and show them a postcard from your wall. When someone likes the work and can afford it, walk back together for a private viewing. The buyer can collect it at full price, with the usual artist split. Each neighbor gets one private viewing per month. Check Mail the next day and People for past purchases and where to find them.
+**Meet the neighbors.** Get to know 12 regulars, including four new buyers. Follow up on their story. You can pick it up again on a later visit. Ask what they’d hang and show them one postcard per person per day from your wall. When someone likes the work and can afford it, walk back together for a private viewing. The buyer can collect it at full price, with the usual artist split. Each neighbor gets one private viewing per month. Check Mail the next day and People for past purchases and where to find them.
 
 **At the fair**, the first trip costs $450 and two days. Walk up to people or use Booths to meet artists and visitors. Ask each artist about a show to earn a stamp, then give your favorite a blue ribbon for one reputation point. You can pitch one artist per month. After pitching, keep exploring or leave and return free through day 30. Traveling to the fair closes your gallery and sends visitors home. Reset position returns you to the aisle.
 
 Use Space to pause, 1, 2 or 4 for speed, O for the door, M for mail, F for the fair, L for the ledger, G for goals and Esc to step back. Music starts muted. The speaker switches it on. Windowed desktop play works best at 1280 × 720 or larger.
 
-Cleo adds one observation every two open days with a guest. At $1,400, $2,400 or $3,400 per month, she can add one, two or three clues per visit, up to three per person. Omar costs $2,100 a month and can close two sales for visitors you questioned or Cleo observed that visit. Existing contracts keep the old rate until the next bill unless you promote Cleo.
+Cleo adds one observation every two open days with a guest. At $1,400, $2,400 or $3,400 per month, she can add one, two or three clues per visit, up to three per person. Omar costs $2,100 a month and can close two sales for visitors you questioned, once they have had time to browse. Existing contracts keep the old rate until the next bill unless you promote Cleo.
 
 ## Unreal Engine 5.9
 
@@ -52,6 +58,7 @@ The project includes the source of the Mac editor module. Use **Build Mac.comman
 - `Content/Gallery/cast.js` defines the founders, original visitors, chapter choices and endings.
 - `ensemble.js` adds the other studios, clients and works. The IDs join catalog records to images. Preserve existing IDs when updating a saved game.
 - `neighbors.js` contains the neighborhood cast and branching stories. `block.js` manages recurring encounters, treats and private viewings. `outing-ui.js` handles the local map and conversations. `World/shops.js` builds the walkable shops.
+- `guide.js` contains the skippable opening steps and the artist comparison.
 - `voices.js`, `backstories.js` and `cameos.js` contain the written dialogue. `conversation.js` handles staff responses to the current gallery situation.
 - `encounters.js` selects visits, resolves holds and remembers outcomes. `negotiation.js` handles offers and commissions. `deals-ui.js` renders them.
 - `sim.js` handles days, visitors, sales, mail, artist agreements and the ledger.
@@ -72,6 +79,12 @@ bash Desktop/Windows/build-win-x64.sh Content/Gallery
 ```
 
 Install Google Chrome for the Playwright tests. The mobile suite emulates touch, checks layout from 320-pixel phones to tablets, and exercises zoom, simultaneous movement and camera controls, sales, relationships and the fair. To check with an installed Playwright WebKit engine, run `node QA/phone.cjs Content/Gallery/index.html webkit wk` with WEBKIT_PATH set when needed. Run `node QA/outings.cjs "Art Tycoon.html"` after bundling to play through the neighborhood in the offline build. The automated year tests run the illustrated interface, accelerate the in-game clock and use known preferences. Separate 3D tests verify real-time movement, placement, visitors, sales, fair navigation, recovery and reloading. They exercise branching and accounting. The separate player runs used visible controls. The optional Unreal development flag `-ATSmoke` runs through opening, gallery view, tour and return, then exits. Use it on a test profile.
+
+## Dialogue and sales checks
+
+Four independent reviewer agents assessed 1,072 dialogue entries and templates for logic, conversational English and agreement with the surrounding choices. Each entry needed 7/10. The reviewers flagged 166 entries below that mark and reviewed the rewrites. These scores reflect editorial judgment. `QA/dialogue-ratings.json` records initial and final scores, text and review comments. `node QA/review.cjs` checks those scores against the shipped text.
+
+`node QA/originals.cjs` checks exclusivity, old saves, holds, competing transactions and two simulated Standard sales strategies across the same 40 seeds. Both sign the same artists, take incoming offers, and replace works in catalog order. One always asks the first question and pitches the first available piece with the first approach. The other uses the buyer’s known preferences and budget to select a piece and an approach. This comparison measures the impact of informed choices in the simulation. It does not estimate human win rates. `node QA/opening.cjs` exercises the first sale and replacement using the visible UI.
 
 ## Scope
 

@@ -48,8 +48,6 @@ fs.mkdirSync('QA/proofs',{recursive:true});
       await shot('conversation');await a('reply:24:1');
       assert.equal(await page.locator('[data-act="taste:24"],[data-act^="showcard:"],textarea').count(),0);
       await a('continueChat:24');await a('taste:24');
-      await a('showcard:24:4');
-      assert.equal(await page.evaluate(()=>s.contacts[24].social.wish),undefined);
       await a('showcard:24:0');await shot('wish');await a('bring:24');
       await shot('viewing');await a('wrap:24:0');await shot('sold');
       assert.deepEqual(await page.evaluate(()=>[s.sold,s.cash,s.saleBook[0].buyer,s.contacts[24].social.choice]),[1,19696,'Mara Quill',1]);

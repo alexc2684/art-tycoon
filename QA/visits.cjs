@@ -14,7 +14,7 @@ function check(){
  const m=base();order(m,'collector');let msg=m.inbox[0];assert(counterBuyer(m,msg,msg.amount+1));assert(!counterBuyer(m,msg,5000));assert(closeDeal(m,msg));assert(!closeDeal(m,msg));assert.equal(m.sold,1);
  order(m,'advisor');msg=m.inbox[0];assert(counterBuyer(m,msg,24000));assert(msg.done&&!mailSale(m,msg));
  const setup=kind=>{
-  const g=base();g.arrivals=1;g.open=true;g.kinds=[kind];g.contacts[0].seen=1;
+  const g=base();g.arrivals=3;g.open=true;g.kinds=[kind];g.contacts[0].seen=1;g.contacts[0].known=true;g.contacts[0].topics=['pace','art'];
   const v=plannedVisit(g,0,0,true);assert.equal(v.kind,kind);return [g,v];
  };
  for(const kind of ['offer','hold','favor','hunt','pair','browse']){
@@ -37,7 +37,7 @@ function check(){
     const v=s.visitors[0];kinds.add(v.kind);
     assert(v.focus!==undefined);assert(v.kind!=='hunt'||!s.wall.includes(v.focus));
     if(v.kind==='offer'||v.kind==='hold')assert(v.bid<=v.ceiling&&v.ceiling<=people[v.id].cap);
-    finishVisit(s,v,'passed');s.until=0;arrive(s)
+    if(v.kind==='browse')listen(s,v.id,v.turn%2?'pace':'art');finishVisit(s,v,'passed');s.until=0;arrive(s)
   }
  }
  assert.equal(kinds.size,6);assert.equal(cameos.length,people.length);

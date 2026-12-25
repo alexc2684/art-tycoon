@@ -83,7 +83,7 @@ function title(){
   <div class="cover"><div class="jackethead"><div class="row">${mark}<span class="micro">Lower East Side &nbsp; / &nbsp; NYC</span></div><div class="row">${audioBtn()}${ib('help','question','How to play')}</div></div>
   <div class="coverinner">
     <div class="titleword"><h1>Art<br>Tycoon</h1><span class="flare" aria-hidden="true">✳</span></div>
-    <p class="slogan">Five works. A year on the lease.<br>Make your gallery a New York institution.</p>
+    <p class="slogan">Build a premier NYC gallery. Pay rent for a year, sell 24 originals, represent 6 artists and reach 80 reputation.</p>
     ${old&&old.state!=='bankrupt'?`<div class="resume"><button class="primary" data-act="resume"><span>Continue · ${esc(old.name)}</span>${icon('arrow',25)}</button><p class="micro">${dateText(old)} &nbsp; / &nbsp; ${balance(old)}</p>${btn('restart','Start a new gallery','textbtn')}</div>`:
     `<label for="newName" class="micro">Gallery name</label>
     <input id="newName" maxlength="26" type="text" enterkeyhint="done" value="${esc(custom)}" placeholder="Side Street" autocomplete="off">
@@ -99,6 +99,7 @@ function curate(){
   <div class="curatehead"><div><div class="micro red">Opening exhibition</div><h2>Choose five works</h2></div>
     <div class="opennote">On consignment · No upfront cost<br>Opening sales split 50/50 with the artist.</div>
   </div>
+  ${openingAdvice()}
   <div class="grid artgrid">${works.slice(0,8).map(w=>{let pos=selection.indexOf(w.id);return btn('select:'+w.id,`<div class="thumb">${img(w.id)}<i>${pos<0?icon('plus'):pos+1}</i></div><div class="artcap"><b>${w.name}</b><span>${cash(w.price)}</span></div><div class="artistline">${artists[w.a].name} · ${w.medium}</div>`,pos<0?'artcard':'artcard picked',`aria-pressed="${pos>=0}"`)}).join('')}</div>
   <div class="curatefoot"><div class="row"><div class="count">${selection.length}<small> / 5</small></div>${btn('autopick','Auto-pick five','textbtn')}</div>
     ${btn('hang','Hang the show '+icon('arrow',23),'primary',selection.length===5?'':'disabled')}</div></section>`;
@@ -129,6 +130,7 @@ function clocks(){
 function refresh(){
   if(screen!=='game')return;
   save();
+  el('firstShow').innerHTML=lessonBox();
   el('money').innerHTML=`<span class="micro">Balance</span><strong class="${!cover(s,bill(s))?'red':''}">${balance(s)}</strong>`;
   el('fame').innerHTML=`<span class="micro">Reputation <b>${s.rep}</b></span><span class="track"><i style="width:${s.rep}%"></i></span>`;
   el('when').setAttribute('aria-label',dateText(s)+'. End month');
@@ -137,7 +139,10 @@ function refresh(){
   el('chapter').innerHTML=pendingStory(s)?btn('story',`${icon('note')}<span>${chapters[s.month-1][0]}</span><i></i>`,'ribbon'):btn('goal',`${icon('trophy')}<span>${s.awarded?'Premier gallery':s.sold<24?s.sold+' of 24 sales':s.roster.length<6?s.roster.length+' of 6 artists':s.rep<80?s.rep+' of 80 reputation':s.history.length<12?s.history.length+' of 12 months paid':'Ready for review'}</span>`,'ribbon');
   el('expense').innerHTML=btn('ledger',`${icon('ledger',16)} ${cash(bill(s))} due on day 30`,'ribbon');
   if(world)world.sync();else{
-  el('wall').innerHTML=s.wall.map((id,i)=>btn('piece:'+i,`${img(id)}<span>${works[id].name}${s.volumes[id]?'<i class="soldDot"></i>':''}</span>`,'framed',`style="left:${22.15+i*14.25}%" title="${works[id].name} · ${cash(works[id].price)}"`)).join('');
+  el('wall').innerHTML=s.wall.map((id,i)=>{
+    const w=works[id],title=w?w.name+' · '+cash(w.price):'Fill wall '+(i+1);
+    return btn('piece:'+i,w?img(id)+'<span>'+w.name+'</span>':icon('plus',29)+'<span>'+title+'</span>',w?'framed':'framed vacant',`style="left:${22.15+i*14.25}%" title="${title}" aria-label="${title}"`);
+  }).join('');
   el('deco').innerHTML=s.items.map(i=>`<div class="prop prop${i}">${decor[i]}</div>`).join('');
   let peeps=el('people');
   [...peeps.children].forEach(n=>{if(!s.visitors.some(x=>x.id===+n.dataset.id))n.remove()});
@@ -168,6 +173,7 @@ function gallery(){
   <button id="money" data-act="ledger" class="stat"></button><button id="fame" class="stat" data-act="goal"></button>
   <button id="when" data-act="end" class="stat"></button><div id="clock"></div>
   <div class="hudright"><span id="tune">${audioBtn()}</span>${ib('menu','menu','Game menu')}</div></header>
+  <aside id="firstShow" aria-label="First show guide"></aside>
   <div class="outside"><div id="loft" hidden></div><div id="floor"><img class="room" alt="Orchard Street gallery" src="${art('room')}">
   ${climate()}<div id="wall"></div><div id="deco"></div><div id="people"></div><div id="first"></div></div>
   <div class="ribbons"><div id="chapter"></div><div id="expense"></div></div>
@@ -175,7 +181,10 @@ function gallery(){
   <footer class="dock"><nav id="nav"></nav>${btn('end','End month '+icon('next',17),'monthend')}</footer>
   </section>`;
   mountWorld();refresh();
-  if(s.meeting&&!world)fairBoard();
+  if(s.legacySlots&&s.state==='playing'&&!s.meeting&&!s.outing){
+    delete s.legacySlots;save();
+    modal('Your saved gallery','Sold works have moved',`<p>Each original can now sell only once. Past sales and cash are unchanged. Choose new work for the empty frames.</p>${vacancyButtons()}${btn('works','See collection','listen')}`,'small');
+  }else if(s.meeting&&!world)fairBoard();
   else if(s.outing&&!world)counterMenu();
   else if(s.state==='decision')story();
   else if(s.state!=='playing')report();
@@ -189,24 +198,24 @@ const byId=i=>s.visitors.find(v=>v.id===i);
 const headshot=i=>i<8?i:i+8;
 const portrait=i=>i<8?8+i:i+24;
 const nameOf=i=>artists[i].name;
-const soldName=(w)=>`${w.name} · #${s.volumes[w.id]+1}`;
 const bar=(x,n)=>`<span class="track"><i style="width:${Math.min(100,x/n*100)}%"></i></span>`;
 const pair=(label,n,cls='')=>`<div class="pair ${cls}"><span>${label}</span><b>${n}</b></div>`;
 const rows=(items)=>items.map(([k,v,c])=>pair(k,v,c)).join('');
-const outcome=(title,words,sub,graphic='',next='dismiss',action='Back to gallery')=>modal('Orchard Street',title,`${graphic}<p class="quote">${words}</p>${sub?`<p>${sub}</p>`:''}${btn(next,action+' '+icon('arrow'),'primary')}`,'small');
+const outcome=(title,words,sub,graphic='',next='dismiss',action='Back to gallery')=>modal('Orchard Street',title,`${graphic}<p class="quote">${words}</p>${sub?`<p>${sub}</p>`:''}${title==='Sold'&&s.wall.includes(null)?btn('replace:'+s.wall.indexOf(null),'Choose a replacement '+icon('arrow'),'primary')+btn('dismiss','Back to gallery','textbtn'):btn(next,action+' '+icon('arrow'),'primary')}`,'small');
 function help(){
   modal('Guide','How to play',`<div class="guide">
   <h3>Earn a place in New York</h3><p>Finish a year with 80 reputation, six artists, 24 sales and enough cash to pay the last bill. You can renew until you qualify.</p>
   <h3>First day</h3><p>Open, select a visitor, and ask a question before you pitch. Find staff under People. Use ${touchUI?'Art':'Collection'} for exhibitions, Mail for buyers and Goals to track your progress.</p><h3>Set the pace</h3><p>Hang five works and open the door. Select a visitor to talk. The clock pauses inside panels. Closing sends your guests home. Time still passes until you pause it.</p>
-  <h3>Listen before selling</h3><p>Watch where guests linger. Some bid, ask for a hold or want a new hang. Coffee gives you a second question that day. Cleo can add up to three observations per visitor over time. An invitation gives you another chance to ask. Push the wrong buyer and you lose them forever. A red dot records a sale. The next signed print goes up immediately.</p>
+  <h3>Listen before selling</h3><p>Learn a visitor’s taste, pace and budget over several visits. Two different topics build familiarity. Regulars may bid or request a hold. Coffee lets you ask a second question that day. Cleo can add up to three observations per visitor over time. An invitation gives you another chance to ask. Push the wrong buyer and you lose them forever. Sold originals leave the gallery. Fill the empty wall with a new work from your artists. Compare interest and sales under Collection → Artists.</p>
   <h3>Build a following</h3><p>Read mail, change the hang, and make a story choice each month. Negotiate in Mail or pitch an artist at the monthly fair by day 28. Two sales by one artist unlock two more works. Meet your monthly brief for a bonus.</p>
   <h3>Watch the ledger</h3><p>Artists start at 50%. A counteroffer can change the split. Rent, overhead and wages post on day 30. Negative cash after settlement ends your lease, except in Sandbox.</p>
-  <h3>Orchard Street</h3><p>Choose ${touchUI?'Town':'Nearby'} to visit the shops. Ask a neighbor about art and show them a postcard. A fair pass lasts all month.</p>
+  <h3>Orchard Street</h3><p>Choose ${touchUI?'Town':'Nearby'} to visit the shops. Ask a neighbor about art and choose one postcard per person each day. A fair pass lasts all month.</p>
   ${touchUI?'<p class="hint">Tap the speed to cycle through 1×, 2× and 4×. Tap the date to review the bill and end a month.</p>':'<p class="hint">Space · Pause &nbsp; / &nbsp; 1, 2, 4 · Speed &nbsp; / &nbsp; O · Door &nbsp; / &nbsp; Esc · Back</p>'}</div>`);
 }
 function menu(){
   modal('Art Tycoon','Gallery menu',`<div class="choices">
     ${btn('dismiss','Resume '+icon('play'))}
+    ${btn(s.lesson?'skipLesson':'restartLesson',s.lesson?'Skip opening guide':'Show opening guide')}
     ${world?btn('controls','Walk & build controls '+icon('question'))+btn('avatarMenu','Your look '+icon('staff'))+(utc?btn('tour','Unreal exhibition '+icon('arrow')):''):''}${btn('help','How to play '+icon('question'))}${btn('journal','Story journal '+icon('note'))}
     ${touchUI&&!s.meeting?btn('end','End month '+icon('calendar')):''}
     ${btn('slots','Saved galleries '+icon('ledger'))}${btn('motion',`Motion <b>${motion?'On':'Off'}</b>`)}${btn('sound',`Sound <b>${soundOn?'On':'Off'}</b>`)}
@@ -223,21 +232,34 @@ function slots(){
   modal('Local saves','Saved galleries',body,'small');
 }
 function collection(pos){
-  const items=unlocked(s);
-  modal(pos==null?'Exhibition':`Wall ${pos+1}   /   Replace ${works[s.wall[pos]].name}`,pos==null?'The collection':'Choose a work',
-  `${pos==null?`${saleTabs(false)}<p class="intro">Select a work to swap it. Two sales by an artist unlock their next series.</p>`:''}
-  ${pos==null?visitBriefs()+renderBrief():''}<div class="library">${items.sort((a,b)=>Number(s.wall.includes(b.id))-Number(s.wall.includes(a.id))).map(w=>{
-  let i=s.wall.indexOf(w.id);
-  return btn(pos==null?i===-1?'available:'+w.id:'piece:'+i:'swap:'+pos+':'+w.id,`${img(w.id)}<b>${w.name}</b><small>${nameOf(w.a)}</small><small>${cash(w.price)}${i>=0?' · Wall '+(i+1):''}${promisedPiece(s,w.id)?' · Reserved':''}</small>`,i===-1?'libcard':'libcard installed',dis(i===pos));
-  }).join('')}</div>`,'wide');
+  const items=unlocked(s),picking=pos!=null,empty=picking&&s.wall[pos]===null;
+  const choices=empty?reserveStock(s):items;
+  const heading=!picking?'Collection':empty?'Fill wall '+(pos+1):'Replace '+works[s.wall[pos]].name;
+  const byWall=(a,b)=>Number(s.wall.includes(b.id))-Number(s.wall.includes(a.id));
+  const cards=choices.sort(byWall).map(w=>{
+    const i=s.wall.indexOf(w.id),installed=i>=0;
+    const action=picking?'swap:'+pos+':'+w.id:installed?'piece:'+i:'available:'+w.id;
+    const label=promisedPiece(s,w.id)?'Reserved':installed?'Wall '+(i+1):'Available';
+    return btn(action,`${img(w.id)}<b>${w.name}</b><small>${nameOf(w.a)}</small><small>${cash(w.price)} · ${label}</small>`,installed?'libcard installed':'libcard',dis(i===pos));
+  }).join('');
+  const moved=empty&&onView(s).length?`<details class="moveWork"><summary>Move a displayed work here</summary><div class="library">${onView(s).map(id=>btn('swap:'+pos+':'+id,img(id)+'<b>'+works[id].name+'</b><small>From wall '+(s.wall.indexOf(id)+1)+'</small>','libcard')).join('')}</div></details>`:'';
+  const more=items.length&&reserveStock(s).length===0&&s.wall.includes(null)?
+    `<p>Your artists have no more work in storage. Sell two originals by one artist to unlock another pair, or sign someone new.</p><div class="actions">${btn('mail','Check Mail','outline')}${btn('fair','Art fair','outline')}</div>`:'';
+  modal(heading,picking?'Choose an original':'Your collection',
+    `${picking?'':saleTabs(false)+vacancyButtons()+visitBriefs()}
+    ${empty&&choices.length?'<p class="lessonTip">Select a work to hang it on consignment. You pay the artist when it sells.</p>':''}
+    ${inventoryActions()}${more}
+    ${cards?`<div class="library">${cards}</div>`:''}
+    ${moved}${picking?btn('works','Back to collection','textbtn'):renderBrief()}`,'wide');
 }
 function detail(w,i){
-  let a=artists[w.a];
+  if(!w||!inStock(s,w.id))return collection();
+  const a=artists[w.a];
+  const places=s.wall.map((k,j)=>btn('swap:'+j+':'+w.id,k==null?icon('plus',21)+'<small>Empty</small>':img(k),k==null?'vacantChoice':'',`title="${k==null?'Empty wall '+(j+1):works[k].name}"`)).join('');
   modal(a.medium+'   /   '+a.home,w.name,`<div class="split"><div>${img(w.id,'heroArt')}</div><div><div class="identity">${face(headshot(w.a))}<div><h3>${a.name}</h3><small>${a.trait}</small></div></div><p>${a.bio}</p>
-  ${pair('Asking price',cash(w.price))}${pair('Your share',cash(galleryCut(s,w)))}${pair('Editions sold',s.volumes[w.id])}
-  ${i===undefined?`<h4>Replace a work</h4><div class="wallmini">${s.wall.map((k,j)=>btn('swap:'+j+':'+w.id,img(k),'',`title="${works[k].name}"`)).join('')}</div>`:btn('replace:'+i,'Swap work '+icon('swap'),'primary')}</div></div>`,'wide');
+  ${pair('Asking price',cash(w.price))}${pair('Your share',cash(galleryCut(s,w)))}${pair('Artist’s share',studioRate(s,w.a)+'%')}
+  ${i===undefined?`<h4>Hang on consignment</h4><div class="wallmini">${places}</div>`:btn('replace:'+i,'Swap work '+icon('swap'),'primary')}</div></div>`,'wide');
 }
-
 function observations(i,visiting=false){
   const c=s.contacts[i],v=byId(i);
   let lines=c.observations.map((e,j)=>`<li>${e.visit!==c.observations[j-1]?.visit?'<small>Visit '+e.visit+'</small> ':''}${esc(e.text)}</li>`).join('');
@@ -252,7 +274,7 @@ function talk(i){
   if(!v)return;
   if(v.kind!=='browse')return specificVisit(i,v,p);
   const prompts=questionsFor(s,v);
-  if(focusArt!==null&&!s.wall.includes(focusArt))focusArt=null;
+  if(focusArt!==null&&(!v.heard||!s.wall.includes(focusArt)||!saleable(s,focusArt)))focusArt=null;
   const request=requestedWork(s,i);
   if(request){
     return modal(p.job+' · '+neighborRank(c),p.name,`<div class="identity large">${face(portrait(i),78)}<p class="quote">“There it is! I’ll take it.”</p></div>
@@ -265,9 +287,11 @@ function talk(i){
     btn(topic==='pace'?'listen:'+i:'ask:'+i+':'+topic,line+icon('arrow',15))).join('');
   modal(`${p.job}   /   Visit ${c.seen}`,p.name,
   `<div class="identity large">${face(portrait(i),78)}<div class="grow"><p class="quote">“${esc(q)}”</p></div></div>
-  ${!v.heard||secondQuestion(s,v)?`<div class="askBlock">${options}</div>`:''}
+  ${v.previousReply?`<div class="earlierClue"><b>Earlier</b> ${esc(v.previousReply)}</div>`:''}
+  ${lessonInTalk(v)}
+  ${!v.heard||secondQuestion(s,v)&&focusArt===null?`<div class="askBlock">${options}</div>`:''}
   ${observations(i,true)}
-  <h4>Recommend a work</h4><div class="wallmini">${s.wall.map(k=>{const w=works[k];return btn('offer:'+i+':'+k,`${img(k)}<small>${nameOf(w.a).split(' ')[0]}</small><b>${c.bought.includes(k)?'Owned':cash(w.price)}</b>`,focusArt===k?'chosen':'',`title="${w.name}" ${dis(c.bought.includes(k))}`)}).join('')}</div>
+  ${!v.heard?'':!onView(s).some(id=>saleable(s,id))?btn('works','Hang an available work','listen'):`<h4>Recommend a work</h4><div class="wallmini">${onView(s).map(k=>{const w=works[k],reserved=promisedPiece(s,k);return btn('offer:'+i+':'+k,`${img(k)}<small>${nameOf(w.a).split(' ')[0]}</small><b>${reserved?'Reserved':cash(w.price)}</b>`,focusArt===k?'chosen':'',`title="${w.name}" ${dis(reserved)}`)}).join('')}</div>`}
   ${focusArt===null?'':`<h4>${works[focusArt].name} · Your approach</h4><div class="choices compact">
   ${pitchLines(i,focusArt).map((t,j)=>btn(`pitch:${i}:${focusArt}:${j}`,`<span>“${t}”</span><small>${['Give space','Explain','Pressure'][j]}</small>`,j===2?'risk':'')).join('')}</div>`}
   <div class="actions">${btn('dismiss','Let them browse','textbtn')}${btn('pass:'+i,'Say goodbye','textbtn')}</div>`,'conversation');
@@ -276,10 +300,11 @@ function visitorRow(c,i){
   if(!c.seen&&!c.social)return '';
   const p=people[i];
   const pending=s.followups.find(t=>t.i===i);
-  const status=pending?'<small>Following up</small>':c.lost?'<b class="red">Lost</b>':byId(i)?btn('talk:'+i,'Talk','outline'):!canInvite(c)||s.appointment===s.month?'':btn('invite:'+i,'Invite','outline',dis(!s.open||s.visitors.length>=3));
-  return `<section class="contact"><div class="identity">${face(portrait(i))}<div class="grow"><h3>${p.name}</h3><small>${p.job}${c.seen?' · '+c.seen+' visit'+(c.seen===1?'':'s'):''}</small></div>${status}</div>
-  ${c.last?.status&&c.last.status!=='sold'&&works[c.last.work]?`<small class="memory">Last visit · ${({sold:'Bought',passed:'Passed on',budget:'Too much for',withdrawn:'Withdrew offer for',placed:'Reserved',broke:'Missed',helped:'You helped them',lost:'Left for good'})[c.last.status]||'Saw'} ${['helped','lost'].includes(c.last.status)?'':works[c.last.work].name}</small>`:''}
+  const status=c.last?.due>nowDay(s)?`<small>Ready in ${c.last.due-nowDay(s)}d</small>`:pending?'<small>Following up</small>':c.lost?'<b class="red">Lost</b>':byId(i)?btn('talk:'+i,'Talk','outline'):!canInvite(c)||s.appointment===s.month?'':btn('invite:'+i,'Invite','outline',dis(!s.open||s.visitors.length>=3));
+  return `<section class="contact"><div class="identity">${face(portrait(i))}<div class="grow"><h3>${p.name}</h3><small>${p.job}${c.seen?' · '+c.seen+' visit'+(c.seen===1?'':'s'):''}${hasRelationship(c)?' · Familiar':''}</small></div>${status}</div>
+  ${c.last?.status&&c.last.status!=='sold'&&works[c.last.work]?`<small class="memory">Last visit · ${({sold:'Bought',passed:'Passed on',budget:'Too much for',withdrawn:'Withdrew offer for',placed:'Reserved',considering:'Considering',broke:'Missed',helped:'You helped them',lost:'Left for good'})[c.last.status]||'Saw'} ${['helped','lost'].includes(c.last.status)?'':works[c.last.work].name}</small>`:''}
   ${c.bought.length?`<div class="pastBuys"><small>Purchased</small> ${c.bought.map(k=>works[k].name).join(' · ')}</div>`:''}
+  ${c.topics?.length?`<small class="memory">Discussed · ${c.topics.map(t=>({art:'taste',price:'budget',pace:'pace'})[t]).join(' · ')}</small>`:''}
   ${neighborNote(i)}${observations(i)}</section>`;
 }
 function staffing(){
@@ -305,26 +330,24 @@ function peopleBook(group=0){
   if(group===2)body=staffing();
   modal('Address book','People',`<div class="tabs">${tabs}</div>${group===0?'<p class="hint">Invite one past visitor or familiar neighbor each month while open.</p>':''}${body}`);
 }
-function saleTabs(sold){
-  return `<div class="tabs">${btn('works','Collection',sold?'':'active')}${btn('archive','Sold · '+s.sold,sold?'active':'')}</div>`;
+function saleTabs(which){
+  return `<div class="tabs">${btn('works','Collection',!which?'active':'')}${btn('performance','Artists',which==='artists'?'active':'')}${btn('archive','Sold · '+s.sold,which===true?'active':'')}</div>`;
 }
 function salesArchive(){
-  const rows=new Map();
+  const receipts=new Map();
   for(const sale of [...s.saleBook].reverse()){
-    if(!rows.has(sale.id))rows.set(sale.id,[]);
-    rows.get(sale.id).push(sale);
+    if(!receipts.has(sale.id))receipts.set(sale.id,[]);
+    receipts.get(sale.id).push(sale);
   }
-  for(const w of works)if(s.volumes[w.id]&&!rows.has(w.id))rows.set(w.id,[]);
-  const pieces=Array.from(rows,([id,editions])=>{
-    const w=works[id],count=s.volumes[id],prior=count-editions.length;
-    return `<details class="soldRow"><summary>${img(id,'stamp')}<div class="grow"><h3>${w.name}</h3><small>${nameOf(w.a)}</small></div><b>${count} sold</b>${icon('down',16)}</summary>
-    ${editions.map(e=>pair(`<small>#${e.edition} · ${months[(e.month-1)%12].slice(0,3)} ${e.day}, Year ${Math.ceil(e.month/12)}</small><br>${esc(e.buyer)}`,cash(e.price))).join('')}
-    ${prior?`<p class="hint">${prior} sold before detailed receipts were recorded.</p>`:''}</details>`;
+  for(const w of works)if(s.volumes[w.id]&&!receipts.has(w.id))receipts.set(w.id,[]);
+  const pieces=Array.from(receipts,([id,sales])=>{
+    const w=works[id],label=s.volumes[id]>1?'Past sales':sales.length?cash(sales[0].price):'Sold';
+    return `<details class="soldRow"><summary>${img(id,'stamp')}<div class="grow"><h3>${w.name}</h3><small>${nameOf(w.a)}</small></div><b>${label}</b>${icon('down',16)}</summary>
+    ${sales.map(e=>pair(`<small>${months[(e.month-1)%12].slice(0,3)} ${e.day}, Year ${Math.ceil(e.month/12)}</small><br>${esc(e.buyer)}`,cash(e.price)+' · '+cash(e.price-pctof(e.price,e.share??50))+' to you')).join('')}
+    ${s.volumes[id]>sales.length?'<p class="hint">Some sales predate detailed receipts.</p>':''}</details>`;
   }).join('');
-  modal('Sales archive','Sold works',saleTabs(true)+(pieces||'<p class="hint">Sold editions will appear here.</p>'));
+  modal('Sales archive','Sold works',saleTabs(true)+(pieces||'<p>Sold originals will appear here.</p>'));
 }
-
-
 function shop(){
   modal('Interiors','Furnish the gallery',(world?'<p class="hint">Choose a piece to place it in the overhead view.</p>':'')+fixtures.map((f,i)=>`<div class="entry"><div class="furn">${decor[i]}</div><div class="grow"><h3>${f.name}</h3><p>${f.bonus}</p></div>${s.items.includes(i)?world?btn('move:'+i,'Move','outline'):'<b>Installed</b>':btn('buy:'+i,'Buy · '+cash(f.cost),'outline',dis(!cover(s,f.cost)))}</div>`).join('')+pair('Balance',balance(s)));
 }
@@ -392,13 +415,13 @@ function ledger(){
   const sales=total(s.log.filter(x=>x.category==='Sales').map(x=>x.value));
   modal('Accounts   /   '+yearMonth(s),'Ledger',`<div class="twocol"><div>${rows([['Opening balance',s.mode===3?'∞':cash(s.begin)],['Gross sales',cash(sales)],['Artist shares',cash(shares)],['Other income & costs',dif(s.cash-s.begin-sales-shares)],['Cash now',balance(s),'bold']])}</div>
   <div>${rows([['Rent',cash(rent)],['Operating costs',cash(utilities)],['Payroll',cash(bill(s)-rent-utilities)],['Due on day 30',cash(bill(s))],['After bills',s.mode===3?'∞':cash(s.cash-bill(s)),cover(s,bill(s))?'bold':'red bold']])}</div></div>
-  <h4>Transactions</h4>${entries()||'<p>No entries yet.</p>'}${s.history.length?'<h4>Previous months · Net</h4>'+s.history.slice().reverse().map(obj=>pair(obj.month+' · '+obj.sales+' sales',dif(obj.net))).join(''):''}`,'wide');
+  ${btn('performance','Compare artists '+icon('arrow',16),'listen')}<h4>Transactions</h4>${entries()||'<p>No entries yet.</p>'}${s.history.length?'<h4>Previous months · Net</h4>'+s.history.slice().reverse().map(obj=>pair(obj.month+' · '+obj.sales+' sales',dif(obj.net))).join(''):''}`,'wide');
 }
 const entries=()=>s.log.slice().reverse().map(t=>pair(`<small>${pad(t.day)}</small> &nbsp; ${t.label}`,dif(t.value))).join('');
 function briefInfo(){
   const sales=s.log.filter(t=>t.category==='Sales');
   let goal=[
-   ['Sell three editions',sales.length,3],
+   ['Sell three originals',sales.length,3],
    ['Earn $12,000 in gross sales',total(sales.map(x=>x.value)),12000],
    ['Sell work by three artists',new Set(s.log.filter(x=>x.category==='Artist shares').map(t=>t.label)).size,3],
    ['Attend the art fair and make two sales',Math.min(2,sales.length)+Number(s.fair),3],
@@ -430,7 +453,7 @@ function story(){
   if(i===4&&gone(1))n=n.replace('Ken’s clients','An advisory group');
   if(i===8&&gone(2))scene='c8';
   modal(`The fifth wall   /   ${pad(i+1)} of 12`,t[0],`<img class="sceneImg" alt="" src="${art(scene)}">
-  ${i?`<p class="echo">${lines[i-1][s.choices[i-1]]}</p>`:''}<p class="narrative">${n}</p>${i===0?'<p class="hint">Your choices shape the ending. The balance shapes your ending.</p>':''}
+  ${i?`<p class="echo">${lines[i-1][s.choices[i-1]]}</p>`:''}<p class="narrative">${n}</p>${i===0?'<p class="hint">Your choices shape the ending.</p>':''}
   <div class="choices">${[0,1].map(k=>{let a=t[3+k*3],r=t[4+k*3];return btn('choice:'+k,`<span>${t[2+3*k]}</span><small>${dif(a)} &nbsp; · &nbsp; ${r>0?'+':''}${r} rep</small>`,'',dis(a<0&&!cover(s,-a)))}).join('')}</div>`,s.state==='decision'?'required':'');
 }
 function confirmEnd(){
@@ -500,17 +523,24 @@ function act(a){
   if(k==='mode'){
     mode=i;document.querySelectorAll('.modes button').forEach((b,n)=>{b.classList.toggle('active',n===i);b.setAttribute('aria-pressed',n===i)});return
   }
-  if(k==='start'){custom=el('newName').value.trim()||'Side Street';selection=[];curate();return}
+  if(k==='skipLesson'){
+    if(screen==='curate'){guiding=false;curate()}
+    else if(s){s.lesson=null;hide()}
+    return
+  }
+  if(k==='start'){guiding=true;custom=el('newName').value.trim()||'Side Street';selection=[];curate();return}
   if(k==='autopick'){selection=[0,2,4,6,1];curate();scrollTo(0,0);return}
   if(k==='select'){
     if(selection.includes(i))selection=selection.filter(w=>w!==i);
     else if(selection.length<5)selection.push(i);else{toast('Remove a work to choose another.');return}
     const y=window.scrollY;curate();scrollTo(0,y);return
   }
-  if(k==='hang'&&selection.length===5){s=startGame(mode,custom,selection);fresh=false;gallery();ATSound.play('open');return}
+  if(k==='hang'&&selection.length===5){s=startGame(mode,custom,selection);if(guiding)s.lesson={};fresh=false;gallery();ATSound.play('open');return}
   if(!s||screen!=='game')return;
   if(outingAction(k,args,i,j))return;
   if(k==='menu'){menu();return}
+  if(k==='restartLesson'){s.lesson={};hide();return}
+  if(k==='performance')return performanceReport();
   if(k==='visitorTask')return talk(i);
   if(k==='controls'){controls3D();return}
   if(k==='changeView'){classicSession=!!world;leaveWorld();gallery();return}
@@ -523,7 +553,8 @@ function act(a){
     if(!v||!s.staff.includes(1)||s.staffSales>=2||v.kind!=='browse')return;
     const w=omarMatch(s,v);
     if(w){
-      s.staffSales++;s.contacts[i].bought.push(w.id);remember(s,v,'sold',w.id);recordSale(s,w.id,w.price,'Omar for '+people[i].name,true,i);
+      if(!recordSale(s,w.id,w.price,'Omar for '+people[i].name,true,i))return;
+      s.staffSales++;remember(s,v,'sold',w.id);
       depart(s,i);bonus();refresh();ATSound.play('sale');
       outcome('Sold',people[i].name+' chose '+w.name+'.',cash(galleryCut(s,w))+' to the gallery',img(w.id,'keepsake'))
     }else outcome('No sale','“I’ll let them keep looking.”','Try a different hang while they’re here.');
@@ -553,20 +584,18 @@ function act(a){
   if(k==='archive')return salesArchive();
   if(k==='works')return collection();
   if(k==='replace')return collection(i);
-  if(k==='piece')return detail(works[s.wall[i]],i);
-  if(k==='available')return detail(works[i]);
+  if(k==='piece')return s.wall[i]===null?collection(i):detail(works[s.wall[i]],i);
+  if(k==='available')return inStock(s,i)?detail(works[i]):collection();
   if(k==='swap'||k==='breakHold'){
-    if(k==='swap'&&promisedPiece(s,s.wall[i])&&!s.wall.includes(j))return modal('Reserved edition','Break this hold?',`<p>Replacing ${works[s.wall[i]].name} will cancel the reservation and the promised sale.</p>${btn('breakHold:'+i+':'+j,'Cancel hold & replace','primary')}${btn('dismiss','Keep it on view','textbtn')}`,'small');
-    if(k==='breakHold')cancelHold(s,s.wall[i]);
-    let other=s.wall.indexOf(j);
-    if(other!==-1)s.wall[other]=s.wall[i];
-    s.wall[i]=j;s.stale=0;hide();
+    if(k==='swap'&&promisedPiece(s,s.wall[i])&&!s.wall.includes(j))return modal('Reserved original','Break this hold?',`<p>Replacing ${works[s.wall[i]].name} will cancel the reservation and the promised sale.</p>${btn('breakHold:'+i+':'+j,'Cancel hold & replace','primary')}${btn('dismiss','Keep it on view','textbtn')}`,'small');
+    if(!hangWork(s,i,j,k==='breakHold'))return collection();
+    hide();
     const waiting=s.visitors.find(v=>['hunt','pair'].includes(v.kind)&&readyHang(s,v));
     toast(waiting?people[waiting.id].name+' is ready to look.':'On view · '+works[j].name);return
   }
   if(k==='talk'||k==='greet'){if(world){if(tab)hide();world.approach('guest:'+i);return}s.guided=true;focusArt=null;talk(i);return}
   if(k==='listen'||k==='ask'){listen(s,i,k==='ask'?args[1]:'pace');talk(i);return}
-  if(k==='offer'){focusArt=j;talk(i);requestAnimationFrame(()=>{const v=layer.querySelector('.inside');if(!v)return;const choices=v.querySelector('.choices');if(choices&&touchUI)choices.scrollIntoView({block:'nearest'});else v.scrollTop=v.scrollHeight});return}
+  if(k==='offer'){if(!s.wall.includes(j)||!saleable(s,j)||!byId(i)?.heard)return;focusArt=j;talk(i);requestAnimationFrame(()=>{const v=layer.querySelector('.inside');if(!v)return;const choices=v.querySelector('.choices');if(choices&&touchUI)choices.scrollIntoView({block:'nearest'});else v.scrollTop=v.scrollHeight});return}
   if(['pass','bid','returnBid','resumeVisit','finishBid','match','favor','hold'].includes(k))return visitChoice(k,i);
   if(k==='ribbon'){
     if(pinRibbon(s,i)){ATSound.play('win');refresh()}
@@ -619,7 +648,7 @@ function act(a){
     settle(s);housekeep();return
   }
   if(k==='nextmonth'){nextMonth(s);gallery();return}
-  if(k==='tour'&&utc){forceHide();touring=true;const request='AT_TOUR|'+s.wall.join('|')+'|'+total(s.items.map(n=>1<<n));
+  if(k==='tour'&&utc){forceHide();touring=true;const request='AT_TOUR|'+s.wall.map(id=>id??-1).join('|')+'|'+total(s.items.map(n=>1<<n));
     if(window.ue?.orchard?.visit)window.ue.orchard.visit(request);
     else {document.title=request;setTimeout(()=>{if(touring){window.returnFromTour();toast('Tour unavailable in this window.')}},1800)}
     clocks()}
@@ -684,7 +713,7 @@ function mountWorld(){
      name:s.name,state:s,esc,unreal:utc,
      motion:()=>motion,blocked:()=>!!tab||touring||screen!=='game'||s.state!=='playing',
      tag:v=>visitTag(s,v),
-     work:id=>({...works[id],artist:artists[works[id].a].name}),
+     work:id=>works[id]?({...works[id],artist:artists[works[id].a].name}):null,
      first:firstWork,artist:nameOf,guest:i=>people[i].name,employee:i=>staff[i].name,
      face:i=>face(portrait(i),43),neighbors:()=>aroundTown(s),placeLabel:locationLabel,image:i=>art('w'+i),itemName:i=>fixtures[i].name,
      fairName:()=>fairs[(s.month-1)%12],price:i=>cash(fixtures[i].cost),notify:toast,clock:clocks,
@@ -728,7 +757,7 @@ function controls3D(){
  modal('Orchard Street','Getting around',`${btn('recover','Reset position','listen')}<div class="guide walkGuide">
  <h3>Walk the floor</h3><p>Use WASD or the thumbstick. Drag or use the arrow keys to turn, scroll to zoom and hold Shift to run. Click the floor to walk there. C centers your camera. Press R to return to the entrance.</p>
  <h3>Meet people</h3><p>Walk up and press E, or select a person to approach them. Use their portrait to find them across the room. Try the art, mail desk and front door, too.</p>
- <h3>Build</h3><p>Press B to switch views. Open Furnish to add a piece. Select a numbered print to create a freestanding wall. Rehang sends it back. Drag it into place, R to rotate, Enter to confirm, Esc to cancel. Time pauses while building.</p>
+ <h3>Build</h3><p>Press B to switch views. Open Furnish to add a piece. Select a numbered work to create a freestanding wall. Rehang sends it back. Drag it into place, R to rotate, Enter to confirm, Esc to cancel. Time pauses while building.</p>
  <h3>Head outside</h3><p>Walk through the glass doors to Orchard Street. Find a shop on either side of the gallery, or choose Nearby. The red sign takes you to the fair.</p></div>${btn('help','Gallery guide '+icon('arrow'),'listen')}`);
 }
 function assistantChat(i){
@@ -738,8 +767,8 @@ function assistantChat(i){
    const reports=s.contacts.map((c,j)=>({j,c})).filter(o=>o.c.observations.length&&byId(o.j));
    choices=reports.map(({j})=>`<h4>${people[j].name}</h4>${observations(j,true)}`).join('')||'<p class="hint">Give Cleo two open days with a guest for a new observation.</p>';
  }else{
-   const warm=s.visitors.filter(v=>v.kind==='browse'&&(v.heard||v.spoken||v.daysWithHost>=2));
-   choices=pair('Closed this month',s.staffSales+' / 2')+(s.staffSales<2?warm.map(v=>btn('follow:'+v.id,'Follow up with '+people[v.id].name+icon('arrow'),'listen')).join('')||'<p class="hint">Speak to a visitor first or give Cleo two days with them.</p>':'');
+   const warm=s.visitors.filter(v=>canFollowUp(s,v));
+   choices=pair('Closed this month',s.staffSales+' / 2')+(s.staffSales<2?warm.map(v=>btn('follow:'+v.id,'Follow up with '+people[v.id].name+icon('arrow'),'listen')).join('')||'<p class="hint">Ask a question first. Omar can help returning visitors or follow up near the end of a visit.</p>':'');
  }
  modal(a.job,a.name,`<p class="quote">“${intro}”</p>${choices}${btn(i===0?'staff':'ledger',i===0?'Open address book':'See ledger','listen')}${btn('group:2','Manage staff','textbtn')}`,'speaker');
 }

@@ -33,7 +33,7 @@ function check(){
  const game=base();
  game.stories={a7:{at:1,heard:[0]},v10:{at:22,heard:[1]}};
  game.joins=[7];send(game,{type:'artist',a:7});
- game.wall[2]=33;
+ game.roster.push(8);game.wall[2]=33;
  game.visitors=[{id:10,serial:22,kind:'hold',focus:33,bid:2275,ttl:3,occurrence:1}];
  globalThis.s=restore(game);
  const eve=mailEntry(s.inbox[0]);
@@ -49,7 +49,7 @@ function check(){
 const panel={};
 vm.runInNewContext(code+'\n;('+check.toString()+')()',{
  assert,console,panel,esc:String,headshot:Number,portrait:Number,
- face:()=>'',img:()=>'',observations:()=>'',dis:()=>'',
+ icon:()=>'',face:()=>'',img:()=>'',observations:()=>'',dis:()=>'',
  btn:(act,txt)=>`<button data-act="${act}">${txt}</button>`,pair:(a,b)=>a+' '+b,
  modal:(label,title,body)=>Object.assign(panel,{title,body})
 });

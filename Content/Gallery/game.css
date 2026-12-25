@@ -740,3 +740,69 @@ svg{display:block;flex-shrink:0}.ic{vertical-align:middle}.row,.actions,.identit
 @media(min-width:580px) and (max-height:540px) and (orientation:landscape){
  .touch .conversation .guestNotes{grid-column:1}
 }
+
+/* The opening guide follows the actual selection, conversation and sale. */
+.openingAdvice,.lessonTop,.lessonNext,.vacancies{display:flex;align-items:center;gap:12px}
+.openingAdvice{justify-content:space-between;border-top:1px solid var(--line);padding:8px 0 12px;font-size:15px;line-height:1.38}
+.openingAdvice b{font:700 12px var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--red);margin-right:.6em}
+.openingAdvice .textbtn,.lessonTop .textbtn{white-space:nowrap;text-decoration:underline;text-underline-offset:3px;font-size:13px;font-weight:600}
+.curate:has(.openingAdvice) .curatehead{margin-bottom:12px}
+#firstShow:not(:empty){display:grid;grid-template-columns:auto 1fr auto auto;grid-template-rows:auto auto;align-items:center;gap:3px 22px;padding:10px max(2vw,var(--safeR,0px)) 10px max(2vw,var(--safeL,0px));background:var(--ink);color:var(--paper);flex-shrink:0}
+#firstShow:empty,.studio.isBuilding #firstShow:not(:empty),.studio:has(.isPlan) #firstShow:not(:empty),.atFair #firstShow:not(:empty){display:none}
+.lessonTop{display:contents}.lessonTop .micro{grid-area:1/1/3/2;color:#f8cd78}
+.lessonTop .textbtn{grid-area:1/4/3/5;color:var(--paper);font-size:13px}
+#firstShow strong{grid-area:1/2;font:610 19px/1.15 var(--serif)}
+#firstShow p{grid-area:2/2;font-size:14px;line-height:1.35}
+.lessonNext{grid-area:1/3/3/4;color:var(--ink);background:var(--gold);min-height:41px;justify-content:space-between;font-size:14px;padding:6px 15px;border-radius:4px}
+.lessonNext:hover{background:#ffdc98}
+.moveWork{margin:12px 0;border-top:1px solid var(--line)}.moveWork summary{cursor:pointer;padding:14px 0;font-weight:600}
+@media(max-width:700px){
+ #firstShow:not(:empty){grid-template-columns:1fr auto;grid-template-rows:auto auto;gap:4px 10px;padding:6px max(12px,var(--safeR,0px)) 9px max(12px,var(--safeL,0px))}
+ .lessonTop .micro{grid-area:1/1;font-size:11px}
+ #firstShow strong{display:none}
+ .lessonTop .textbtn{grid-area:1/2;justify-self:end;padding:5px 0;font-size:12px}
+ #firstShow p{grid-area:2/1;font-size:13px;line-height:1.28}
+ .lessonNext{grid-area:2/2;min-height:42px;font-size:13px;gap:5px;padding-inline:11px;max-width:120px}
+ .openingAdvice{position:sticky;top:0;z-index:3;padding-top:8px;min-height:74px;background:var(--paper);border-bottom:1px solid var(--line)}
+}
+@media(max-height:535px) and (orientation:landscape){
+ #firstShow:not(:empty){grid-template-columns:auto 1fr auto auto;grid-template-rows:1fr;gap:9px;padding:3px max(11px,var(--safeR,0px)) 3px max(11px,var(--safeL,0px))}
+ #firstShow .lessonTop .micro{grid-area:1/1;font-size:10px;max-width:53px;line-height:1.3}
+ #firstShow .lessonTop .textbtn{grid-area:1/4;min-height:34px;font-size:12px}
+ #firstShow strong{display:none}#firstShow p{grid-area:1/2;font-size:12px;line-height:1.27;margin:0}
+ .lessonNext{grid-area:1/3;font-size:12px;min-height:37px;padding:5px 8px;gap:3px;max-width:105px}.lessonNext svg{display:none}
+}
+.dialog .lessonTip{background:var(--paper2);border-left:3px solid #bc873a;padding:10px 13px;margin:11px 0 13px;font-size:14px;line-height:1.4}
+.lessonTip p{margin-top:6px}.lessonTip .primary{margin-top:10px;min-height:41px;padding-block:8px}
+#floor .framed.vacant{display:grid;place-items:center;aspect-ratio:1;background:#eee8da;color:var(--ink);border-color:#796b52}
+.wallmini .vacantChoice{display:grid;align-content:center;justify-items:center;gap:5px;border:1.5px dashed #806943;aspect-ratio:1;background:var(--paper2)}
+.wallmini .vacantChoice small{font-size:12px!important}
+.vacancies{flex-wrap:wrap;margin:13px 0;gap:6px}
+.vacancies .outline{padding:9px 11px;min-height:41px;font-size:14px;gap:6px}
+.library{margin:15px 0 20px}.library:empty{display:none}.library .libcard{align-self:start}
+.resultsWrap{max-width:100%;overflow-x:auto}
+.results{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:15px}
+.results th,.results td{padding:13px 8px;text-align:right;border-bottom:1px solid var(--line)}
+.results th:first-child{text-align:left;padding-left:0}
+.results thead th{font-size:13px;color:var(--muted)}
+.results tr td:last-child,.results tr th:last-child{padding-right:0;white-space:nowrap}
+.results td b{color:var(--red)}
+@media(min-width:861px){
+ .curate:has(.openingAdvice) .thumb{height:clamp(112px,calc(27dvh - 41px),346px)}
+ .curate:has(.openingAdvice) .curatehead{margin-top:1.6vh}
+ .curate:has(.openingAdvice) .curatefoot{margin-top:2vh;padding-top:1.4vh}
+}
+@media(max-width:700px){
+ .openingAdvice{font-size:14px;align-items:start}.openingAdvice .textbtn{margin-top:-6px}
+ .results{font-size:13px}.results td,.results th{padding:10px 4px}.results thead th{font-size:11px}
+ .resultsWrap{margin-inline:-4px;max-width:calc(100% + 8px)}
+ .dialog .lessonTip{font-size:13px;padding:8px 10px}
+}
+@media(max-height:535px) and (orientation:landscape){
+ .touch .conversation .inside .lessonTip{grid-column:1;margin:0}
+ .touch .conversation .inside .askBlock{grid-column:1;grid-row:auto}
+}
+
+.earlierClue{font-size:14px;line-height:1.38;padding:9px 0;border-bottom:1px solid var(--line);color:var(--muted)}
+.earlierClue b{font-size:12px;text-transform:uppercase;letter-spacing:.06em;margin-right:6px}
+@media(min-width:580px) and (max-height:540px) and (orientation:landscape){.touch .conversation .inside .earlierClue{grid-column:1;padding:4px 0;font-size:13px}}

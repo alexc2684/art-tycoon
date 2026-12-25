@@ -3,13 +3,14 @@
 const studioRate=(s,a)=>s.contracts?.[a]?.share??50;
 const galleryCut=(s,w,price=w.price)=>price-Math.round(price*studioRate(s,w.a)/100);
 const inMoney=n=>Math.max(0,Math.round(n/25)*25);
-const dealNow=(s,m)=>m&&!m.done&&(m.type==='artist'?!s.roster.includes(m.a):!!m.buyer&&m.m===s.month);
+const dealNow=(s,m)=>m&&!m.done&&(m.type==='artist'?!s.roster.includes(m.a):!!m.buyer&&m.m===s.month&&saleable(s,m.w));
 const artistTerms=m=>m.terms||{freight:900,share:50};
 const whoBuys=['Ira Bloom · Advisory','Ada Li · Advisory','Mika West · Advisory','June Farrow · Collector','Wes Hall · Collector','Ari Sanz · Collector'];
 const dealParty=m=>m.buyer?'b'+Math.max(0,whoBuys.indexOf(m.buyer)):'a'+m.a;
 const pctof=(amount,pct)=>Math.round(amount*pct/100);
 function declineOffer(s,m){
  if(!dealNow(s,m))return false;
+ if(m.buyer)trackArt(s,m.w,'passes');
  m.done=true;m.read=true;m.status='Declined';
  const key=dealParty(m);
  s.dealHistory??={};s.dealHistory[key]={status:'declined',month:s.month};
@@ -62,9 +63,9 @@ function mailIntro(s,m){
  if(m.type==='artist')return studioAsks[m.a][0];
  const w=works[m.w],r=s.dealHistory?.[dealParty(m)];
  if(r?.status==='signed'&&r.w!==m.w&&works[r.w])return `After ${works[r.w].name}, I’m ready for another. Can we agree on ${w.name}?`;
- if(r?.status==='declined'&&r.month<s.month)return `We missed each other last time. I have a different figure in mind for ${w.name}.`;
+ if(r?.status==='declined'&&r.month<s.month)return `We couldn’t agree last time. Would you consider this offer for ${w.name}?`;
  return [
-  `My client keeps coming back to ${w.name}. Could you hold an edition at this price?`,
+  `My client keeps coming back to ${w.name}. Would you sell it for this amount?`,
   `I showed ${w.name} at the planning meeting. We can move today, within budget.`,
   `Our shortlist is down to two. Where could we land on ${w.name}?`,
   `I measured the wall twice. I’d like to make an offer on ${w.name}.`,

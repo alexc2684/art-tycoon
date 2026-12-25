@@ -20,7 +20,7 @@ function mailEntry(m){
    if(m.amount)terms=pair('Sold by reservation',cash(m.amount));
  }else{
    const t=artistTerms(m);
-   const status=expired?'Expired':m.status||'';
+   const status=expired?'Expired':buy&&!m.done&&promisedPiece(s,m.w)?'Reserved for a visitor':m.status||'';
    message=m.done&&m.status!=='Withdrawn'?(buy?w.name:`${a.medium} · ${a.home}`):m.answer||mailIntro(s,m);
    if(m.done&&m.status==='Sold')terms+=pair('Sale price',cash(m.amount));
    if(m.done&&m.status==='Signed')terms+=pair(cash(t.freight)+' freight',t.share+'% to artist');
@@ -42,7 +42,7 @@ function mailbox(){
  const messages=s.inbox.slice().sort((a,b)=>Number(!!dealNow(s,b))-Number(!!dealNow(s,a))||b.id-a.id);
  const body=messages.map(mailEntry).join('');
  for(const t of s.inbox)t.read=true;
- modal('Correspondence','Mail',`<p class="hint">Purchase offers expire at the end of day 30.</p>${s.stale===s.month?btn('works','These buyers need a new hang · Change works','listen'):''}${body||'<p>Collectors write from 3 reputation. Artist proposals begin at 12.</p>'}`);
+ modal('Correspondence','Mail',`${vacancyButtons()}<p class="hint">Purchase offers expire at the end of day 30.</p>${s.stale===s.month?btn('works','These buyers need a new hang · Change works','listen'):''}${body||'<p>A personal recommendation that sells can bring a referral at 3 reputation. Artist proposals start at 12.</p>'}`);
 }
 function offerForm(m,guest=null){
  const buyer=guest||m.buyer;
@@ -56,7 +56,7 @@ function offerForm(m,guest=null){
  `<div class="identity">${face(headshot(m.a))}<div><h3>${artists[m.a].medium} · ${artists[m.a].home}</h3><small>Current offer · ${cash(t.freight)} freight & ${t.share}% to the artist</small></div></div>
  <label class="offerField">You cover ($)<input id="dealPrice" type="number" inputmode="numeric" min="0" max="900" step="1" value="${initial}"></label>
  <label class="offerField">Artist’s share<select id="dealShare">${[45,50,55,60,65].map(x=>`<option value="${x}" ${x===t.share?'selected':''}>${x}%</option>`).join('')}</select></label>
- <p class="hint">Freight is paid once. The split applies to every edition. ${m.rounds?'One counter left.':'Two counters available.'}</p>`;
+ <p class="hint">Freight is paid once. The split applies to each work sold. ${m.rounds?'One counter left.':'Two counters available.'}</p>`;
  modal('Counteroffer',esc(name),`${form}<div id="dealMath" aria-live="polite"></div>
   ${btn((guest?'returnBid:':'propose:')+(guest?guest.id:m.id),'Send counter '+icon('arrow'),'primary','id="sendTerms"')}
   ${btn(guest?'resumeVisit:'+guest.id:'mail','Back','textbtn')}`,'small');
@@ -93,9 +93,7 @@ function handleMail(k,i){
  if(m.done)toast(m.status==='Sold'?`${works[m.w].name} sold · ${cash(galleryCut(s,works[m.w],m.amount))} to the gallery`:m.status==='Signed'?`${artists[m.a].name} signed · ${studioRate(s,m.a)}% to the artist`:m.status)
 }
 function directReward(){
- s.direct=(s.direct||0)+1;
- if(s.direct%3===0){reputation(s,2);order(s,'collector');return ' · +2 reputation for personal sales'}
- return '';
+ return s.direct%3===0?' · +2 reputation for personal sales':'';
 }
 function specificVisit(i,v,p){
  const w=works[v.focus],present=readyHang(s,v);
@@ -120,8 +118,8 @@ function specificVisit(i,v,p){
     const possible=s.day<=28;
     actions=`<p>Keep this title on view through day ${Math.min(30,s.day+2)}.</p><div class="payLine">${sell(v.bid)}</div>${btn('hold:'+i,possible?'Reserve for two days':'Too late this month','primary',dis(!possible))}`;
    }else{
-    intro=v.kind==='pair'?`Now I can see them together. I’ll take ${w.name}.`:`There it is. It looks better here than it did in the catalog.`;
-    actions=`<div class="payLine">${sell(w.price)}</div>${btn('match:'+i,'Sell the edition '+icon('arrow'),'primary')}`;
+    intro=v.kind==='pair'?`Now I can see them together. I’ll take ${w.name}.`:`There it is. I’m glad I got to see it in person. I’ll take it.`;
+    actions=`<div class="payLine">${sell(w.price)}</div>${btn('match:'+i,'Sell this work '+icon('arrow'),'primary')}`;
    }
  }
 
@@ -151,19 +149,20 @@ function visitChoice(k,i){
   outcome('On hold',`“I’ll come back for ${w.name}.”`,`Leave it on view through day ${s.day+2} for ${cash(v.bid)}. Changing frames is fine.`,img(v.focus,'keepsake'));
  }
  if(!readyHang(s,v))return talk(i);
+ if(k==='match'&&!['hunt','pair'].includes(v.kind)||k==='finishBid'&&v.kind!=='offer')return talk(i);
  const amount=v.kind==='offer'?v.bid:w.price;
  if(!cashOut(s,v,v.focus,amount))return hide();
  const tail=directReward();bonus();refresh();ATSound.play('sale');
- outcome('Sold','“'+esc(s.contacts[i].bought.length===1?p.buy:[`I’ll make room beside ${works[s.contacts[i].bought.at(-2)].name}.`,`It’s a deal. Can I pick up ${w.name} on the way home?`,`You remembered. I’m glad I came back.`][v.turn%3])+'”',`${w.name} · ${cash(galleryCut(s,w,amount))} to the gallery${tail}`,`<div class="receipt">${face(portrait(i),100)}${img(w.id)}</div>`)
+ outcome('Sold','“'+esc(s.contacts[i].bought.length===1?p.buy:[`I’ll make room beside ${works[s.contacts[i].bought.at(-2)].name}.`,`It’s a deal. Can I pick up ${w.name} on the way home?`,`It’s a deal. I’m glad I came back.`][v.turn%3])+'”',`${w.name} · ${cash(galleryCut(s,w,amount))} to the gallery${tail}`,`<div class="receipt">${face(portrait(i),100)}${img(w.id)}</div>`)
 }
 
 
 function fairLines(a,n){
  const detail=a.titles[0],local=a.home;
  return [
-  [`You can write the label for ${detail}.`,`Your studio gets the last edit on the show text.`,`No one prints your biography until you sign off.`][n],
-  [`We’ll wire your half the day each edition sells.`,`I can put same-day, 50/50 payment in writing.`,`I’ll show you every receipt and settle your share that night.`][n],
-  [`Bring your collaborators to a public talk.`,`Let’s host a talk and invite your neighbors from ${local}.`,`I’ll put ${detail} at the center of an open discussion.`][n]
+  [`You can write the label for ${detail} and approve the rest.`,`Your studio gets the last edit on the show text.`,`You’ll approve every label before we print it.`][n],
+  [`We’ll wire your share the day each work sells.`,`I’ll put it in writing that you get paid the day each piece sells.`,`I’ll show you every receipt and settle your share that night.`][n],
+  [`Let’s invite the neighborhood to a public talk with you and your guests.`,`Let’s host a talk and invite your neighbors from ${local}.`,`I’ll put ${detail} at the center of an open discussion.`][n]
  ];
 }
 function visitBriefs(){

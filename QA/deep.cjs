@@ -23,8 +23,14 @@ let g=base();switchDoor(g);listen(g,0);pitch(g,0,0,2);assert(g.contacts[0].lost)
 for(let k=0;k<99;k++){g.until=0;g.visitors=[];arrive(g);assert(!g.visitors.some(v=>v.id===0))}
 assert(attend(g));assert(!attend(g));assert(!g.open);
 for(let i=4;i<24;i++)assert(signArtist(g,i,true));assert.equal(unlocked(g).length,48);
-artists.forEach((a,i)=>{for(let j=0;j<2;j++)recordSale(g,firstWork(i),works[firstWork(i)].price,'test',true)});
-assert.equal(unlocked(g).length,96);
+leaveVenue(g);
+artists.forEach((a,i)=>{for(let j=0;j<2;j++){
+ const id=firstWork(i)+j;assert(recordSale(g,id,works[id].price,'test',true));
+ assert(!recordSale(g,id,works[id].price,'test',true));
+}});
+assert.equal(unlocked(g).length,48);
+for(const w of unlocked(g))assert(recordSale(g,w.id,w.price,'test',true));
+assert.equal(g.sold,96);assert.equal(unlocked(g).length,0);assert(g.wall.every(id=>id===null));
 let m=base();reputation(m,72);assert.equal(m.inbox.length,4);assert(signArtist(m,5,false));assert(!signArtist(m,5,false));
 order(m,'advisor');let msg=m.inbox[0];assert(mailSale(m,msg));assert(!mailSale(m,msg));
 let x=base();hire(x,0);hire(x,1);assert.equal(bill(x),7800);x.leaving.push(0);choose(x,0);settle(x);assert.equal(x.cash,9800);nextMonth(x);assert.equal(bill(x),6400);

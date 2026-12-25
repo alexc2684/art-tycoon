@@ -115,13 +115,15 @@ function askAboutArt(s,i){
   if(!m?.followed||m.choice===undefined||m.bond<2||!aroundTown(s).includes(i))return false;
   m.askedArt=true;return true;
 }
-// A postcard is a promise to show a specific edition, never an off-site sale.
+// A postcard is a promise to show an original work, never an off-site sale.
 // The viewing starts only once the player explicitly walks back with them.
 function postcard(s,i,id){
   const m=s.contacts[i]?.social,w=works[id];
   if(!m?.askedArt||m.bond<2||m.viewed===s.month||!aroundTown(s).includes(i)||!s.wall.includes(id)||!w)return false;
-  if(!compatible(s,i,w))return false;
-  m.wish=id;
+  if(m.cardDay===blockDay(s)||!saleable(s,id))return false;
+  m.cardDay=blockDay(s);
+  if(!compatible(s,i,w)){trackArt(s,id,'passes');return false}
+  trackArt(s,id,'interest');m.wish=id;
   return true;
 }
 function walkBack(s,i){
@@ -131,7 +133,7 @@ function walkBack(s,i){
   leaveVenue(s);
   s.open=true;s.firstOpen=true;s.guided=true;
   const place=[0,1,2].find(n=>!s.visitors.some(v=>v.place===n));
-  c.seen++;m.viewed=s.month;delete m.wish;
+  c.seen++;m.viewed=s.month;delete m.wish;sampleWall(s);
   c.recent=++s.arrivals;c.lastKind='browse';
   s.visitors.push({id:i,kind:'browse',turn:c.seen,serial:s.arrivals,focus:id,variant:i%5,place,ttl:s.items.includes(0)?11:8,heard:false,postcard:id});
   return true;
@@ -144,8 +146,10 @@ function requestedWork(s,i){
 function catPick(s){
   const day=blockDay(s);
   // Biscuit tends to sit on whatever has just been hung.
-  if(s.biscuit?.day!==day){
-    s.biscuit={day,id:s.wall[(day+2)%s.wall.length],pats:(s.biscuit?.pats||0)+1};
+  const ids=onView(s);
+  if(!ids.length)return null;
+  if(s.biscuit?.day!==day||!ids.includes(s.biscuit.id)){
+    s.biscuit={day,id:ids[(day+2)%ids.length],pats:(s.biscuit?.pats||0)+1};
   }
   return s.biscuit;
 }

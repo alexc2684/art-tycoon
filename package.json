@@ -1,15 +1,15 @@
 {
   "name": "art-tycoon",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "private": true,
   "description": "Art Tycoon \u2014 a single-player 3D gallery management game on the Lower East Side",
   "scripts": {
-    "test": "node World/path.test.mjs && node QA/deep.cjs && node QA/contacts.cjs && node QA/visits.cjs && node QA/conversation.cjs && node QA/neighborhood.cjs && node QA/dialogue.cjs && node QA/exhibitions.cjs && node QA/full.cjs && node QA/play3d.cjs && node QA/nav3d.cjs && node QA/fair.cjs && node QA/outings.cjs",
+    "test": "node World/path.test.mjs && node QA/originals.cjs && node QA/deep.cjs && node QA/contacts.cjs && node QA/visits.cjs && node QA/conversation.cjs && node QA/neighborhood.cjs && node QA/dialogue.cjs && node QA/review.cjs && node QA/exhibitions.cjs && node QA/opening.cjs && node QA/full.cjs && node QA/play3d.cjs && node QA/nav3d.cjs && node QA/fair.cjs && node QA/outings.cjs",
     "offline": "npm run world && node QA/bundle.cjs",
     "world": "node QA/world.cjs",
     "build": "npm run world && node QA/site.cjs",
     "pretest": "npm run world",
-    "test:mobile": "npm run world && node QA/touch.cjs && node QA/phone.cjs && node QA/viewports.cjs"
+    "test:mobile": "npm run world && node QA/opening.cjs \"\" phone && node QA/touch.cjs && node QA/phone.cjs && node QA/viewports.cjs"
   },
   "devDependencies": {
     "pe-library": "2.0.3",

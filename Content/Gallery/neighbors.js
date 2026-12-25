@@ -2,21 +2,21 @@
 // Each branch keeps the player's answer, immediate reply, follow-up pair and later callback together.
 const neighborStories = {
   "0": {
-    "question": "My class insists the radiator deserves a solo. How do I put that on the program?",
+    "question": "My class insists the radiator deserves a solo. How should I put that on the program?",
     "options": [
       [
         "Give it a stage name.",
         "How do you feel about Clank Sinatra?",
         "Top billing.",
-        "Right above the fourth-grade recorders. They’ll be furious.",
+        "Right above the fourth-grade recorders. They will be furious.",
         "Clank Sinatra got a standing ovation. The custodian came up for the bow."
       ],
       [
         "Let it improvise.",
-        "It’s been rehearsing since October.",
+        "It has been rehearsing since October.",
         "What if the heat cuts out?",
-        "I’ve got twenty kids with spoons. We’ll manage.",
-        "The heat cut out mid-solo. You should’ve heard those spoons."
+        "I have twenty kids with spoons. We will manage.",
+        "The heat cut out in the middle of the solo. You should have heard those spoons."
       ]
     ],
     "artAsk": "What would go above the piano?",
@@ -25,21 +25,21 @@ const neighborStories = {
     "habit": "Taps a spoon to find the room’s tempo"
   },
   "3": {
-    "question": "I need a dragon for a radio play. The milk steamer sounds too polite.",
+    "question": "I need a dragon sound for a radio play. The milk steamer is too polite.",
     "options": [
       [
         "Record Biscuit snoring.",
-        "Can you get a dragon to sleep on cue?",
+        "Can you get a cat to sleep on cue?",
         "Put the recorder in a shoebox.",
-        "Biscuit can’t resist an empty shoebox. Give me ten minutes.",
-        "We kept the purr at the end. Turns out the dragon likes having its ears scratched."
+        "Biscuit cannot resist a shoebox. Give me ten minutes.",
+        "We kept the purr at the end. It turns out the dragon likes having its ears scratched."
       ],
       [
         "Try the subway brakes.",
-        "That squeal on the bend before Delancey?",
+        "The squeal on the bend before Delancey?",
         "Exactly. From the front car.",
-        "I’ll get on one stop early and hold the mic down by the floor.",
-        "The dragon sounds terrifying. In the distance, someone asks if this train goes to Queens."
+        "I will get on one stop early and hold the microphone near the floor.",
+        "The dragon sounds terrifying. In the background, someone asks whether this train goes to Queens."
       ]
     ],
     "artAsk": "What kind of picture would you put in the studio?",
@@ -48,112 +48,112 @@ const neighborStories = {
     "habit": "Records the sounds nobody thinks to keep"
   },
   "5": {
-    "question": "A squirrel stole my last handbill. It says “GRAND OPEING.” Worth a reprint?",
+    "question": "A squirrel stole my last handbill. It says “GRAND OPEING.” Should I make another one?",
     "options": [
       [
         "Keep the typo.",
-        "A limited editon.",
-        "You missed another letter.",
-        "Good. You’re hired. Proofreaders start at eight.",
-        "I saved you copy number two of GRAND OPEING. The squirrel has number one."
+        "Then the squirrel can be our proofreader. It found the mistake first.",
+        "I hope it accepts payment in acorns.",
+        "It does. I am paying it one acorn at a time.",
+        "The squirrel brought the handbill back. There’s an acorn where the N should be."
       ],
       [
         "Send the squirrel an N.",
-        "Where do I address the envelope?",
+        "Where should I address the envelope?",
         "Third branch up, by the fire escape.",
         "Excellent. The mail carrier knows that tree.",
-        "Look up. See that paper N tucked into the nest?"
+        "I left the paper N at the base of the tree. The squirrel can take it from there."
       ]
     ],
-    "artAsk": "What would you keep from the old print shop?",
+    "artAsk": "If you ran an old print shop, what would you keep?",
     "friend": "I found the first flyer I printed at your address. It’s yours if you want it.",
-    "collector": "I put {title} over the press. It’s the one place I can’t get ink on it.",
+    "collector": "I put {title} in a glazed frame above the press. It is safe from ink there.",
     "habit": "Folds every receipt into a tiny book"
   },
   "7": {
-    "question": "I’ve taped five paper frames to my wall. The landlord thinks it’s a show. Do I invite him?",
+    "question": "I have taped five paper frames to my wall. The landlord thinks it is a show. Should I invite him?",
     "options": [
       [
         "Give him a guided tour.",
-        "And here we see the good patch of plaster.",
+        "And here we see the best patch of plaster.",
         "What’s in the next frame?",
-        "A crack I’ve been asking him to fix since June.",
-        "The tour worked. He’s coming Tuesday to fix the crack in frame three."
+        "A crack I have been asking him to fix since June.",
+        "The tour worked. He is coming Tuesday to fix the crack in frame three."
       ],
       [
-        "Charge a button at the door.",
+        "Ask for a button at the door.",
         "What if he only has a zipper?",
-        "That’s a season pass.",
-        "I’ll put him on the guest list through December.",
-        "I made six buttons and a zipper. You get first pick of the buttons."
+        "Then call it a season pass.",
+        "I will put him on the guest list through December.",
+        "I collected six buttons and one zipper this week. You get first pick of the buttons."
       ]
     ],
     "artAsk": "What do you picture inside those frames?",
     "friend": "You know those paper frames? My friends have started leaving little drawings in them.",
-    "collector": "I took down four of the paper frames. The fifth still goes around {title}.",
+    "collector": "I took down four of the paper frames. The fifth one is still around {title}.",
     "habit": "Tapes paper frames to blank walls"
   },
   "8": {
-    "question": "I’m photographing a puddle for a poster. A pigeon keeps getting in the shot.",
+    "question": "I am photographing a puddle for a poster, but a pigeon keeps getting in the shot.",
     "options": [
       [
         "Hire the pigeon.",
-        "What’s the going rate for a pigeon?",
+        "What is the going rate for a pigeon?",
         "Half a bagel and a photo credit.",
-        "I’ll put “Bird by Bird” in the corner.",
-        "The poster’s up. My client wants the same pigeon for the winter campaign."
+        "I will put “Bird by Bird” in the corner.",
+        "The poster is up. My client wants the same pigeon for the winter campaign."
       ],
       [
         "Turn the camera upside down.",
         "Oh. A whole second city.",
         "Where’s the pigeon now?",
-        "Walking across the sky like it owns the place.",
-        "I printed it upside down. Your gallery floats above a cloud."
+        "It is walking across the sky like it owns the place.",
+        "I printed it upside down. Your gallery now floats above a cloud."
       ]
     ],
     "artAsk": "What would you put on your studio wall?",
-    "friend": "I found some shots of your first opening. Want the one where everyone’s laughing?",
-    "collector": "I moved {title} three times. Now I can see it reflected in my desk.",
+    "friend": "I caught your gallery reflected in a puddle. Want a print?",
+    "collector": "I moved {title} three times. Now I can see it reflected in my polished glass desk.",
     "habit": "Collects reflections in other people’s windows"
   },
   "11": {
-    "question": "I built a bass shaker for my sister. Now the upstairs neighbor’s spoons dance.",
+    "question": "I built a bass shaker for my sister. Now the upstairs neighbor’s spoons are dancing.",
     "options": [
       [
         "Invite the spoons downstairs.",
-        "I’ll set another place. How many are coming?",
+        "I will set another place. How many are coming?",
         "Just the teaspoons.",
         "Good. The soup spoons always bring friends.",
-        "Our neighbor brought the whole cutlery tray. My sister picked the dessert spoons."
+        "Our neighbor brought the whole cutlery tray. The soup spoons brought friends, just as promised."
       ],
       [
         "Put it on tennis balls.",
         "My dog’s going to have questions.",
         "Save one for the dog.",
-        "Make that two. He likes to carry one in each cheek.",
-        "The spoons stopped dancing. The dog still checks under the floorboards."
+        "Make that two. He likes to carry one on each side of his mouth.",
+        "The spoons stopped dancing. The dog still checks under the bass shaker for tennis balls."
       ]
     ],
     "artAsk": "What would fit in the listening room?",
-    "friend": "My sister saved you the good spot on the bench. You can feel the trucks pass in your heels.",
+    "friend": "My sister saved you the best spot on the bench. You can feel the trains pass through your heels.",
     "collector": "We tried every seat in the room before we picked a wall for {title}.",
     "habit": "Feels bass through tabletops"
   },
   "12": {
-    "question": "The kids want a squirrel on our boxing jackets. How do I make it look tough?",
+    "question": "The kids want a squirrel on our boxing jackets. How can I make it look tough?",
     "options": [
       [
         "Give it a black eye.",
         "Can it still be the champ?",
         "It won on points.",
-        "I’ll give it a tiny belt and an ice pack.",
+        "I will give it a tiny belt and an ice pack.",
         "The kids voted for the ice pack. Now they all want one shaped like an acorn."
       ],
       [
         "Give it enormous gloves.",
         "How big are we talking?",
-        "Big enough to hide behind.",
-        "Two gloves and a tail. Saves me drawing the face.",
+        "Big enough for the squirrel to hide behind.",
+        "Two gloves and a tail. That saves me from drawing the face.",
         "Our patches came in. You can just see the tail sticking out between the gloves."
       ]
     ],
@@ -163,11 +163,11 @@ const neighborStories = {
     "habit": "Counts steps between every doorway"
   },
   "15": {
-    "question": "My grandson wants a postcard from the old neighborhood. He lives two blocks away.",
+    "question": "My grandson wants a postcard from the old neighborhood, even though he lives two blocks away.",
     "options": [
       [
         "Mail it the long way.",
-        "My sister lives in Milwaukee. Is that far enough?",
+        "My sister lives in Milwaukee. Would that be far enough?",
         "Have her add a picture of the lake.",
         "She draws a very convincing duck, too.",
         "It came back by way of Milwaukee and Buffalo. My grandson is tracing the route."
@@ -186,49 +186,49 @@ const neighborStories = {
     "habit": "Carries postcards in every coat pocket"
   },
   "24": {
-    "question": "I’ve got ninety seconds to fill on the radio tonight. What does Orchard Street sound like?",
+    "question": "I have ninety seconds to fill on the radio tonight. What does Orchard Street sound like?",
     "options": [
       [
         "The gallery doorbell.",
-        "Will you let me in twice? I want a good clean take.",
+        "Will you let me ring it twice? I want a clean recording.",
         "Come by before we open.",
-        "Perfect. Just me, the bell, and whoever’s sweeping the sidewalk.",
+        "Perfect. Just me, the bell, and whoever is sweeping the sidewalk.",
         "I opened the show with your doorbell. Three listeners got up to answer it."
       ],
       [
         "Biscuit demanding breakfast.",
-        "I’ve never interviewed a cat. What’s my first question?",
+        "I have never interviewed a cat. What is my first question?",
         "Wet food or dry?",
         "Finally, a guest with a firm opinion.",
-        "Biscuit meowed once and walked off. Best interview I’ve done in years."
+        "Biscuit meowed once and walked off. It was the best interview I have done in years."
       ]
     ],
     "artAsk": "What picture would you describe on air?",
-    "friend": "I asked twelve neighbors what they remember about your first show. Want to hear the tape?",
-    "collector": "I described {title} on air. A listener called in to ask if it came in a radio size.",
+    "friend": "I asked twelve neighbors what they remember about your gallery. Want to hear the tape?",
+    "collector": "I described {title} on air. A listener called to ask whether it would fit beside a radio.",
     "habit": "Writes questions on coffee sleeves"
   },
   "25": {
-    "question": "The theater lost and found has one left glove and a glass eye. Who gets the lead?",
+    "question": "The theater lost and found has one left glove and a glass eye. Which one should get the lead?",
     "options": [
       [
         "The glove, obviously.",
-        "A left glove in its first leading role. Who plays the right hand?",
+        "A left glove in its first leading role. Who will play the right hand?",
         "I’ll audition.",
-        "Hold out your hand. Perfect. Can you do Thursdays?",
-        "We sold out Thursday. People kept asking if the glove was signing autographs."
+        "Hold out your hand. Perfect. Can you perform on Thursdays?",
+        "Thursday sold out. People kept asking whether the glove would sign autographs."
       ],
       [
         "The eye has stage presence.",
-        "It never breaks character. I’m a little worried about the love scene.",
+        "It never breaks character. I am a little worried about the love scene.",
         "Can it wink?",
-        "Only if somebody works the curtain.",
+        "Only if someone works the curtain.",
         "We tried your wink. The curtain came down, and the entire front row winked back."
       ]
     ],
     "artAsk": "What would you hang in the theater?",
     "friend": "I saved you a seat by the aisle. You can see the whole stage from there.",
-    "collector": "I hung {title} by the coat check. People keep leaving their scarves there for a second look.",
+    "collector": "I hung {title} by the coat check. People pause to look at it while they collect their scarves.",
     "habit": "Turns errands into rehearsals"
   },
   "26": {
@@ -238,20 +238,20 @@ const neighborStories = {
         "Last cup of sunshine.",
         "I can almost see it on a paint chip.",
         "What goes on the back?",
-        "A coffee ring. For authenticity.",
-        "I brought you a swatch of Last Cup of Sunshine. Don’t mind the coffee ring."
+        "A coffee ring, for authenticity.",
+        "I brought you a swatch of Last Cup of Sunshine. Ignore the coffee ring."
       ],
       [
         "Butter after dark.",
-        "I’m stealing that. Where would you use it?",
+        "I am stealing that name. Where would you use it?",
         "The diner on the corner.",
-        "I know the owner. She’s been looking for a yellow for months.",
+        "I know the owner. She has been looking for a yellow for months.",
         "The diner ordered three gallons of Butter After Dark. You get a free pancake."
       ]
     ],
     "artAsk": "What would you hang beside your color samples?",
     "friend": "I mixed a green for your gallery door. Want to try a little on the frame?",
-    "collector": "I matched the smallest fleck of color in {title}. Now it runs around my whole kitchen.",
+    "collector": "I matched the smallest fleck of color in {title}. Now that color runs around my whole kitchen.",
     "habit": "Arranges colors before making decisions"
   },
   "27": {
@@ -261,27 +261,27 @@ const neighborStories = {
         "Give each sock a label.",
         "What do we call this one?",
         "Tube Sock, circa Tuesday.",
-        "I’ll print that on a little brass plaque.",
-        "My niece put Tube Sock, circa Tuesday on the cover of the catalogue."
+        "I will print that on a small brass plaque.",
+        "My niece put “Tube Sock, circa Tuesday” on the exhibit sign."
       ],
       [
         "Hold a reunion night.",
         "What goes on the invitation?",
         "Singles welcome.",
-        "I’ll tape it to the dryer. Nobody reads the bulletin board.",
+        "I will tape it to the dryer. Nobody reads the bulletin board.",
         "Three pairs reunited. My niece reports a promising friendship between mittens."
       ]
     ],
     "artAsk": "What would look good in the lobby?",
     "friend": "I made you a folding chair out of the old floorboards. Still a bit of red paint on one leg.",
-    "collector": "The tenants take turns choosing where to hang {title}. This week the third floor won.",
+    "collector": "The tenants vote on where to hang {title}. This week, the third floor won.",
     "habit": "Carries one extra folding chair"
   }
 };
 
 const newNeighbors = [
   {
-    "ask": "What do your listeners want to know?",
+    "ask": "Would you like to hear how the artist made it?",
     "person": {
       "name": "Mara Quill",
       "job": "Radio essayist",
@@ -294,19 +294,19 @@ const newNeighbors = [
       ],
       "style": 1,
       "intro": "I’m looking for something to hang opposite the microphone.",
-      "clue": "I need the piece that leaves a question after the room goes quiet.",
-      "buy": "That one keeps talking after I leave. I’ll take it.",
-      "leave": "You answered before I finished asking. I’m going.",
+      "clue": "I want a piece that leaves me with a question after the room goes quiet.",
+      "buy": "That one will keep me thinking after I leave. I’ll take it.",
+      "leave": "I still have more questions, so I am going to keep looking.",
       "bio": "She is recording a neighborhood series about the places that teach people how to stay curious."
     },
     "voice": {
-      "art": "One lit window on a dark block. I always want to know who’s still up.",
-      "pace": "How it was made. Give me the details so I can tell it right."
+      "art": "A single lit window on a dark block. I always wonder who is still awake.",
+      "pace": "Yes, please. I’d like to be able to explain the process to my listeners."
     },
     "interview": [
       "What would make you stop on the way home?",
-      "How much can you spend on the studio?",
-      "About four thousand. A little more if the next episode sells."
+      "What is your art budget for the studio?",
+      "I have a modest budget for the piece, with a little room to stretch if the next episode sells."
     ]
   },
   {
@@ -322,20 +322,20 @@ const newNeighbors = [
         3
       ],
       "style": 0,
-      "intro": "I’m choosing a picture for the coat check. People spend half the evening in that line.",
-      "clue": "Show me the work with the best entrance and the strangest exit.",
+      "intro": "I’m choosing a picture for the coat check. People spend half the evening waiting there.",
+      "clue": "Show me the work with the best entrance and the most surprising exit.",
       "buy": "That has timing. Put my name on it.",
-      "leave": "The scene is over and I missed the point.",
+      "leave": "The scene is over, and I still missed the point.",
       "bio": "He is saving for a work to hang above the theater coat check where every night starts with a small performance."
     },
     "voice": {
-      "art": "A collage of old ticket stubs. Something to look at while you wait for your coat.",
-      "pace": "Thanks, but I like to take a lap on my own once the crowd clears."
+      "art": "A collage of old ticket stubs. It gives people something to look at while they wait for their coats.",
+      "pace": "Thanks, but I like taking a lap on my own after the crowd clears."
     },
     "interview": [
       "What belongs by the coat check?",
-      "What’s the theater budget?",
-      "I can go a little past three thousand. Four would mean selling the seats."
+      "What budget do you have for the picture?",
+      "I have a modest budget, but I can stretch for the right work."
     ]
   },
   {
@@ -351,24 +351,24 @@ const newNeighbors = [
         3
       ],
       "style": 2,
-      "intro": "I spend all day picking colors for other people. Today I’m stuck on my own studio.",
-      "clue": "I want the color that changes when someone walks past it.",
-      "buy": "It moves without moving. That is the one.",
-      "leave": "You made color sound like paperwork.",
+      "intro": "I spend all day choosing colors for other people. Today I cannot choose one for my own studio.",
+      "clue": "I want a color that seems to change when someone walks past it.",
+      "buy": "The colors shift as you pass it. That is the one.",
+      "leave": "You made choosing a color sound like paperwork.",
       "bio": "She helps small restaurants find their own palette and wants one work for the studio where she mixes samples."
     },
     "voice": {
-      "art": "The yellows in a bowl of oranges. Put them next to each other and they’re all different.",
-      "pace": "Give me your strongest pick. I’ll be here until Tuesday if you let me deliberate."
+      "art": "The yellows in a bowl of oranges. Put them side by side and each one looks different.",
+      "pace": "Give me your strongest choice. I could deliberate until Tuesday."
     },
     "interview": [
       "What colors do you come back to?",
-      "What’s the budget for the studio?",
-      "Around five thousand. I’ve still got to buy paint."
+      "What is your art budget for the studio?",
+      "I have a comfortable mid-range budget, but I still need to buy paint."
     ]
   },
   {
-    "ask": "Where would you put a picture?",
+    "ask": "Do you want a few minutes to look on your own?",
     "person": {
       "name": "Cal Reyes",
       "job": "Building superintendent",
@@ -381,20 +381,20 @@ const newNeighbors = [
         15
       ],
       "style": 0,
-      "intro": "We’ve finally got the lobby painted. It could use a picture.",
-      "clue": "Point to the work that can survive a hallway full of people.",
-      "buy": "That one has good bones. I’ll make a place for it.",
-      "leave": "Pretty is not enough for my building.",
-      "bio": "He is choosing a work for a tenants’ common room where the folding chairs are always in use."
+      "intro": "We finally painted the lobby. It could use a picture.",
+      "clue": "Show me a work that can stand up to a busy hallway.",
+      "buy": "That one has good bones. I can find a place for it.",
+      "leave": "It needs to be sturdy as well as pretty. I will keep looking.",
+      "bio": "He is choosing a picture for the lobby of the building he looks after."
     },
     "voice": {
-      "art": "Our windows, seen from across the street. I’d know that row of lights anywhere.",
-      "pace": "The lobby. Mind if I stand here a bit and picture it there?"
+      "art": "Our windows, seen from across the street. I would recognize that row of lights anywhere.",
+      "pace": "Yes, thanks. I need a minute to picture it in our lobby."
     },
     "interview": [
       "What view would the tenants recognize?",
-      "How much did the tenants raise?",
-      "A little over three thousand. We’re saving the rest for a frame."
+      "What budget did the tenants set aside for the picture?",
+      "We have a modest shared budget for the picture, and we are saving some for a frame."
     ]
   }
 ];

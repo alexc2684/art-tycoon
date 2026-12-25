@@ -19,7 +19,8 @@ let solutions=briefs.map((b,i)=>{
 let q=startGame(2,'One',[0,1,2,3,4]);
 order(q,'collector');const old=q.inbox[0];choose(q,1);settle(q);nextMonth(q);assert(!mailSale(q,old));
 for(let j=0;j<32;j++){order(q,'collector');mailSale(q,q.inbox[0])}
-assert.equal(q.placements.length,15);assert.equal((new Set(q.placements)).size,15);
+assert.equal(q.placements.length,5);assert.equal(new Set(q.saleBook.map(row=>row.id)).size,5);assert(q.wall.every(id=>id===null));
+assert(hangWork(q,0,unlocked(q)[0].id));
 switchDoor(q);listen(q,0);depart(q,0);assert(invite(q,0));depart(q,0);assert(!invite(q,0));assert.equal(q.visitors.length,0);
 console.log('Passed',solutions.length,'exhibitions, exclusive appointments, expired offers and no duplicate mail purchases');
 };

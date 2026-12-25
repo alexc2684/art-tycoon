@@ -242,6 +242,8 @@ export function mount(el,api){
  }
  function makeTargets(){
    hitTargets.length=0;rayObjects.length=0;
+   const wallWork=j=>Number.isInteger(s.wall[j])?api.work(s.wall[j]):null;
+   const wallLabel=j=>wallWork(j)?.name||'Hang a work · '+(j+1);
    function add(key,label,go,x,y,z,w,h,d,r=0,actor=null,stop=1.92){
      const proxy=new T.Mesh(colliderGeo,invisible);proxy.position.set(x,y,z);proxy.scale.set(w,h,d);proxy.rotation.y=r;proxy.updateMatrixWorld();
      const a={key,label,go,proxy,actor,stop,at:proxy.position};
@@ -249,7 +251,7 @@ export function mount(el,api){
    }
    if(!away){
     hang.forEach(([x,z,r],j)=>{
-     const o=sum({x,z},facing(r,.18));add('piece:'+j,api.work(s.wall[j]).name,'piece:'+j,o.x,2.06,o.z,2.5,2.87,.22,r,null,2.58)
+     const o=sum({x,z},facing(r,.18));add('piece:'+j,wallLabel(j),'piece:'+j,o.x,2.06,o.z,2.5,2.87,.22,r,null,2.58)
     });
     add('mail','Check mail','mail',-5.6,.78,3.94,2.84,1.59,1.28,0,null,2.35);
     add('story','Read the journal','story',5.8,.744,4.72,2.58,1.47,1.14,0,null,2.32);
@@ -660,7 +662,8 @@ export function mount(el,api){
    setPlan(true);
    editing={...(layout.find(e=>e.i===i)||defaults(i))};
    const buy=i<4&&!s.items.includes(i);
-   bar.innerHTML='<div class="buildName"><b>'+api.esc(i<4?api.itemName(i):api.work(s.wall[i-4]).name)+'</b><small class="status3"></small></div>'+actionButton('rotate',symbol('rotate')+'Rotate')+(i>=4&&space.furniture[i]?actionButton('restore','Rehang'):'')+actionButton('cancel','Cancel')+actionButton('place',buy?'Buy · '+api.price(i):'Place','place3');
+   const name=i<4?api.itemName(i):((Number.isInteger(s.wall[i-4])&&api.work(s.wall[i-4])?.name)||'Hang a work · '+(i-3));
+   bar.innerHTML='<div class="buildName"><b>'+api.esc(name)+'</b><small class="status3"></small></div>'+actionButton('rotate',symbol('rotate')+'Rotate')+(i>=4&&space.furniture[i]?actionButton('restore','Rehang'):'')+actionButton('cancel','Cancel')+actionButton('place',buy?'Buy · '+api.price(i):'Place','place3');
    checkPlace();refreshUI();api.clock()
  }
  function cancelPlace(){
@@ -671,7 +674,8 @@ export function mount(el,api){
    const {i,x,z,r}=editing;
    if(i<4&&!s.items.includes(i)&&!api.buy(i))return;
    space.furniture[i]={x,z,r};editing=null;buildLine.visible=false;bar.innerHTML='';
-   sync();api.applied();api.notify((i<4?api.itemName(i):api.work(s.wall[i-4]).name)+' in place')
+   const name=i<4?api.itemName(i):((Number.isInteger(s.wall[i-4])&&api.work(s.wall[i-4])?.name)||'Hang a work · '+(i-3));
+   sync();api.applied();api.notify(name+' in place')
  }
  function nudge(point){
    if(!point||!editing)return;

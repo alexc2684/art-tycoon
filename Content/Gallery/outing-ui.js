@@ -56,8 +56,10 @@ function neighborChat(i,topic='story',remark=''){
       choices=`<div class="wish">${img(wish.id)}<span>${nameOf(wish.a)} · ${cash(wish.price)}</span></div>`+
         (s.visitors.length>=3?'<p>The gallery is full.</p>':btn('bring:'+i,'Walk back together '+icon('arrow'),'primary'));
     }else if(m.viewed!==s.month){
-      const cards=s.wall.filter(id=>!c.bought.includes(id));
-      if(cards.length)choices=`<h4>Show a postcard</h4><div class="wallmini">${cards.map(id=>
+      const cards=onView(s).filter(id=>saleable(s,id)&&!c.bought.includes(id));
+      if(m.cardDay===blockDay(s))choices='<p class="hint">Try again tomorrow with another work.</p>';
+      else if(!cards.length)choices=btn('home','Return to the gallery to hang new work','listen');
+      else choices=`<h4>Show one postcard today</h4><div class="wallmini">${cards.map(id=>
         btn('showcard:'+i+':'+id,`${img(id)}<small>${artists[works[id].a].name.split(' ')[0]}</small><b>${cash(works[id].price)}</b>`)).join('')}</div>`;
     }
   }else if(!option){
@@ -97,7 +99,7 @@ function outingAction(k,args,i,j){
     case 'showcard':{
       const p=people[i],w=works[j];
       if(postcard(s,i,j))neighborChat(i,'art');
-      else if(w&&p)neighborChat(i,'art',w.price>p.cap?`${cash(w.price)} is more than I can spend.`:`I’d pass on ${w.name}. Do you have anything with ${motifs[p.likes.find(a=>a<4)]}?`);
+      else if(w&&p)neighborChat(i,'art',w.price>p.cap?`${cash(w.price)} is more than I can spend.`:`I’d pass on ${w.name}. I’m more interested in ${motifs[p.likes.find(a=>a<4)]}.`);
       break;
     }
     case 'bring':
@@ -113,7 +115,9 @@ function outingAction(k,args,i,j){
 
 function biscuit(){
   if(!s.outing)return;
-  const {id,pats}=catPick(s);
+  const pick=catPick(s);
+  if(!pick)return modal('Orchard Street','Biscuit','<p>There are no pictures on view for Biscuit to choose from.</p>'+btn('neighbors','Back to the shop','listen'),'small');
+  const {id,pats}=pick;
   const note=['Biscuit drags this postcard under the counter. The jury has spoken.',
     'One slow blink, one paw on a corner. A glowing review.',
     'Biscuit remembers you. Today’s favorite has a very small bite mark.',

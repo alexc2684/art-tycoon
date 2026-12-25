@@ -87,7 +87,11 @@ void ATycoonController::Title(const FText& Text)
     if (!Eye) BuildGallery();
     for(int32 I=0; I<Prints.Num(); ++I)
     {
-        const int32 ID = FMath::Clamp(FCString::Atoi(*Args[I+1]),0,95);
+        const int32 ID = FCString::Atoi(*Args[I+1]);
+        const bool bHasWork = ID >= 0 && ID < 96;
+        if (auto* Surface = Cast<UStaticMeshComponent>(Prints[I]->GetOuter()))
+            Surface->SetVisibility(bHasWork);
+        if (!bHasWork) continue;
         if (UTexture2D* Picture = FImageUtils::ImportFileAsTexture2D(GalleryFile(FString::Printf(TEXT("art/w%d.jpg"),ID))))
             Prints[I]->SetTextureParameterValue(TEXT("SlateUI"),Picture);
     }

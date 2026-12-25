@@ -36,7 +36,7 @@ function checks(){
  assert(!old.contacts[0].note&&!old.contacts[0].observations.length);
  old.contacts[0].note='I remember the window';choose(old,1);settle(old);nextMonth(old);assert.equal(bill(old),7800);
  assert.equal(old.contacts[0].note,'I remember the window');
- order(old,'collector');let msg=old.inbox[0];msg.w=0;assert(mailSale(old,msg));assert.equal(old.saleBook[0].edition,2);
+ order(old,'collector');let msg=old.inbox[0];const unsold=msg.w;msg.w=0;assert(!mailSale(old,msg));assert.equal(old.wall[0],null);msg.w=unsold;assert(mailSale(old,msg));assert.equal(old.saleBook[0].id,unsold);
  assert.equal(old.saleBook[0].month,2);assert.equal(old.saleBook.length,1);
  let reject=base();switchDoor(reject);assert(!pitch(reject,0,1,0).join('').includes('$3,800'));
  console.log('Passed 84 interview paths, visit caps, upgrades, observation timing, old saves, payroll, archive and assisted sales.');

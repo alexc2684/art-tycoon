@@ -50,7 +50,7 @@ function checks(){
     assert(listen(s,i,topic));talk(i);says(reply);restore();talk(i);says(reply);
    }
   }
-  const valid=works.find(w=>compatible(s,i,w));assert(valid);
+  const valid=unlocked(s).find(w=>compatible(s,i,w));assert(valid);
   for(const kind of ['offer','hold','hunt','pair','favor']){
    s=start();s.contacts[i].seen=1;
    const v={kind,id:i,place:0,focus:valid.id,turn:1,ttl:5,variant:0,bid:2000,occurrence:1};
@@ -61,7 +61,7 @@ function checks(){
     assert(promiseVisit(s,v));advanceDay(s);advanceDay(s);assert.equal(s.inbox[0].body,cameos[i].later);
    }
   }
-  s=start();s.wall[0]=valid.id;s.visitors=[{id:i,kind:'browse',turn:1}];
+  s=start();s.wall[0]=valid.id;s.visitors=[{id:i,kind:'browse',turn:2,familiar:true}];assert(listen(s,i));
   assert.equal(pitch(s,i,valid.id,p.style)[0],'Sold');assert(s.contacts[i].bought.includes(valid.id));
  }
  for(const [i,a] of artists.entries()){

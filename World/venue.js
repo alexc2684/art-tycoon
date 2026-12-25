@@ -141,7 +141,7 @@ function artTexture(src,id){
  }
  return maps.get(id)
 }
-function portrait(parent,x,z,rot,side=2.12,y=2.19){
+function portrait(parent,x,z,rot,side=2.12,y=2.19,slot=1){
  const target=group(parent,x,y,z,rot),rails=group(target);
  const matte=side*.048,line=side*.024,s=side+matte*2+line*2;
  const dark=material(0x30251b,.48,.2);
@@ -156,18 +156,24 @@ function portrait(parent,x,z,rot,side=2.12,y=2.19){
   box(rails,dark,k*(s-line)/2,0,.143,line,s,.075)
  }
  collapse(rails);
- const print=plane(target,new T.MeshBasicMaterial({color:0xffffff}),0,0,.138,side,side);
+ const emptyPalette=[0x58736d,0xb77f61,0xc5a66d,0x727f99,0x987181];
+ const print=plane(target,new T.MeshStandardMaterial({color:emptyPalette[(slot-1)%emptyPalette.length],roughness:.92}),0,0,.138,side,side);
+ const hook=mesh(target,new T.SphereGeometry(.052,12,8),brass,0,side*.34,.19);
  const tab=group(target,.0,-s/2-.205,.032);
  const red=mesh(tab,new T.CylinderGeometry(.041,.041,.021,22),0xd83b1d,.40,0,.032,0,PI/2);
  let label=null,last;
  function set(w,url,sold){
-  if(w.id!==last){
-   print.material.map=artTexture(url,w.id);print.material.needsUpdate=true;
+  const empty=!w||!Number.isInteger(w.id),key=empty?null:w.id;
+  if(key!==last){
+   print.material.map=empty?null:artTexture(url,w.id);
+   print.material.color.set(empty?emptyPalette[(slot-1)%emptyPalette.length]:0xffffff);
+   print.material.needsUpdate=true;
    if(label){label.material.map.dispose();label.material.dispose();tab.remove(label)}
-   label=lettering(tab,0,0,.015,.70,.188,w.name,{back:'#fff9e9',color:'#242521',sub:w.artist,size:.87});
-   last=w.id;
+   label=lettering(tab,0,0,.015,.70,.188,empty?'HANG A WORK · '+slot:w.name,{back:'#fff9e9',color:'#242521',sub:empty?'':w.artist,size:.87});
+   hook.visible=empty;
+   last=key;
   }
-  red.visible=!!sold;
+  red.visible=!!sold&&!empty;
  }
  return {root:target,set}
 }
@@ -273,7 +279,7 @@ export function venue(renderer,api){
    }
    shadow(slab,0,.04,w*1.9,.79,.21);
  }
- const frames=stands.map(([x,z,r])=>portrait(main,x,z,r));
+ const frames=stands.map(([x,z,r],i)=>portrait(main,x,z,r,2.12,2.19,i+1));
  for(let s of [-1,1]){
   for(let j=0;j<3;j++){
    const z=-1.89+j*3.56;
@@ -478,7 +484,11 @@ export function venue(renderer,api){
     if(brand){brand.material.map.dispose();brand.material.dispose();main.remove(brand)}
     brand=lettering(main,0,3.866,-6.844,3.3,.52,s.name,{back:null,color:'#253130',size:1.01});
   }
-  s.wall.forEach((id,i)=>frames[i].set(api.work(id),api.image(id),s.volumes[id]));
+  const wall=Array.isArray(s.wall)?s.wall:[null,null,null,null,null];
+  for(let i=0;i<frames.length;i++){
+   const id=wall[i],valid=Number.isInteger(id),w=valid?api.work(id):null;
+   frames[i].set(w,valid?api.image(id):null,valid&&s.volumes[id]);
+  }
   if(currentFair&&s.booths){
    booths.forEach((b,j)=>{b.prize.visible=s.ribbon?.month===s.month&&s.ribbon.artist===s.booths[j]});
    const key=s.booths.join('-');
