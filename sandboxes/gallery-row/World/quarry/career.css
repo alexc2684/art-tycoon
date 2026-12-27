@@ -74,6 +74,53 @@
 #folio .notes li{margin-bottom:4px}#folio .notes li::marker{color:var(--red)}
 #folio .portrait{font:650 28px var(--serif);background:#c85a37;color:white;border-radius:100%;width:47px;height:47px;flex:none;display:grid;place-items:center}
 #folio .identity{display:flex;gap:12px;align-items:center}#folio .identity>span:nth-child(2){flex:1}
+/* Collector portraits, three framed works, and the gift tucked into the journal. */
+#folio .story-progress{font-size:13px;font-weight:650;text-align:right;max-width:9em}
+#folio .collector-wall{display:grid;grid-template-columns:minmax(0,1.22fr) minmax(0,1fr);gap:24px;align-items:center;border-bottom:1px solid var(--rule);padding-bottom:21px;margin-bottom:18px}
+#folio .story-heading{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px;justify-content:space-between}
+#folio .story-heading h3{margin:0}
+#folio .story-heading strong{white-space:nowrap;font-size:14px;color:var(--leaf)}
+#folio .story-frames{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:15px}
+#folio .story-slot{display:flex;flex-direction:column;justify-content:flex-start;align-items:center;gap:9px;text-align:center;border:0;font:650 13px/1.25 DM,sans-serif;padding:0 0 5px;border-radius:2px}
+#folio .story-frame{display:grid;place-items:center;aspect-ratio:1;width:100%;background:#fffaf0;border:4px solid #754e31;box-shadow:inset 0 0 0 1px #c49353,0 3px 5px #25181126;padding:6%}
+#folio .story-frame img{display:block;width:100%;height:auto}
+#folio .empty .story-frame{border-color:#e0d1b4;box-shadow:inset 0 2px 6px #6339091c;background:#f6ecd5;font:500 25px var(--serif);color:#806c50}
+#folio .collector-note{margin:15px 0;padding:1px 0 1px 15px;border-left:3px solid #c8a05a}
+#folio .collector-note .label,#folio .collector-wall .label{margin:0 0 7px}
+#folio .collector-note .say{font-size:19px;margin:0 0 5px;text-wrap:pretty}
+#folio .collector-wall .collector-note{margin:0}
+#folio .gift-card,#folio .sale-art{display:flex;align-items:center;gap:13px}
+#folio .sale-art{width:100%;padding:0 10px 0 0;border:none}
+#folio .sale-art span{flex:1}
+#folio .sale-art strong{display:block;font:650 21px/1.16 var(--serif)}
+#folio .sale-art img{width:78px;aspect-ratio:1;border:3px solid #785638;background:#fffaf0;padding:4px}
+#folio .gift-card strong{display:block;font:620 19px/1.2 var(--serif);margin-bottom:4px}
+#folio .gift-card small{display:block}
+#folio .gift-card{background:#f1e6cc;border-radius:6px;padding:9px 14px 9px 10px}
+#folio .keepsake-art{width:88px;height:88px}
+#folio .story-reward{display:flex;align-items:center;gap:16px;margin-bottom:16px}
+#folio .story-reward .gift-card{flex:1}
+#folio .keepsake-shelf{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(330px,100%),1fr));gap:5px 20px}
+#folio .keepsake-shelf section{display:flex;flex-direction:column}
+#folio .keepsake-shelf .gift-card{flex:1}
+#actions .keepsake-art{width:27px;height:27px}
+@media(max-width:750px){
+ #folio .collector-wall{grid-template-columns:1fr;gap:14px;padding-bottom:14px;margin-bottom:12px}
+ #folio .story-reward{display:block}
+ #folio .collector-note .say{font-size:17px}
+ #folio .story-heading h3{font-size:21px}
+ #folio .story-frames{gap:8px;margin-top:10px}
+ #folio .story-slot{font-size:12px}
+ #folio .story-frame{border-width:3px}
+ #folio .story-progress{max-width:6em;font-size:12px}
+ #folio .identity{gap:7px}
+ #folio .keepsake-art{width:68px;height:68px}
+ #actions .keepsake-art{width:21px;height:21px}
+}
+@media(max-width:440px){
+ #actions [data-career="journal"]{position:relative}
+ #actions .keepsake-art{position:absolute;left:-6px;top:-12px;width:25px;height:25px;filter:drop-shadow(0 1px 1px #153e3055)}
+}
 #folio .pill{display:inline-flex;gap:4px;align-items:center;flex-wrap:wrap}
 @keyframes page-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){#folio[open]{animation:none}}

@@ -6,6 +6,7 @@ import {firstName} from './foundation.js';
 import {Journal,btn,esc,choosePage,buttons,panel,primary} from './book.js';
 import {days,time,dollars,LOCATIONS} from './rules.js';
 import {Town} from './town.js';
+import {keepsake} from './keepsakes.js';
 
 const $=id=>document.getElementById(id);
 const seed=()=>Math.floor(Math.random()*4294967296);
@@ -266,7 +267,7 @@ export function mount(game){
   const marker=nearby?near.type+near.id+near.slot:'';
   const busy=!!(game.route.length||town.pending);
   const end=s.minute>=s.rules.night*60;
-  const key=[game.place,s.open,s.unread,call,marker,paused,end,s.minute>=s.rules.hours[1]*60,!!s.firstVisit,busy].join();
+  const key=[game.place,s.open,s.unread,s.pinnedGift,call,marker,paused,end,s.minute>=s.rules.hours[1]*60,!!s.firstVisit,busy].join();
   if(key!==lastHUD){
    lastHUD=key;
    const caption=nearby?(near.type==='talk'?'Talk to '+firstName(near.id):near.type==='inspect'?'Inspect artwork':'Hang a work'):'';
@@ -275,7 +276,7 @@ export function mount(game){
    actions.innerHTML=(paused?btn('pause','Resume clock','call'):end?btn('sleep','Finish the day','call'):call?btn(call,'Talk to '+firstName(v.id),'call'):
      nearby?btn('near',esc(caption),'call'):'')+
     '<div class="dock">'+btn('here','Here')+btn('inventory','Artwork')+
-    btn('journal','Journal'+(s.unread?'<i></i>':''))+open+'</div>';
+    btn('journal',(s.pinnedGift?keepsake(s.pinnedGift):'')+'Journal'+(s.unread?'<i></i>':''))+open+'</div>';
   }
   let tip='';
   if(!busy){

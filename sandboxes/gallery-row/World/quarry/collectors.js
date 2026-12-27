@@ -1,6 +1,7 @@
 import {Foundation,firstName} from './foundation.js';
 import {PEOPLE,COLLECTORS,RESPONSES} from './content.js';
 import {clamp,dollars,PITCH} from './rules.js';
+import {collection,completed,COLLECTION_SIZE,giftResponse} from './collections.js';
 const lower=s=>String(s).toLowerCase();
 const overlap=(values,likes)=>values.some(x=>likes.map(lower).includes(lower(x)));
 const motivePitches={gift:'personal',investment:'market',escape:'emotion',decoration:'space',identity:'technique',business:'space',memory:'story',home:'space'};
@@ -22,7 +23,7 @@ export class Collectors extends Foundation {
   const fit=investor?(.32+a.market/180+a.critical/330):sentimental?(.13+.65*subject+.19*tone):
     .19+.36*subject+.18*color+.17*style+.13*medium;
   const motive=clamp(fit+.16*requested+.075*Math.min(prior,2)+.08*(p.interest===k)-.18*dislike);
-  const currentNeed=p.need.includes('smaller')?(w.size==='Small'?.13:-.14):
+  const currentNeed=completed(p)?0:p.need.includes('smaller')?(w.size==='Small'?.13:-.14):
    p.need.includes('second work')&&prior?.1:0;
   const value=clamp(1-Math.max(0,(amount-floor)/Math.max(1,limit-floor))*(.12+.34*t.sensitivity)
     -Math.max(0,amount/w.price-1)*(.65+t.sensitivity));
@@ -177,7 +178,8 @@ export class Collectors extends Foundation {
   this.learn(id,note,budget);
   const counter=Math.min(f.limit,Math.round(a.price*(.9+.04*this.random())));
   const line=kind==='reject'&&!over?'decline':kind;
-  const reason=RESPONSES[id][line].replace('{price}',dollars(counter));
+  const giftLine=completed(p)&&giftResponse(id,line);
+  const reason=(giftLine||RESPONSES[id][line]).replace('{price}',dollars(counter));
   const result={id,work:k,kind,day:s.day,pitch,counter,reason,note,asking:a.price};
   const failed=['reject','another'].includes(kind);
   p.pitches[k]={day:s.day,misses:prior.misses+Number(failed),result};
@@ -247,7 +249,20 @@ export class Collectors extends Foundation {
   if(s.visit?.id===id)this.endVisit();
   s.recognition=clamp(s.recognition+2,0,100);
   this.emit('ArtworkSold',{...sale,id,artist,discounted});
-  this.letter(id,this.works[k].title+' sold for '+dollars(amount),firstName(id)+' took it home. '+(fee?dollars(fee)+' went to '+firstName(artist)+'. ':'')+dollars(amount-fee)+' received by Harborlight.');
+  const name=firstName(id),stage=p.buys.length;
+  let title=this.works[k].title+' sold for '+dollars(amount);
+  let body=(stage>COLLECTION_SIZE?name+' bought it as a gift. ':name+' took it home. ')+
+   (fee?dollars(fee)+' went to '+firstName(artist)+'. ':'')+dollars(amount-fee)+' received by Harborlight.';
+  if(stage<=COLLECTION_SIZE){
+   const story=collection(this,id);
+   body+=' '+name+' wrote, “'+story.frames.at(-1).quote+'”';
+   if(story.complete){
+    this.emit('CollectionCompleted',{id,work:k});
+    title=name+'’s collection complete · '+title;
+    body+=' Keepsake received · '+story.gift+'.';
+   }
+  }
+  this.letter(id,title,body);
   return sale
  }
 }
