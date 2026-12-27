@@ -1,0 +1,79 @@
+# Alder Cove implementation and validation
+
+## Existing project
+
+The v2 target uses Three.js 0.188.0 and ES modules with esbuild 0.28.2. Node 24 builds a self-contained HTML game. RowGame keeps the rendered street and the interiors of Cove Insurance, Harborlight Gallery and Quarry Coffee in one scene. FloorMap handles movement and collisions. The exterior includes Quarry Steps and a waterfront. There are no separate private houses in this level. The original scene exposes the player, Bob, Ethan, Andy, Julia and three frames. A compatible Stella model, earlier gallery artwork and a larger library of character meshes can be reused. The DOM handles navigation, music and touch. The exploration slice had no persistent economy, NPC dialogue or save format.
+
+## Plan and assumptions
+
+1. Lock the owner brief and baseline. Read Character drafts from the supplied Excel workbook and import the existing paintings. Extend the six named residents with local characters and artists where the brief needs them.
+2. Build a serializable state machine and calendar. Verify the ledger and inventory before hooking them to the three frames.
+3. Implement hidden collector preferences, autonomous visitors, Bob’s introduction, recommendations, reservations and settlement. Check price ceilings and prevent duplicate settlement.
+4. Offer studio visits in existing locations. Add artist relationships, contracts, payments, release dates, exhibition and career history.
+5. Connect referrals, conditional conversations, journal entries and commitments to dated events. Keep the gallery open-ended after early requests.
+6. Add controls, saving, diagnostics and repeatable simulation, navigation, render and browser tests. Retain failed runs. Treat the requested Steam quality as a release standard. There is no request to publish a depot.
+
+Use a separate storage key for this game. Keep the workbook’s longer-term character ambitions as background when they concern out-of-scope travel or activities. Test in isolation from existing player saves.
+
+## Short conversations · 26 December 2026
+
+The [dialogue revision](harness/BRIEF.md) supersedes the original live-generation exclusion. The day, visit count and relevant social events determine whether an encounter is new. Choosing a reply or typing a question stages the same campaign decision on an isolated copy of the save. A commit checks the original state and consumes its result once. Closing a pending exchange cancels it. A loaded save relinks the active offer and the matching pitch so comparing works cannot reset a rejected price.
+
+The approved memory, work, recent exchanges and player line are sent only after opt-in. The provider writes dialogue. The simulation owns discoveries, cash, offers, friendships, referrals and studio decisions. The browser and server both check the written response before it reaches a save. Each saved player line is a fixed summary or authored question. Export an existing save in the calendar and import it on the new origin if switching between the standalone file and the local server.
+
+## Play
+
+[Open the game](sandboxes/gallery-row/dist/Gallery-Row-3D.html) in a browser with WebGL 2. The game is a single file with its own art, fonts and existing soundtrack. Keep it at a stable path so the browser can find its save. Use the calendar to export a JSON copy before changing browsers or moving the file.
+
+Walk with WASD or the thumbstick. Tap a shop or press 1 for insurance, 2 for the gallery, 3 for Quarry Steps and 4 for coffee. Click a person, easel or frame to approach it. E interacts nearby. **Here** or N lists people and objects in your part of town. M opens the map. The gold ring marks your position. Select a numbered marker or a destination button to start walking. R resets your position and view in the current area. Press Escape to dismiss a page or leave an interior. H displays the controls. The speaker button toggles the existing music.
+
+| Goal | How to play |
+| --- | --- |
+| Meet your first collector | Open Harborlight with the button or O. The doors open at 9 am. Watch Bob, talk to him, and choose a work from the wall or storage. Read his response before committing. |
+| Discover a studio | Look for Ruby by the waterfront, May on the steps, Inés at Quarry Coffee or Kit at Cove Insurance. Their hours differ. View a sample and talk about their practice. Introductions can speed up access. |
+| Manage a collection | Open Artwork with I. A frame can hold a single work. Empty hooks accept replacements. The fourth inherited work starts in storage. Buying outright transfers ownership. Consignment pays the artist when a collector buys. |
+| Keep in touch | J opens the journal. Read letters and requests, check a resident’s schedule and invite a collector. There is one invitation per day. The journal only records discoveries. |
+| Support an artist | Return to a studio after sourcing or placing work. Build trust, choose how to promote the work, and consider the proposed split. Keep the commitments you accept. A painting can take a turn in the window once. Only days with actual viewings earn exposure. |
+| Run the clock | Click the date or press T. An active day lasts about 12 minutes at normal speed, before pauses. Space pauses the clock. Wait an hour or end the day to see new work, visits and messages. Day length and the requested 60–120 minute experience are design targets, not measured human session lengths. |
+
+## Simulation architecture
+
+All game modules below are under [World/quarry](sandboxes/gallery-row/World/quarry). [The content guide](sandboxes/gallery-row/World/quarry/CATALOG.md) describes source provenance, character import, dialogue authoring and artwork fields.
+
+| Module | Responsibilities |
+| --- | --- |
+| rules.js | The next new game's prices, rent, time, presentation choices, decision weights, thresholds and limits. Existing saves keep their balance settings. |
+| foundation.js | Stable IDs, serializable runtime state, seeded random generator, append-only cash ledger, inventory and bounded memories. |
+| collectors.js | Taste, observation, offers, holds, counteroffers and unique sale settlement. A hard budget ceiling is independent of the weighted evaluation. A counteroffer must be resolved before a work can be held at full price. |
+| artists.js | Production, direct acquisition, consignment, promotion, agreements, satisfaction and separate commercial and critical recognition. |
+| conversation.js | Visit boundaries, suggestions, memory, short exchanges, transaction preview and commit. |
+| intent.js, voices.json | Typed intent rules and twelve voice profiles. Each uses the corresponding character's authored goals and eligible dialogue. |
+| conversation-ui.js, line-check.mjs | Consent, composer, cancellation, hard timeout, plain text and shared response checks. |
+| network.js | Social links, dialogue conditions, delayed mail, opportunities, promises, referrals and consequences. |
+| career.js | Calendar, schedules, visitors, end-of-day processing, scene projection, save validation and restore. |
+| book.js and desk.js | Player-facing pages and command routing, HUD, shortcuts, menu pause and local storage. |
+| main.js, pointers.js and play.js | Three.js scene, camera, game loop, path following, thresholds and controls. |
+| town.js, walkers.js, studios.js and conversation-camera.js | Moving residents, collision updates, easels, frame selection, proximity, picking, approach and speaker camera. |
+
+The simulation emits dated events with monotonically increasing IDs. One successful sale changes the work’s status, removes it from the wall and pays the artist before dispatching ArtworkSold. Career and social handlers then record the placement, resolve matching requests and queue future invitations. Reloading restores records without replaying these handlers. Critical events, artwork history and per-person memory are capped separately. Financial records and completed placements remain available. New releases follow the studio’s authored sequence. A studio with depleted stock can issue clearly labeled numbered prints of sold originals.
+
+The initial decision weights are 35% aesthetics, 20% motivation, 20% price, 10% trust, 5% reputation, 5% presentation and 5% circumstances. The buyer adjusts the relative weights. Repeated conversations cannot raise trust indefinitely. Recommendations use the last response for a given collector, day, work and current price. Commissions are stored at acquisition, so a new agreement leaves existing consignments unchanged. The gallery starts with $1,250 and three frames. Weekly rent is $265. Debt still permits consignment. The default commission is 50% and the initial roster limit is two.
+
+## Add an opportunity
+
+1. Add a kind with a label, action and duration in the opportunity definitions in network.js. Zero days means an open-ended request.
+2. In an appropriate event handler call create with the kind and the existing IDs for the requester, buyer, artist and work as needed. Write a specific action in the body. Mark an accepted commitment with promise. A stable key prevents duplicate rewards.
+3. Handle the action in fulfill, afterSale or a dedicated handler. Call resolve only when the promised work, person and event match. The daily update handles expiry. For a new player action, connect a button in book.js and verify the resulting state.
+4. Exercise success, deadline, failure, save/load and replay in the career suite, and test the relevant panel in the controls suite. If the action changes the scene, also test the town adapter and both browser layouts.
+
+## Developer diagnostics
+
+Run from the Gallery Row folder. The diagnostic command works on a fresh game or a copy of an exported save. It cannot alter the player’s browser profile. It prints the hidden profile, score factors, relationships, active schedules, network, studio state, request definitions, queue, ledger and events. Only the command-line entry point exposes this combined view.
+
+```sh
+node QA/diagnose.mjs --reset --seed 1708 --open --minutes 15 --person bob --work boat --pitch personal
+node QA/diagnose.mjs --save Harborlight-day-2.json --days 3 --person andy --work headland --pitch space
+node QA/diagnose.mjs --save Harborlight-day-2.json --minutes 60 --snapshot
+```
+
+The browser uses a dedicated versioned key and a backup of the previous successful save. It saves after actions, on room changes, periodically and when the tab hides. A damaged primary record is protected until a manual save. The player returns to the saved room at a safe starting position. The exact walking path and camera angle are transient.

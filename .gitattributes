@@ -8,3 +8,7 @@
 *.ico binary
 *.woff2 binary
 *.mp3 binary
+
+*.webp binary
+*.xlsm binary
+*.mjs text eol=lf

@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#16332e">
+<title>Art Tycoon · Alder Cove</title>
+<style>
+@font-face{font-family:Fraunces;src:url(@@FRAUNCES@@);font-weight:100 900;font-display:swap}
+@font-face{font-family:DM;src:url(@@DM@@);font-weight:100 900;font-display:swap}
+:root{--paper:#fcf5e4;--ink:#16332e;--red:#b43e23;--line:#193a302e;--shadow:0 3px 14px #2518142e;--edge:clamp(12px,1.72vw,27px);--serif:Fraunces,Georgia,serif}
+*{box-sizing:border-box}
+body,html{width:100%;height:100%;overflow:hidden;margin:0;color:var(--ink);background:var(--ink);font:16px DM,Arial,sans-serif;user-select:none;-webkit-user-select:none;overscroll-behavior:none}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;font-weight:650;background:var(--paper);border:0;display:flex;align-items:center;justify-content:center;gap:8px;min-height:43px;padding:10px 15px;border-radius:6px;box-shadow:var(--shadow)}
+button:hover,button:focus-visible{color:var(--paper);background:var(--ink)}button:focus-visible{outline:3px solid #fbbe55;outline-offset:2px}button:active{transform:translateY(1px)}
+button.dark{background:var(--ink);color:var(--paper)}button.dark:hover{background:var(--red)}
+[hidden]{display:none!important}
+#world{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none;-webkit-touch-callout:none}
+#header{position:absolute;left:var(--edge);right:var(--edge);top:max(var(--edge),env(safe-area-inset-top));display:flex;justify-content:space-between;gap:7px;align-items:flex-start;pointer-events:none}
+#title{display:flex;gap:12px;align-items:center;padding:11px 17px 11px 13px;background:var(--paper);box-shadow:var(--shadow);border-radius:7px}
+.mark{display:grid;place-items:center;width:28px;height:28px;background:#ea5129;flex:none}.mark:after{content:'';width:55%;height:55%;border-radius:50%;background:var(--paper)}
+b{display:block;font:700 11px/1.1 "Courier New",monospace;letter-spacing:.095em;text-transform:uppercase;color:var(--red)}
+h1,h2{margin:0;font:680 23px/1.08 var(--serif);letter-spacing:-.042em}h1{margin-top:3px}
+nav{display:flex;gap:7px;pointer-events:auto}nav button{height:45px;white-space:nowrap;font-size:15px}.square{width:45px;padding:0}
+svg{flex:none;width:19px;height:19px;stroke:currentColor;fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.85}
+#music[aria-pressed="true"] .silent,#music[aria-pressed="false"] .waves{display:none}
+#foot{position:absolute;bottom:max(var(--edge),env(safe-area-inset-bottom));left:var(--edge);right:var(--edge);display:flex;align-items:flex-end;justify-content:space-between;pointer-events:none;gap:12px}
+#foot button,#bar button{pointer-events:auto}
+#hint{font-size:14px;font-weight:550;padding:11px 15px;border-radius:6px;background:#fcf5e4f2;box-shadow:var(--shadow);max-width:47%}
+#visit{min-height:48px}
+kbd,.number{border-radius:4px;display:inline-block;text-align:center;background:var(--paper);color:var(--ink);font:700 14px/1.6 DM,sans-serif;min-width:24px;border:1px solid var(--line)}
+.number{font-size:13px}
+#bar{position:absolute;bottom:var(--edge);width:100%;display:flex;justify-content:center;flex-wrap:wrap;gap:7px;padding:0 var(--edge);pointer-events:none}
+#bar button{font-size:15px;min-height:47px}
+#shade,#intro,#veil{position:absolute;inset:0;display:grid;place-items:center;background:#14312dc2;padding:16px}
+#intro{background:#16332e;color:var(--paper);text-align:center}
+#intro h2{font-size:clamp(30px,5vw,60px);margin:.3em}#intro p{max-width:480px;margin:auto}#intro .mark{margin:0 auto}
+#veil{pointer-events:none;opacity:0;background:#152f2d}
+article{width:min(445px,100%);max-height:94vh;overflow:auto;border-radius:9px;padding:24px;background:var(--paper)}
+article h2{font-size:30px;margin:6px 0 18px}
+article p{margin:9px 0 17px}dl{display:grid;grid-template-columns:max-content 1fr;gap:8px 19px;font-size:15px}dt{font-weight:700;color:var(--red)}dd{margin:0}
+article button{width:100%;margin-top:16px}
+#pad{display:none;position:absolute;left:24px;bottom:max(26px,env(safe-area-inset-bottom));border-radius:50%;height:90px;width:90px;border:1px solid #fff9dfad;background:#16332e47;box-shadow:inset 0 0 8px #eee7ce30;touch-action:none}
+#pad i{width:38px;height:38px;border-radius:50%;background:#fffaeddf;margin:auto;display:block;pointer-events:none}
+@media(pointer:coarse){
+ #pad{display:flex}#hint,kbd{display:none}#visit{margin-left:auto;max-width:61%}
+}
+@media(max-width:750px),(max-height:500px){
+ #title{padding:8px 11px 8px 9px;gap:8px}.mark{width:21px;height:21px}h1{font-size:18px}b{font-size:9.5px}
+ nav button{height:40px;padding:7px 10px;min-height:40px;font-size:14px}.square{width:39px}#header nav{gap:5px}
+ #hint{display:none}#visit{margin-left:auto;font-size:14px}
+#bar button{font-size:13px;min-height:36px;padding:6px 9px}
+}
+@media(max-width:650px){
+ #home,#help span,#back svg{display:none}#title .mark{display:none}#title{max-width:58vw}h1{font-size:clamp(15px,4.7vw,20px)}
+ #bar{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+ .square{width:35px}#map svg{display:none}nav button{padding:7px 9px}
+}
+@media(max-width:425px){
+ #back{width:35px;padding:0}#back span{display:none}#back svg{display:block}
+}
+/*CAREER*/
+</style>
+</head>
+<body>
+<canvas id="world" tabindex="0" aria-label="Walk Gallery Row. Use WASD and drag to look around. H shows controls."></canvas>
+<header id="header">
+ <div id="title"><span class="mark"></span><div><b id="area">Quarry Steps</b><h1 id="name">Gallery Row</h1></div></div>
+ <nav>
+ <button data-act="map" id="map"><svg viewBox="0 0 24 24"><path d="M2 5l6-2 8 3 6-2v15l-6 2-8-3-6 2zM8 3v15M16 6v15"/></svg><span>Map</span></button>
+ <button data-act="back" id="back" aria-label="Back to Gallery Row" hidden><svg viewBox="0 0 24 24"><path d="M4 12h16M11 5l-7 7 7 7"/></svg><span>Gallery Row</span></button>
+ <button data-act="resetCamera" class="square" id="home" title="Reset position and camera (R)" aria-label="Reset position and camera"><svg viewBox="0 0 24 24"><path d="M3 4v6h6M3.5 10a8.5 8.5 0 1 1 1.6 7"/></svg></button>
+ <button class="square" id="music" aria-label="Music" aria-pressed="false" title="Play music"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z"/><path class="waves" d="M16 8.5a5 5 0 0 1 0 7M19 5.5a9 9 0 0 1 0 13"/><path class="silent" d="M16 9.5l5 5m0-5-5 5"/></svg></button>
+ <button data-act="help" class="square" id="help" title="Controls (H)" aria-label="Show controls"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.6 2.6 0 0 1 5.2 0c0 2.3-2.7 2.3-2.7 4.8M12 17h.01"/></svg></button>
+ </nav>
+</header>
+<div id="pad"><i></i></div>
+<footer id="foot">
+<div id="hint"></div>
+<button class="dark" id="visit" data-act="enter" hidden></button>
+</footer>
+<section id="bar" hidden aria-label="Walk to a destination"></section>
+<aside id="almanac" hidden></aside>
+<div id="actions" hidden></div>
+<div id="nudge" role="status" hidden></div>
+<dialog id="folio" aria-label="Harborlight Gallery"></dialog>
+<input hidden id="restore" type="file" accept=".json,application/json">
+<section id="shade" hidden>
+<article><b>Quarry Steps</b><h2>Gallery Row</h2>
+<p>Visit Harborlight Gallery, Quarry Coffee and Cove Insurance, or climb Quarry Steps for a view of the harbor.</p>
+<dl><dt>Walk</dt><dd>WASD, the thumbstick, or tap the ground. Hold Shift to run.</dd>
+<dt>Look</dt><dd>Drag the view or use ← and →. Scroll or pinch to zoom.</dd>
+<dt>Visit</dt><dd>Click a shop or press E at its door.</dd>
+<dt>Map</dt><dd>Press M for the map. Use 1–4 to choose a destination outside.</dd>
+<dt>Meet</dt><dd>Click a person or a work, press E nearby, or choose Here. Conversations pause time.</dd>
+<dt>Manage</dt><dd>I for artwork, J for journal, T for time and saves. O opens the gallery when inside. Space pauses the clock.</dd>
+<dt>Music</dt><dd>The score starts when you play. Tap the speaker to mute or resume.</dd>
+<dt>Return</dt><dd>Walk through the door, click it, or press Esc to leave. R resets your position and view in the current area.</dd></dl>
+<button data-act="back" class="dark">Continue</button></article></section>
+<div id="veil"></div>
+<section id="intro"><div><span class="mark"></span><h2>Gallery Row</h2><p>Opening the shops…</p></div></section>
+<!--BUNDLE-->
+</body>
+</html>

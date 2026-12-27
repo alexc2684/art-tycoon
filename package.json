@@ -1,23 +1,20 @@
 {
-  "name": "art-tycoon",
+  "name": "art-tycoon-v2",
   "version": "2.0.0",
   "private": true,
-  "description": "Art Tycoon - inherit a coastal gallery and grow it across four cities",
+  "engines": {"node": ">=24"},
   "scripts": {
-    "test": "node World/path.test.mjs && node QA/originals.cjs && node QA/deep.cjs && node QA/contacts.cjs && node QA/visits.cjs && node QA/conversation.cjs && node QA/neighborhood.cjs && node QA/dialogue.cjs && node QA/review.cjs && node QA/exhibitions.cjs && node QA/opening.cjs && node QA/full.cjs && node QA/play3d.cjs && node QA/nav3d.cjs && node QA/fair.cjs && node QA/outings.cjs",
-    "offline": "npm run world && node QA/bundle.cjs",
-    "world": "node QA/world.cjs",
-    "build": "npm run world && node QA/site.cjs",
-    "pretest": "npm run test:harbor",
-    "test:mobile": "npm run world && node QA/opening.cjs \"\" phone && node QA/touch.cjs && node QA/phone.cjs && node QA/viewports.cjs",
-    "start": "node server/local-dialogue.cjs",
-    "test:harbor": "npm run world && node QA/life-social.cjs && node QA/life-business.cjs && node QA/life-world.mjs && node QA/agent-service.cjs && node benchmark/mind.test.cjs && node benchmark/compatibility.test.cjs"
+    "cloud:check": "bash cloud/verify.sh",
+    "cloud:serve": "python3 -m http.server 4173 --bind 127.0.0.1 --directory sandboxes/gallery-row/dist",
+    "test": "python3 -m unittest discover -s harness -p 'test_*.py'",
+    "check": "python3 harness/loop.py check",
+    "preview": "python3 harness/loop.py check --offline",
+    "loop": "python3 harness/loop.py start",
+    "resume": "python3 harness/loop.py resume",
+    "status": "python3 harness/loop.py status"
   },
   "devDependencies": {
-    "pe-library": "2.0.3",
-    "resedit": "3.1.1",
-    "playwright-core": "1.66.1",
-    "three": "0.188.0",
-    "esbuild": "0.28.2"
+    "@napi-rs/canvas": "0.1.100",
+    "playwright-core": "1.66.1"
   }
 }

@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#fcf0da">
+<title>Stella · Art Tycoon</title>
+<style>
+@font-face{font-family:Fraunces;src:url(@@FRAUNCES@@);font-weight:100 900;font-display:swap}
+@font-face{font-family:DM;src:url(@@DM@@);font-weight:100 900;font-display:swap}
+*{box-sizing:border-box}
+:root{--plum:#4b2037;--ivory:#fff8ea;--edge:clamp(16px,3.2vw,46px)}
+body{margin:0;height:100vh;height:100dvh;color:var(--plum);background:radial-gradient(ellipse at 50% 44%,#fffaed 5%,#fcf0da 75%,#f6e7d1);font:15px DM,Arial,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none}
+header,footer{position:absolute;left:max(var(--edge),env(safe-area-inset-left));right:max(var(--edge),env(safe-area-inset-right));display:flex;justify-content:space-between;pointer-events:none;align-items:flex-start}
+header{top:max(var(--edge),env(safe-area-inset-top))}
+h1{font:560 clamp(38px,5.4vw,70px)/1 Fraunces,Georgia,serif;letter-spacing:-.055em;margin:0 0 7px}
+p{margin:0;font-size:clamp(13px,1.5vw,16px);font-weight:550;color:#744e50}
+header span{color:#bc7e2d;margin:0 .24em}
+button{display:flex;align-items:center;justify-content:center;min-height:44px;border:0;background:none;color:inherit;font:inherit;font-weight:620;cursor:pointer;border-radius:99px;pointer-events:auto;touch-action:manipulation}
+button:hover{background:#4b20370c}
+button:focus-visible,canvas:focus-visible{outline:2px solid #9f6125;outline-offset:2px}
+#reset{gap:7px;padding:0 12px;font-size:14px}
+svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+main{position:absolute;inset:0 0 calc(86px + env(safe-area-inset-bottom))}
+canvas{width:100%;height:100%;display:block;outline:none;cursor:grab;touch-action:none}
+canvas:focus-visible{outline-offset:-3px}
+canvas:active{cursor:grabbing}
+footer{bottom:max(20px,env(safe-area-inset-bottom));align-items:center;justify-content:center}
+#poses{display:flex;gap:2px;padding:4px;box-shadow:0 3px 12px #4b20370b,0 0 0 1px #4b20371d;background:#fff9ecad;border-radius:99px;pointer-events:auto}
+#poses button{padding:0 clamp(15px,2.25vw,29px)}
+#poses [aria-pressed=true]{background:var(--plum);color:var(--ivory)}
+#hint{position:absolute;left:0;display:flex;align-items:center;gap:8px;font-size:14px}
+#reference{display:none;max-width:100%;max-height:100%;margin:auto}
+body:not(.live) main{top:19%;bottom:4%;display:flex}
+body:not(.live) #reference{display:block}
+body:not(.live) :is(canvas,footer,#reset){display:none}
+@media(max-width:800px),(max-aspect-ratio:1/1){
+  header{align-items:center}
+  main{top:calc(max(var(--edge),env(safe-area-inset-top)) + 74px);bottom:calc(114px + env(safe-area-inset-bottom))}
+  footer{flex-direction:column;gap:12px}
+  #hint{position:static;font-size:13px}
+  #poses button{padding:0 clamp(10px,3.7vw,25px);font-size:clamp(13px,3.65vw,15px)}
+}
+@media(max-height:510px) and (min-aspect-ratio:6/5){
+  header{top:max(12px,env(safe-area-inset-top));align-items:flex-start}
+  h1{font-size:32px}
+  main{inset:0 0 calc(60px + env(safe-area-inset-bottom))}
+  #hint{display:none}
+  footer{bottom:max(8px,env(safe-area-inset-bottom))}
+  #poses button{min-height:37px;font-size:13px}
+}
+</style>
+</head>
+<body>
+<main>
+  <canvas tabindex="0" aria-label="Stella in 3D. Drag or press the left and right arrow keys to turn."></canvas>
+  <img id="reference" src="@@CONCEPT@@" alt="Stella appraising a work, reading her auction catalogue and offering two art fair tickets.">
+</main>
+<header>
+  <div><h1>Stella</h1><p>Collector <span>·</span> In her 50s</p></div>
+  <button id="reset" aria-label="Reset view" title="Reset view (R)">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10a8.25 8.25 0 1 1 1.1 6.5M4 4v6h6"/></svg>Reset
+  </button>
+</header>
+<footer>
+  <p id="hint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 17c-5.7 0-9.2-2.1-9.2-5s4.1-5 10.2-5 10.2 2.1 10.2 5c0 1.7-1.6 3.2-4.9 4.1M8 14l3 3-3 3"/></svg>Drag to turn</p>
+  <div id="poses" role="group" aria-label="Pose">
+    <button data-pose="appraise" aria-pressed="true">Appraisal</button>
+    <button data-pose="read" aria-pressed="false">Catalogue</button>
+    <button data-pose="tickets" aria-pressed="false">Art fair</button>
+  </div>
+</footer>
+<!--BUNDLE-->
+</body>
+</html>

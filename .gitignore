@@ -1,36 +1,23 @@
-# Local state
-.DS_Store
-._*
-.idea/
-.vscode/
+node_modules/
+.quality/
+__pycache__/
+*.pyc
+dist/
+.vercel/
 .env
 .env.*
 *.log
+.DS_Store
 *.pem
 *.p12
-*.mobileprovision
-.vercel/
-node_modules/
-# Unreal and desktop build outputs
-/Binaries/
-/DerivedDataCache/
-/Intermediate/
-/Saved/
-/Build/
-/Content/Developers/
-/Content/Collections/
-*.xcworkspace/
-*.xcodeproj/
-*.sln
-/Desktop/Mac/build/
-/Desktop/Windows/.cache/
-/Desktop/Windows/dist/
-*.app/
-*.zip
-# Generated game bundles and test artifacts
-/Content/Gallery/gallery3d.js
-/Content/Gallery/prints.js
-/QA/proofs/
-/Art Tycoon.html
-/dist/
-/Content/Gallery/life-data.js
+.npmrc
+.idea/
+.vscode/
+# Design sources are distributed separately to private workspaces.
+/assets/characters/
+/design/
+/harness/CONVERSATIONS.md
+/harness/SPEC.md
+/harness/EXPLORATION.md
+/QA-RESULTS.md
+/DIALOGUE-QA.md
