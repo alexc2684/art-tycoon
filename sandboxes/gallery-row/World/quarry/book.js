@@ -6,6 +6,8 @@ import {ARTISTS,COLLECTORS,PEOPLE} from './content.js';
 import {IDS,firstName} from './foundation.js';
 import {PITCH,LOCATIONS,time,date,dollars} from './rules.js';
 import {opportunities} from './network.js';
+import {collection,completed,COLLECTION_SIZE} from './collections.js';
+import {keepsake} from './keepsakes.js';
 
 export const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export const btn=(route,text,css='',disabled=false)=>'<button data-career="'+esc(route)+'" class="'+css+'"'+(disabled?' disabled':'')+'>'+text+'</button>';
@@ -26,6 +28,12 @@ const rep=(n,base,ok,great)=>n>=23?great:n>=9?ok:n<0?'Strained':base;
 const schedule=id=>PEOPLE[id].schedule.map(([h,place])=>time(h*60)+' · '+(LOCATIONS[place]||'Off duty')).join('  /  ');
 const line=t=>'<p class="say">“'+esc(t)+'”</p>';
 const grid=cards=>'<div class="grid">'+cards.join('')+'</div>';
+const progress=p=>completed(p)?'Collection complete':p.buys.length+' of '+COLLECTION_SIZE+' works';
+const chapter=['Why I collect','A personal memory','A gift for you'];
+const storyNote=(frame,id)=>'<div class="collector-note">'+label(chapter[frame.stage-1])+
+ line(frame.quote)+small(firstName(id)+' · Day '+frame.day)+'</div>';
+const giftCard=(id,story)=>'<div class="gift-card">'+keepsake(id)+'<div><strong>'+esc(story.gift)+'</strong>'+
+ small(story.description)+'</div></div>';
 export const panel=(title,body,back='',style='narrow',eyebrow='Harborlight Gallery')=>({title,body,back,style,eyebrow});
 export class Book{
  constructor(game){this.game=game}
@@ -63,12 +71,16 @@ export class Book{
  inspect(k,context='',who=''){
   const g=this.game,s=this.s,w=this.works[k],a=s.art[k],artist=w.artist,person=PEOPLE[artist],slot=s.wall.indexOf(k);
   const show=context==='show',studio=context==='studio',sample=context==='sample';
-  const back=show?'recommend:'+who:studio?'studio:'+artist:sample?'here':context==='journal'?'entry:'+artist:'inventory:'+(a.status==='sold'?'sold':'stock');
+  const back=show?'recommend:'+who:studio?'studio:'+artist:sample?'here':context==='journal'?'entry:'+(who||artist):'inventory:'+(a.status==='sold'?'sold':'stock');
   const backTo='view:'+k+':'+context+':'+who;
   let detail='<h3>'+esc(person.name)+'</h3>'+small([w.medium,w.year,w.size].join(' · '))+p(w.description)+
    tags([w.style,...w.subjects,w.tone,...w.colors])+receipt(a.status==='sold'?'Sold for':'Asking price',dollars(a.status==='sold'?a.history.at(-1).amount:a.price))+
    '<p class="quiet">'+esc(this.status(k))+'</p>';
   const promised=g.active(artist).some(o=>o.action==='show'&&o.work===k);
+  if(context==='journal'&&COLLECTORS.includes(who)){
+   const frame=collection(g,who).frames.find(f=>f.work===k);
+   if(frame)detail=storyNote(frame,who)+detail;
+  }
   if(promised)detail+=note('You promised to show this work. Hang it before selling it to keep your word.','A promise to '+firstName(artist));
   if(show){
    const closed=s.people[who].conversation?.done;
@@ -125,7 +137,7 @@ export class Book{
   const connects=g.active(id).filter(o=>o.action==='connect'&&o.buyer===id);
   if(artist&&g.availableStudio(id))body+=rows(primary('studio:'+id,'Visit the studio  →'));
   if(buyer&&s.location==='gallery'&&s.visit?.id===id)
-   body+=rows(primary('recommend:'+id,'Recommend a work  →'),p.deal&&btn('offer:'+id,'Resume the offer'));
+   body+=rows(primary('recommend:'+id,completed(p)?'Recommend a gift  →':'Recommend a work  →'),p.deal&&btn('offer:'+id,'Resume the offer'));
   else if(buyer)body+=rows(btn('invite:'+id,s.queue.some(q=>q.id===id)?'Visit arranged':'Invite to Harborlight','',s.inviteDay===s.day||s.queue.some(q=>q.id===id)));
   if(connects.length)body+=rows(...connects.map(o=>btn('connect:'+o.artist+':'+id,'Introduce '+firstName(o.artist))));
   if(artist&&!g.availableStudio(id))body+=small('Talk about the work or earn an introduction to visit the studio.');
@@ -145,7 +157,7 @@ export class Book{
    (p.budgetKnown?small(g.approximate(id)):'')+
    (stock.length?grid(stock.map(k=>this.card(k,'show:'+id+':'+k))):pEmpty());
   function pEmpty(){return note('No works are available. Studio consignments have no upfront cost.')}
-  return panel('Show '+firstName(id)+' a work',body,'chat:'+id,'','Recommendation')
+  return panel('Show '+firstName(id)+' a work',body,'chat:'+id,'',completed(p)?'Shopping for a gift':'Recommendation')
  }
  offer(id,d,c=null,termsOnly=false){
   if(!d)return this.recommend(id);
@@ -201,11 +213,37 @@ export class Book{
 // Navigation pages read only discovered knowledge. A location appears after
 // the resident has been met or has contacted the gallery.
 export class Journal extends Book{
+ collectorWall(id){
+  const story=collection(this.game,id),last=story.frames.at(-1);
+  const frames=Array.from({length:COLLECTION_SIZE},(_,i)=>{
+   const f=story.frames[i];
+   if(!f)return '<div class="story-slot empty"><span class="story-frame">'+(i+1)+'</span>'+small('Empty')+'</div>';
+   const w=this.works[f.work];
+   return btn('view:'+f.work+':journal:'+id,'<span class="story-frame"><img data-art="'+esc(w.asset)+'" alt=""></span><span>'+esc(w.title)+'</span>','story-slot');
+  });
+  const title=firstName(id)+'’s collection';
+  return '<section class="collector-wall"><div><div class="story-heading"><h3>'+esc(title)+'</h3>'+
+   '<strong>'+story.count+' of '+COLLECTION_SIZE+'</strong></div><div class="story-frames">'+frames.join('')+'</div></div>'+
+   (last?storyNote(last,id):'<div>'+label('Three empty frames')+p('The first work reveals why '+firstName(id)+' collects. The second brings a personal memory. The third earns you a keepsake.')+'</div>')+
+   '</section>'+(story.complete?'<div class="story-reward">'+giftCard(id,story)+buttons(btn('pin:'+id,this.pinLabel(id)),btn('journal:keepsakes','All keepsakes'))+'</div>':'')
+ }
+ pinLabel(id){return this.s.pinnedGift===id?'Unpin from journal':'Pin to journal'}
+ keepsakes(){
+  const ids=COLLECTORS.filter(id=>completed(this.s.people[id]));
+  return '<div class="story-heading"><h3>Gifts from collectors</h3><strong>'+ids.length+' of '+COLLECTORS.length+'</strong></div>'+
+   (ids.length?'<div class="keepsake-shelf">'+ids.map(id=>{
+    const story=collection(this.game,id);
+    return '<section>'+label('From '+firstName(id))+giftCard(id,story)+
+     buttons(btn('entry:'+id,'Read story'),btn('pin:'+id+':shelf',this.pinLabel(id),this.s.pinnedGift===id?'active':''))+'</section>'
+   }).join('')+'</div>':p('Help a collector find three works to receive a personal gift. You can pin a favorite to your journal.'))
+ }
  journal(tab='collectors'){
   const s=this.s,g=this.game;
-  const nav=this.tabs([['journal:collectors','Collectors'],['journal:artists','Artists'],['journal:town','Townspeople'],['journal:opportunities','Opportunities'],['journal:post','Letters'+(s.unread?' ('+s.unread+')':'')]],'journal:'+tab);
+  const nav=this.tabs([['journal:collectors','Collectors'],['journal:artists','Artists'],['journal:town','Townspeople'],['journal:opportunities','Opportunities'],['journal:post','Letters'+(s.unread?' ('+s.unread+')':'')],['journal:keepsakes','Keepsakes']],'journal:'+tab);
   let body='';
-  if(tab==='post'){
+  if(tab==='keepsakes'){
+   body=this.keepsakes();
+  }else if(tab==='post'){
    body=[...s.letters].reverse().map(l=>note(l.body,'Day '+l.day+' · '+l.title)).join('')||p('No mail yet. Studio invitations and receipts arrive here.');
   }else if(tab==='opportunities'){
    body=g.active().map(o=>this.task(o)).join('')||p('No open requests. Talk with a neighbor or invite someone to view the collection.');
@@ -217,7 +255,8 @@ export class Journal extends Book{
    else body=rows(...ids.map(id=>{
     const person=PEOPLE[id],a=s.people[id],where=g.place(id);
     return btn('entry:'+id,'<span class="portrait">'+esc(person.name[0])+'</span><span>'+esc(person.name)+
-     small(person.job+' · '+(LOCATIONS[where]||'Off duty'))+small(a.career?.contract?'Represented':a.notes.at(-1)||'No notes yet')+'</span>→','identity')
+     small(person.job+' · '+(LOCATIONS[where]||'Off duty'))+small(a.career?.contract?'Represented':a.notes.at(-1)||'No notes yet')+'</span>'+
+     (tab==='collectors'?'<span class="story-progress">'+progress(a)+'</span>':'')+'→','identity')
    }));
    if(tab==='collectors'&&!s.people.bob.buys.length)body+=note('Ask Bob about his plans. Try matching what he says to one of your grandmother’s paintings.','A first sale');
   }
@@ -257,7 +296,7 @@ export class Journal extends Book{
    if(held.length)body+=label('Reserved')+grid(held.map(k=>this.card(k)));
    if(r.buys.length)body+=label('Purchases')+list(r.buys.map(b=>'Day '+b.day+' · '+this.works[b.work].title+' · '+dollars(b.amount)));
   }
-  return panel(person.name,body,'journal:'+(a?'artists':'collectors'),'',person.job)
+  return panel(person.name,(a?'':this.collectorWall(id))+body,'journal:'+(a?'artists':'collectors'),'',person.job)
  }
  clock(status){
   const s=this.s,rest=s.minute>=s.rules.night*60;
@@ -293,6 +332,11 @@ export function choosePage(book,route,options={}){
  case 'tomorrow':g.tomorrow();return panel('Good morning',p(date(s))+(s.unread?s.letters.slice(-Math.min(s.unread,3)).reverse().map(l=>note(l.body,l.title)).join(''):p('The gallery opens at '+time(s.rules.hours[0]*60)+'.'))+buttons(primary('close','Start the day'),btn('journal:post','Read all letters')),'','narrow','Alder Cove');
  case 'ledger':return book.ledger();
  case 'journal':if(x==='post')s.unread=0;return book.journal(x);
+ case 'pin':
+  if(!COLLECTORS.includes(x)||!completed(s.people[x]))break;
+  if(s.pinnedGift===x)delete s.pinnedGift;
+  else s.pinnedGift=x;
+  return y==='shelf'?book.journal('keepsakes'):book.entry(x);
  case 'entry':return book.entry(x);
  case 'inspect':return book.inspect(x);
  case 'view':if(y==='sample')g.learn(z,'Saw '+g.works[x].title+' on a studio easel.');return book.inspect(x,y,z);
@@ -322,10 +366,14 @@ export function choosePage(book,route,options={}){
   if(!result)return book.offer(x,s.people[x].deal,null,!!s.people[x].conversation?.done);
   if(s.people[x].conversation)s.people[x].conversation.done=true;
   if(result.work){
-   return panel('Sold to '+firstName(x),'<div class="split">'+book.card(result.work)+'<div><h3>'+esc(g.works[result.work].title)+'</h3>'+
+   const story=collection(g,x),frame=story.frames.find(f=>f.work===result.work),w=g.works[result.work];
+   const heading=frame?(story.complete?'Collection complete':'Work '+story.count+' of '+COLLECTION_SIZE):'Gift purchase';
+   return panel('Sold to '+firstName(x),btn('inspect:'+result.work,'<img data-art="'+esc(w.asset)+'" alt=""><span><strong>'+esc(w.title)+'</strong>'+
+    small(PEOPLE[w.artist].name+' · '+w.medium)+'</span>→','sale-art')+
+    (frame?storyNote(frame,x)+(story.complete?giftCard(x,story):''):'')+
     receipt('Paid',dollars(result.amount))+(result.fee?receipt('To the artist',dollars(result.fee)):'')+
-    receipt('Gallery proceeds',dollars(result.amount-result.fee))+note('The sale is in your journal. Check your letters tomorrow for news from '+firstName(x)+'.')+
-    rows(primary('inventory:wall','Arrange the wall'),btn('entry:'+x,'See journal entry'))+'</div></div>','','','Harborlight receipt');
+    receipt('Gallery proceeds',dollars(result.amount-result.fee))+
+    buttons(primary('inventory:wall','Arrange the wall'),btn('entry:'+x,'See journal entry')),'','narrow','Harborlight receipt · '+heading);
   }
   return message(y==='reserve'?'Reserved':y==='wait'?'A little time':'Offer declined',
    y==='reserve'?firstName(x)+' can collect the work tomorrow. The hold runs through day '+(s.day+s.rules.holdDays)+'.':'The work stays available.')

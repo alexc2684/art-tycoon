@@ -38,6 +38,16 @@ Walk with WASD or the thumbstick. Tap a shop or press 1 for insurance, 2 for the
 
 ## Simulation architecture
 
+### Three-work collections
+
+Open **Journal → Collectors** and choose a buyer to see three frames. Select a filled frame to read the buyer’s note and inspect the work. The first sale reveals why they collect. The second shares a personal memory. The third completes their story and gives you an illustrated keepsake. Open **Journal → Keepsakes** to pin one to the journal button, swap it or unpin it. A completed collector can still talk, make introductions and shop for gifts.
+
+The first three settled purchases in each buyer’s history are permanent, including signed prints and walk-in sales. Existing saves use that same history, even after older mail expires. A hold only counts once paid. The third settlement emits `CollectionCompleted` once. Restoring a save rebuilds the display without replaying sales. The optional `pinnedGift` save field stores the ID of a collector whose story is complete.
+
+The story text lives in `collection-stories.js` and the illustrations in `keepsakes.js`, both keyed by collector ID. Run `node sandboxes/gallery-row/QA/collections.mjs` from the repository root for all eight stories, buyer budgets, reservations, prints, later gifts and legacy saves.
+
+### Modules
+
 All game modules below are under [World/quarry](sandboxes/gallery-row/World/quarry). [The content guide](sandboxes/gallery-row/World/quarry/CATALOG.md) describes source provenance, character import, dialogue authoring and artwork fields.
 
 | Module | Responsibilities |

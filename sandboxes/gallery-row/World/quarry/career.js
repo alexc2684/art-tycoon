@@ -1,4 +1,5 @@
 import {validConversation} from './conversation.js';
+import {completed} from './collections.js';
 import {Network,opportunities} from './network.js';
 import {ARTISTS,COLLECTORS,PEOPLE,WORKS} from './content.js';
 import {IDS,firstName} from './foundation.js';
@@ -76,7 +77,7 @@ export class Career extends Network {
    if(p.returnDay&&p.returnDay+2<s.day){p.returnDay=0;p.interest=null}
    if(p.buys.length&&p.buys.at(-1).day===s.day-1){
     const t=PEOPLE[id].taste;
-    p.need=this.pick(['A second work to go with '+this.works[p.buys.at(-1).work].title,'Something new in '+t.subjects[0],'A smaller piece for a friend']);
+    p.need=completed(p)?'A gift for a friend':this.pick(['A second work to go with '+this.works[p.buys.at(-1).work].title,'Something new in '+t.subjects[0],'A smaller piece for a friend']);
     this.learn(id,p.need+'.');
    }
   }
@@ -151,6 +152,7 @@ export function validate(s,works=WORKS){
    Array.isArray(p.career.sold)&&Number.isFinite(p.career.satisfaction),'career');
  }
  const buyer=id=>COLLECTORS.includes(id),artist=id=>ARTISTS.includes(id);
+ require(s.pinnedGift===undefined||buyer(s.pinnedGift)&&completed(s.people[s.pinnedGift]),'keepsake');
  const validWork=k=>typeof k==='string'&&Object.hasOwn(works,k);
  const validDeal=(d,id)=>d&&d.id===id&&validWork(d.work)&&Number.isInteger(d.day)&&
    Number.isSafeInteger(d.asking)&&Number.isSafeInteger(d.counter)&&typeof d.reason==='string'&&
