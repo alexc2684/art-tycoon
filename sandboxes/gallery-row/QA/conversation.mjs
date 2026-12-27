@@ -46,14 +46,16 @@ function gallery(g=new Career(),id='bob'){
  beginConversation(g,id);
  return g
 }
-function checkComplete(g,id){
+function checkComplete(g,id,invitation=false){
  const c=conversation(g,id),before=g.snapshot();
  assert(c.done&&c.turns<=3);assert.doesNotMatch(c.last,/[?？]/);
  assert.deepEqual(suggestions(g,id),[]);
  assert.equal(prepareTurn(g,'typed:'+id,'One more thing?'),null);
  const panel=page(g,'approached:'+id);
  assert.doesNotMatch(panel.body,/replyText|data-reply|replySend/);
- assert(panel.body.includes(esc(voices[id].ack)));
+ if(invitation){
+  assert(panel.body.includes(esc(c.last)+' Do you want to see my other works?'));
+ }else assert(panel.body.includes(esc(voices[id].ack)));
  assert.equal(g.snapshot(),before,'reopening reset '+id);
 }
 function verifyRequest(g,kind){
@@ -158,7 +160,7 @@ async function firstVisit(id,mode){
   assert.equal(result.conversation.history.at(-1).topic,key);
   assert(g.s.people[id].notes.includes(n.reveal));
  }
- assert.equal(conversation(g,id).turns,2);checkComplete(g,id);
+ assert.equal(conversation(g,id).turns,2);checkComplete(g,id,artist);
  // Check a later callback and refusal before adding any business events.
  const later=load(g);later.tomorrow();
  assert.equal(meet(later,id).last,PEOPLE[id].returning);
@@ -170,8 +172,8 @@ async function firstVisit(id,mode){
  assert.equal(later.s.people[id].trust,trust-2);checkComplete(later,id);
  if(artist){
   assert(g.s.people[id].career.invited);
-  assert(page(g,'chat:'+id).body.includes('studio:'+id));
-  page(g,'studio:'+id);
+  assert(page(g,'chat:'+id).body.includes('portfolio:'+id));
+  page(g,'portfolio:'+id);
   const work=g.stock(id)[0];assert(work);
   page(g,'acquire:'+work+':consignment');
   assert.equal(g.s.art[work].source,'consignment');
@@ -224,6 +226,68 @@ for(const id of cast){
 }
 assert.equal(topics,113);
 console.log(cast.length+' first visits, callbacks, refusals and role outcomes match across written, mock and simulated live play. '+topics+' topics reached once.');
+
+// A personal introduction and an easel sample are not permission to browse.
+// Only accepting the artist’s question opens their work, once, in place.
+const invite='Do you want to see my other works?';
+for(const id of ARTISTS){
+ const sim=new Career(),route='portfolio:'+id;
+ sim.unlock(id,'A personal introduction.');meet(sim,id);
+ const beforeArt=load(sim);
+ assert.doesNotMatch(page(sim,'chat:'+id).body,/portfolio:|visit the studio/i);
+ assert.equal(page(sim,route).title,'One moment');
+ const first=page(sim,'typed:'+id,'How are you?');
+ assert(!first.body.includes(invite));
+ const next=page(sim,'typed:'+id,'Tell me about your art.');
+ assert(next.body.includes(invite)&&next.body.includes('Yes, show me')&&next.body.includes('Maybe later'));
+ assert(!sim.s.people[id].career.studio);assert.deepEqual(sim.stock(id),[]);
+ const legacy=load(sim);
+ delete legacy.s.people[id].career.portfolioOffered;
+ const restored=load(legacy);
+ assert(page(restored,'approached:'+id).body.includes(invite));
+ assert.equal(page(restored,route).style,'portfolio');
+ assert.equal(page(load(restored),route).style,'portfolio');
+ const g=load(sim),{cash,minute,location}=g.s;
+ checkComplete(g,id,true);
+ const folio=page(g,route);
+ assert.equal(folio.style,'portfolio');assert.equal(folio.back,'chat:'+id);
+ assert.deepEqual([g.s.cash,g.s.minute,g.s.location],[cash,minute,location]);
+ assert.equal(g.s.ledger.length,0);
+ const originals=Object.values(WORKS).filter(w=>w.artist===id&&w.release===0);
+ assert.equal(originals.length,3);
+ assert.deepEqual([...folio.body.matchAll(/data-art="([^"]+)"/g)].map(m=>m[1]).sort(),originals.map(w=>w.asset).sort());
+ const opened=g.snapshot();
+ for(const w of originals){
+  const inspect='view:'+w.id+':portfolio:'+id;
+  assert(folio.body.includes(inspect)&&folio.body.includes(esc(w.title)));
+  const details=page(g,inspect);
+  assert.equal(details.back,route+':'+w.id);
+  const back=page(g,details.back);
+  assert.equal(back.start,originals.indexOf(w));
+  assert(details.body.includes('acquire:'+w.id+':consignment'));
+ }
+ assert.equal(g.snapshot(),opened);
+ assert.notEqual(g.portfolioWorks(id)[0],g.sample(id));
+ const work=originals[0].id;
+ page(g,'acquire:'+work+':consignment');assert(!g.stock(id).includes(work));
+ assert(!page(g,'view:'+work+':portfolio:'+id).body.includes('acquire:'));
+ assert(page(load(g),route).body.includes(esc(originals[0].title)));
+ assert.equal(g.s.events.filter(e=>e.type==='StudioVisited').length,1);
+ for(const last of ['Goodbye!','Hurry up!','How are you?']){
+  const other=load(beforeArt);
+  page(other,'typed:'+id,last==='How are you?'?'Hi!':'Tell me about your work.');
+  const end=page(other,'typed:'+id,last);
+  assert(!end.body.includes(invite)&&!end.body.includes(route));
+ }
+ const late=load(beforeArt);
+ late.create('introduce',{from:id,artist:id,buyer:'andy',body:'Introduce us.'});
+ page(late,'typed:'+id,'Hello!');page(late,'typed:'+id,'How are you?');
+ assert(!conversation(late,id).done);
+ assert(page(late,'typed:'+id,'Can I see your other works?').body.includes(invite));
+ assert.equal(conversation(late,id).turns,3);
+ checkComplete(late,id,true);
+}
+console.log('Four artist portfolios, typed invitations on turns two and three, refusals, saves and all twelve originals passed.');
 
 // Bob's third turn can be a story or a pitch. Journal, art inspection,
 // changed paintings and re-entry never spend a turn or give another one.
@@ -288,7 +352,7 @@ async function referral(mode,typed){
  assert(prepareTurn(g,'typed:bob','Did they like the gift?').packet.memory.includes(WORKS.boat.title));
  meet(g,'ruby');
  await play(g,mode,'ask:ruby:practice');await play(g,mode,'ask:ruby:goal');
- page(g,'studio:ruby');verifyRequest(g,'introduction');
+ page(g,'portfolio:ruby');verifyRequest(g,'introduction');
  page(g,'rep:ruby');assert.equal(g.s.people.ruby.career.contract,null);
  page(g,'sign:ruby:artist');assert.equal(g.s.people.ruby.career.contract.commission,.4);
  assert.equal(g.s.people.ruby.career.pending.kind,'showcase');
@@ -334,7 +398,7 @@ for(const mode of ['written','mock','service'])assert.deepEqual(await referral(m
 function contract(seed,showcase=false){
  const g=new Career(seed);
  meet(g,'ruby');page(g,'ask:ruby:practice');page(g,'ask:ruby:goal');
- page(g,'studio:ruby');page(g,'acquire:headland:consignment');
+ page(g,'portfolio:ruby');page(g,'acquire:headland:consignment');
  if(!showcase){page(g,'hang:moon:0');page(g,'hang:headland:1')}
  meet(g,'andy');page(g,'ask:andy:need');page(g,'ask:andy:taste');
  page(g,'sign:ruby:default');assert(g.s.people.ruby.career.pending);

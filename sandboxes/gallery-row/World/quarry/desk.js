@@ -40,6 +40,38 @@ export function bindWorldActions(game,afterAction){
   game.hover='';game.action(button.dataset.act);afterAction()
  });
 }
+// Native horizontal scrolling handles swipes and trackpads. The buttons,
+// keyboard and mouse wheel step through the same snap points.
+function bindPortfolio(folio,start){
+ const track=folio.querySelector('.works-track'),slides=[...track.children];
+ const count=folio.querySelector('.work-count'),controls=folio.querySelectorAll('[data-step]');
+ const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
+ let index=-1,lastWheel=-Infinity;
+ function sync(){
+  const next=Math.max(0,Math.min(slides.length-1,Math.round(track.scrollLeft/track.clientWidth)));
+  if(index===next)return;
+  index=next;
+  count.textContent=(index+1)+' of '+slides.length;
+  slides.forEach((slide,i)=>{slide.inert=i!==index});
+  for(const button of controls)button.disabled=index+Number(button.dataset.step)<0||index+Number(button.dataset.step)>=slides.length;
+ }
+ function move(step){
+  track.scrollTo({left:(index+step)*track.clientWidth,behavior:reduced.matches?'instant':'smooth'})
+ }
+ track.scrollLeft=start*track.clientWidth;
+ sync();
+ track.addEventListener('scroll',sync);
+ for(const button of controls)button.addEventListener('click',()=>move(Number(button.dataset.step)));
+ track.addEventListener('wheel',e=>{
+  if(e.ctrlKey||e.shiftKey||Math.abs(e.deltaY)<=Math.abs(e.deltaX))return;
+  const step=Math.sign(e.deltaY);
+  if(index+step<0||index+step>=slides.length)return;
+  e.preventDefault();
+  if(e.timeStamp-lastWheel>300)move(step);
+  lastWheel=e.timeStamp
+ },{passive:false});
+ return move
+}
 export function mount(game){
  const folio=$('folio'),actions=$('actions'),almanac=$('almanac'),nudge=$('nudge'),file=$('restore');
  const sim=new Career(seed()),book=new Journal(sim),vault=storage(sim,()=>window.localStorage);
@@ -106,6 +138,7 @@ export function mount(game){
   for(const img of folio.querySelectorAll('[data-art]'))img.src=window.artPack[img.dataset.art];
   document.body.classList.add('inbook');
   if(!folio.open)folio.showModal();
+  if(page.style==='portfolio')page.move=bindPortfolio(folio,page.start);
   folio.querySelector('.quit').focus({preventScroll:true});
  }
  function walk(target){
@@ -272,6 +305,9 @@ export function mount(game){
    e.stopImmediatePropagation();
    if(e.isComposing||e.keyCode===229)return;
    if(k==='escape'){e.preventDefault();dismiss()}
+   else if(page?.move&&(k==='arrowleft'||k==='arrowright')){
+    e.preventDefault();if(!e.repeat)page.move(k==='arrowleft'?-1:1)
+   }
    else if(cancelLine){if(k==='enter'||k===' ')e.preventDefault();return}
    else if(e.target.tagName==='TEXTAREA'||e.target.id==='replyText'){
     if(e.target.id==='replyText'&&k==='enter'&&!e.shiftKey){

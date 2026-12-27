@@ -9,7 +9,7 @@ The v2 target uses Three.js 0.188.0 and ES modules with esbuild 0.28.2. Node 24 
 1. Lock the owner brief and baseline. Read Character drafts from the supplied Excel workbook and import the existing paintings. Extend the six named residents with local characters and artists where the brief needs them.
 2. Build a serializable state machine and calendar. Verify the ledger and inventory before hooking them to the three frames.
 3. Implement hidden collector preferences, autonomous visitors, Bob’s introduction, recommendations, reservations and settlement. Check price ceilings and prevent duplicate settlement.
-4. Offer studio visits in existing locations. Add artist relationships, contracts, payments, release dates, exhibition and career history.
+4. Let artists show their portfolios where players meet them. Add artist relationships, contracts, payments, release dates, exhibition and career history.
 5. Connect referrals, conditional conversations, journal entries and commitments to dated events. Keep the gallery open-ended after early requests.
 6. Add controls, saving, diagnostics and repeatable simulation, navigation, render and browser tests. Retain failed runs. Treat the requested Steam quality as a release standard. There is no request to publish a depot.
 
@@ -19,7 +19,7 @@ Use a separate storage key for this game. Keep the workbook’s longer-term char
 
 The [dialogue revision](harness/BRIEF.md) supersedes the original live-generation exclusion. The day, visit count and relevant social events determine whether an encounter is new. Choosing a reply or typing a question stages the same campaign decision on an isolated copy of the save. A commit checks the original state and consumes its result once. Closing a pending exchange cancels it. A loaded save relinks the active offer and the matching pitch so comparing works cannot reset a rejected price.
 
-The approved memory, work, recent exchanges and player line are sent only after opt-in. The provider writes dialogue. The simulation owns discoveries, cash, offers, friendships, referrals and studio decisions. The browser and server both check the written response before it reaches a save. Each saved player line is a fixed summary or authored question. Export an existing save in the calendar and import it on the new origin if switching between the standalone file and the local server.
+The approved memory, work, recent exchanges and player line are sent only after opt-in. The provider writes dialogue. The simulation owns discoveries, cash, offers, friendships, referrals and artist invitations. The browser and server both check the written response before it reaches a save. Each saved player line is a fixed summary or authored question. Export an existing save in the calendar and import it on the new origin if switching between the standalone file and the local server.
 
 ## Play
 
@@ -30,10 +30,11 @@ Walk with WASD or the thumbstick. Tap a shop or press 1 for insurance, 2 for the
 | Goal | How to play |
 | --- | --- |
 | Meet your first collector | Open Harborlight with the button or O. The doors open at 9 am. Watch Bob, talk to him, and choose a work from the wall or storage. Read his response before committing. |
-| Discover a studio | Look for Ruby by the waterfront, May on the steps, Inés at Quarry Coffee or Kit at Cove Insurance. Their hours differ. View a sample and talk about their practice. Introductions can speed up access. |
+| Meet an artist | Find Ruby at the Waterfront, May on Quarry Steps, Inés at Quarry Coffee or Kit at Cove Insurance. Select **Here**, choose the artist and ask about their art. Try asking Ruby about the white lines in her prints, then about her plans. |
+| Browse a portfolio | On the second or third turn, choose **Yes, show me** or **Maybe later**. Swipe, scroll over the artwork, use the left and right arrow keys or choose **Previous** and **Next**. Each artist starts with three works. Select a piece to inspect it and choose whether to consign or buy it. |
 | Manage a collection | Open Artwork with I. A frame can hold a single work. Empty hooks accept replacements. The fourth inherited work starts in storage. Buying outright transfers ownership. Consignment pays the artist when a collector buys. |
 | Keep in touch | J opens the journal. Read letters and requests, check a resident’s schedule and invite a collector. There is one invitation per day. The journal only records discoveries. |
-| Support an artist | Return to a studio after sourcing or placing work. Build trust, choose how to promote the work, and consider the proposed split. Keep the commitments you accept. A painting can take a turn in the window once. Only days with actual viewings earn exposure. |
+| Support an artist | Talk to the artist again and reopen their portfolio. Build trust, choose how to promote the work, and consider the proposed split. Keep the commitments you accept. A painting can take a turn in the window once. Only days with actual viewings earn exposure. |
 | Run the clock | Click the date or press T. An active day lasts about 12 minutes at normal speed, before pauses. Space pauses the clock. Wait an hour or end the day to see new work, visits and messages. Day length and the requested 60–120 minute experience are design targets, not measured human session lengths. |
 
 ## Simulation architecture
@@ -55,7 +56,7 @@ All game modules below are under [World/quarry](sandboxes/gallery-row/World/quar
 | main.js, pointers.js and play.js | Three.js scene, camera, game loop, path following, thresholds and controls. |
 | town.js, walkers.js, studios.js and conversation-camera.js | Moving residents, collision updates, easels, frame selection, proximity, picking, approach and speaker camera. |
 
-The simulation emits dated events with monotonically increasing IDs. One successful sale changes the work’s status, removes it from the wall and pays the artist before dispatching ArtworkSold. Career and social handlers then record the placement, resolve matching requests and queue future invitations. Reloading restores records without replaying these handlers. Critical events, artwork history and per-person memory are capped separately. Financial records and completed placements remain available. New releases follow the studio’s authored sequence. A studio with depleted stock can issue clearly labeled numbered prints of sold originals.
+The simulation emits dated events with monotonically increasing IDs. One successful sale changes the work’s status, removes it from the wall and pays the artist before dispatching ArtworkSold. Career and social handlers then record the placement, resolve matching requests and queue future invitations. Reloading restores records without replaying these handlers. Critical events, artwork history and per-person memory are capped separately. Financial records and completed placements remain available. New releases follow each artist’s authored sequence. An artist with depleted stock can issue clearly labeled numbered prints of sold originals.
 
 The initial decision weights are 35% aesthetics, 20% motivation, 20% price, 10% trust, 5% reputation, 5% presentation and 5% circumstances. The buyer adjusts the relative weights. Repeated conversations cannot raise trust indefinitely. Recommendations use the last response for a given collector, day, work and current price. Commissions are stored at acquisition, so a new agreement leaves existing consignments unchanged. The gallery starts with $1,250 and three frames. Weekly rent is $265. Debt still permits consignment. The default commission is 50% and the initial roster limit is two.
 
@@ -68,7 +69,7 @@ The initial decision weights are 35% aesthetics, 20% motivation, 20% price, 10% 
 
 ## Developer diagnostics
 
-Run from the Gallery Row folder. The diagnostic command works on a fresh game or a copy of an exported save. It cannot alter the player’s browser profile. It prints the hidden profile, score factors, relationships, active schedules, network, studio state, request definitions, queue, ledger and events. Only the command-line entry point exposes this combined view.
+Run from the Gallery Row folder. The diagnostic command works on a fresh game or a copy of an exported save. It cannot alter the player’s browser profile. It prints the hidden profile, score factors, relationships, active schedules, network, portfolio access, request definitions, queue, ledger and events. Only the command-line entry point exposes this combined view.
 
 ```sh
 node QA/diagnose.mjs --reset --seed 1708 --open --minutes 15 --person bob --work boat --pitch personal

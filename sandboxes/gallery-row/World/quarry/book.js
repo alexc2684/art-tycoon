@@ -1,4 +1,4 @@
-import {beginConversation,prepareTurn,closedLine} from './conversation.js';
+import {beginConversation,prepareTurn,closedLine,invitesToBrowse} from './conversation.js';
 import {composer,status} from './conversation-ui.js';
 // The book returns view descriptions. The browser adapter supplies navigation,
 // focus, assets and persistence. No hidden compatibility values are rendered.
@@ -25,6 +25,9 @@ const pronoun=id=>firstName(id);
 const rep=(n,base,ok,great)=>n>=23?great:n>=9?ok:n<0?'Strained':base;
 const schedule=id=>PEOPLE[id].schedule.map(([h,place])=>time(h*60)+' · '+(LOCATIONS[place]||'Off duty')).join('  /  ');
 const line=t=>'<p class="say">“'+esc(t)+'”</p>';
+// Older saves can have a completed art conversation and an introduction
+// from before the portfolio choice existed. Honor that invitation too.
+const portfolioQuestion=p=>p.career?.invited&&!p.career.studio&&p.conversation&&invitesToBrowse(p.conversation);
 const grid=cards=>'<div class="grid">'+cards.join('')+'</div>';
 export const panel=(title,body,back='',style='narrow',eyebrow='Harborlight Gallery')=>({title,body,back,style,eyebrow});
 export class Book{
@@ -36,7 +39,7 @@ export class Book{
   return a.reservation?'Held for '+firstName(a.reservation.id)+' through day '+a.reservation.until:
     a.status==='displayed'?slotName(this.s.wall.indexOf(k))+' wall':
     a.status==='sold'?'Sold to '+firstName(a.owner):
-    a.status==='available'?'In the studio':'In storage'
+    a.status==='available'?'Available from the artist':'In storage'
  }
  card(k,to='inspect:'+k){
   const w=this.works[k],a=this.s.art[k],price=a.status==='sold'?a.history.at(-1).amount:a.price;
@@ -56,14 +59,14 @@ export class Book{
   }else{
    if(pick)body=note('Select a piece for the '+slotName(slot).toLowerCase()+' frame. The previous work goes into storage.');
    body+=works.length?grid(works.map(k=>this.card(k,pick?'hang:'+k+':'+slot:'inspect:'+k))):
-    p(tab==='sold'?'Completed sales will appear here.':'Visit a studio for new work. Consignment costs nothing up front.');
+    p(tab==='sold'?'Completed sales will appear here.':'Ask an artist about their work. Consignment costs nothing up front.');
   }
   return panel(pick?'Hang a work':tab==='sold'?'Sales archive':'The collection',body,pick?'inventory':'','',dollars(s.cash)+' available')
  }
  inspect(k,context='',who=''){
   const g=this.game,s=this.s,w=this.works[k],a=s.art[k],artist=w.artist,person=PEOPLE[artist],slot=s.wall.indexOf(k);
-  const show=context==='show',studio=context==='studio',sample=context==='sample';
-  const back=show?'recommend:'+who:studio?'studio:'+artist:sample?'here':context==='journal'?'entry:'+artist:'inventory:'+(a.status==='sold'?'sold':'stock');
+  const show=context==='show',portfolio=context==='portfolio',sample=context==='sample';
+  const back=show?'recommend:'+who:portfolio?'portfolio:'+artist+':'+k:sample?'here':context==='journal'?'entry:'+artist:'inventory:'+(a.status==='sold'?'sold':'stock');
   const backTo='view:'+k+':'+context+':'+who;
   let detail='<h3>'+esc(person.name)+'</h3>'+small([w.medium,w.year,w.size].join(' · '))+p(w.description)+
    tags([w.style,...w.subjects,w.tone,...w.colors])+receipt(a.status==='sold'?'Sold for':'Asking price',dollars(a.status==='sold'?a.history.at(-1).amount:a.price))+
@@ -75,7 +78,7 @@ export class Book{
    if(!closed)detail+='<label for="pitchText">A personal note (optional)</label><textarea id="pitchText" maxlength="300" rows="2" placeholder="What would you point out?"></textarea>';
    detail+=label((closed?'Check interest with ':'Present it to ')+firstName(who))+
     rows(...Object.entries(PITCH).map(([id,t])=>btn('pitch:'+who+':'+k+':'+id,t+'  →')),btn('pitch:'+who+':'+k+':','Let the work speak'));
-  }else if(studio&&a.status==='available'){
+  }else if(portfolio&&g.stock(artist).includes(k)){
    const fee=s.people[artist].career.contract?.commission??s.rules.commission;
    detail+=p('Buy it outright to keep the full resale price, or let the artist retain ownership until it sells.')+
     rows(primary('acquire:'+k+':consignment','Consign · keep '+percent(fee)+' of sale'),
@@ -115,7 +118,9 @@ export class Book{
  talk(id,say='',pending=false){
   const g=this.game,s=this.s,p=s.people[id],artist=p.career,buyer=PEOPLE[id].taste;
   const c=beginConversation(g,id);
-  let body='<div class="utterance" aria-live="polite">'+line(say||c.last)+'</div>'+status(say?{...c,source:'written'}:c,pending);
+  const invitation=portfolioQuestion(p);
+  const answer=invitation?c.last+' Do you want to see my other works?':say||c.last;
+  let body='<div class="utterance" aria-live="polite">'+line(answer)+'</div>'+status(say&&!invitation?{...c,source:'written'}:c,pending,invitation);
   if(pending)return {...panel(PEOPLE[id].name,body+'<p class="typing" role="status">Waiting for '+esc(firstName(id))+'…</p>'+buttons(btn('close','Leave')),'','chat exchange',PEOPLE[id].job),speaker:id};
   if(!c.done)body+=composer(this,id,c,esc);
   body+='<div class="next-actions">';
@@ -123,14 +128,15 @@ export class Book{
   if(held&&s.location==='gallery'&&s.visit?.id===id&&s.art[held].reservation.since<s.day)
    body+=rows(primary('pitch:'+id+':'+held+':personal','Collect '+esc(g.works[held].title)));
   const connects=g.active(id).filter(o=>o.action==='connect'&&o.buyer===id);
-  if(artist&&g.availableStudio(id))body+=rows(primary('studio:'+id,'Visit the studio  →'));
+  if(invitation)body+=buttons(primary('portfolio:'+id,'Yes, show me'),btn('close','Maybe later'));
+  else if(artist?.studio||artist?.portfolioOffered)body+=rows(primary('portfolio:'+id,'See '+firstName(id)+'’s work  →'));
   if(buyer&&s.location==='gallery'&&s.visit?.id===id)
    body+=rows(primary('recommend:'+id,'Recommend a work  →'),p.deal&&btn('offer:'+id,'Resume the offer'));
   else if(buyer)body+=rows(btn('invite:'+id,s.queue.some(q=>q.id===id)?'Visit arranged':'Invite to Harborlight','',s.inviteDay===s.day||s.queue.some(q=>q.id===id)));
   if(connects.length)body+=rows(...connects.map(o=>btn('connect:'+o.artist+':'+id,'Introduce '+firstName(o.artist))));
-  if(artist&&!g.availableStudio(id))body+=small('Talk about the work or earn an introduction to visit the studio.');
+  if(artist&&!artist.studio&&!artist.portfolioOffered&&c.done)body+=small('Ask about the art next time you talk.');
   if(c.done&&s.location==='gallery'&&s.visit?.id===id&&!p.deal)body+=small('Choose a work to see their decision. You can still review the terms.');
-  body+=buttons(btn('entry:'+id,'Journal'),btn('close','Leave'))+'</div>';
+  body+=buttons(btn('entry:'+id,'Journal'),!invitation&&btn('close','Leave'))+'</div>';
   return {...panel(PEOPLE[id].name,body,'','chat exchange',PEOPLE[id].job),speaker:id}
  }
  completedTurn(out){
@@ -144,7 +150,7 @@ export class Book{
   const body=(p.notes.length?note(p.notes.slice(-5).join(' '),'From your journal'):note('You haven’t learned much yet. Ask a question or let them look around.'))+
    (p.budgetKnown?small(g.approximate(id)):'')+
    (stock.length?grid(stock.map(k=>this.card(k,'show:'+id+':'+k))):pEmpty());
-  function pEmpty(){return note('No works are available. Studio consignments have no upfront cost.')}
+  function pEmpty(){return note('No works are available. Consignments have no upfront cost.')}
   return panel('Show '+firstName(id)+' a work',body,'chat:'+id,'','Recommendation')
  }
  offer(id,d,c=null,termsOnly=false){
@@ -169,32 +175,43 @@ export class Book{
   body+=buttons(btn('recommend:'+id,'Show another'),btn('chat:'+id,s.people[id].conversation?.done?'Back to '+firstName(id):'Keep talking'));
   return {...panel(PEOPLE[id].name,body,'recommend:'+id,'chat','A response to your recommendation'),speaker:id}
  }
- studio(id){
-  const g=this.game,s=this.s,person=PEOPLE[id],a=s.people[id].career,stock=g.stock(id),r=a.pending;
-  const status=a.contract?'Represented · '+percent(a.contract.commission)+' gallery commission':'Independent studio';
-  let body=note(person.career.approach,status);
+ portfolio(id,selected){
+  const g=this.game,s=this.s,person=PEOPLE[id],a=s.people[id].career,works=g.portfolioWorks(id),r=a.pending;
+  const slides=works.map(k=>{
+   const w=this.works[k],available=s.art[k].status==='available',route='view:'+k+':portfolio:'+id;
+   const picture='<img data-art="'+esc(w.asset)+'" alt="'+esc(w.title)+'" draggable="false">';
+   return '<section class="work-slide">'+btn(route,picture,'work-frame')+
+    '<div class="work-caption">'+label(w.medium+' · '+w.year)+'<h3>'+esc(w.title)+'</h3>'+p(w.description)+
+    '<div class="work-terms">'+primary(route,available?'View details & terms':'View details')+
+    '<strong>'+esc(available?dollars(s.art[k].price):this.status(k))+'</strong></div></div></section>'
+  });
+  const start=Math.max(0,selected?works.indexOf(selected):works.findIndex(k=>s.art[k].status==='available'));
+  let body='<div class="works-track" aria-label="Artwork" role="group">'+slides.join('')+'</div>'+
+   '<div class="work-nav"><button data-step="-1" aria-label="Previous artwork">← Previous</button>'+
+   '<span class="work-count" aria-live="polite">'+(start+1)+' of '+works.length+'</span>'+
+   '<button data-step="1" aria-label="Next artwork">Next →</button></div>';
   if(a.warning)body+=note('Arrange a feature or meet to repair the relationship before day '+(a.warning+3)+'.','Representation at risk');
   if(r)body+=note(r.body+' You’ll have '+opportunities[r.kind].days+' days.',firstName(id)+' has a request')+
    buttons(primary('promise:'+id+':yes','Make a promise'),btn('promise:'+id+':no','Pass for now'));
   body+=buttons(btn('support:'+id,'Promotion & support'),!a.contract&&btn('rep:'+id,'Representation'),btn('entry:'+id,'Artist journal'));
-  body+=label('Available work')+(stock.length?grid(stock.map(k=>this.card(k,'view:'+k+':studio:'+id))):p('Everything has found a home. Check back after the next release.'));
-  return panel(person.name,body,'chat:'+id,'',person.career.medium+' · '+LOCATIONS[person.studio])
+  const heading=a.contract?'Represented · '+percent(a.contract.commission)+' gallery commission':'Selected works';
+  return {...panel(person.name,body,'chat:'+id,'portfolio',heading),start}
  }
  support(id){
   const a=this.s.people[id].career,s=this.s;
   const own=this.game.windowWork(id);
-  return panel('Support '+firstName(id),p(PEOPLE[id].career.approach)+note('Each painting can have one turn in the window. A studio profile can earn critical attention. Choose one per artist each day.')+
+  return panel('Support '+firstName(id),p(PEOPLE[id].career.approach)+note('Each painting can have one turn in the window. An artist profile can earn critical attention. Choose one per artist each day.')+
    (a.lastSupport===s.day?p('You’ve already arranged something today.'):rows(
     btn('promote:'+id+':window',own?'Feature '+esc(this.works[own].title):'Hang a work you haven’t featured yet','',!own),
-    btn('promote:'+id+':press','Commission a studio profile · $75','',s.cash<75),
-    (a.warning||a.satisfaction<45||a.otherOffer)&&primary('promote:'+id+':repair','Sit down and repair the relationship'))),'studio:'+id)
+    btn('promote:'+id+':press','Commission an artist profile · $75','',s.cash<75),
+    (a.warning||a.satisfaction<45||a.otherOffer)&&primary('promote:'+id+':repair','Sit down and repair the relationship'))),'portfolio:'+id)
  }
  rep(id){
   const g=this.game,s=g.s;
   return panel('Represent '+firstName(id)+'?',p('Your gallery can support '+s.rules.maxArtists+' artists. You’ll get early access to new work. Existing consignments keep their split.')+
     note('Every '+s.rules.reviewDays+' days, '+firstName(id)+' will look for '+(PEOPLE[id].career.freedom>60?'promotion':'sales')+'. Sustained neglect can end an agreement.')+
     (g.canRepresent(id)?rows(primary('sign:'+id+':default','Keep '+percent(s.rules.commission)+' on future sales'),btn('sign:'+id+':artist','Keep 40% · give the artist a larger share')):
-    p('Talk about their goals, source a piece or promote their work first. You’ll also need space on your roster.')),'studio:'+id)
+    p('Talk about their goals, source a piece or promote their work first. You’ll also need space on your roster.')),'portfolio:'+id)
  }
 }
 
@@ -206,7 +223,7 @@ export class Journal extends Book{
   const nav=this.tabs([['journal:collectors','Collectors'],['journal:artists','Artists'],['journal:town','Townspeople'],['journal:opportunities','Opportunities'],['journal:post','Letters'+(s.unread?' ('+s.unread+')':'')]],'journal:'+tab);
   let body='';
   if(tab==='post'){
-   body=[...s.letters].reverse().map(l=>note(l.body,'Day '+l.day+' · '+l.title)).join('')||p('No mail yet. Studio invitations and receipts arrive here.');
+   body=[...s.letters].reverse().map(l=>note(l.body,'Day '+l.day+' · '+l.title)).join('')||p('No mail yet. Artist invitations and receipts arrive here.');
   }else if(tab==='opportunities'){
    body=g.active().map(o=>this.task(o)).join('')||p('No open requests. Talk with a neighbor or invite someone to view the collection.');
    const history=s.opportunities.filter(o=>o.status!=='active');
@@ -225,7 +242,7 @@ export class Journal extends Book{
  }
  task(o){
   return note(o.body+' '+(o.promise?'You gave your word. ':'')+(o.due?'Through day '+o.due+'. ':'')+
-   (o.sourceRequired&&o.sourced?'Studio piece sourced. ':'')+(o.promise?'A missed promise can put representation at risk.':''),
+   (o.sourceRequired&&o.sourced?'Work acquired. ':'')+(o.promise?'A missed promise can put representation at risk.':''),
    o.label+' · '+firstName(o.from))
  }
  entry(id){
@@ -237,7 +254,7 @@ export class Journal extends Book{
   else if(where)body+=buttons(btn('travel:'+where,'Go to '+LOCATIONS[where]));
   if(!a&&s.visit?.id!==id)body+=rows(btn('invite:'+id,s.queue.some(q=>q.id===id)?'Visit arranged':'Invite to the gallery','',s.inviteDay===s.day||s.queue.some(q=>q.id===id)));
   body+=g.active(id).map(o=>this.task(o)).join('');
-  if(a&&a.pending)body+=note(a.pending.body,'Pending studio request');
+  if(a&&a.pending)body+=note(a.pending.body,'Pending artist request');
   body+=label('What you know')+(r.notes.length?list(r.notes):small('No notes yet.'));
   if(r.budgetKnown)body+=p(g.approximate(id));
   if(a){
@@ -248,7 +265,7 @@ export class Journal extends Book{
     body+=receipt('Collector demand',rep(a.market-24,'Local','Growing','Established'))+
      receipt('Critical recognition',rep(a.critical-24,'Local','Growing','Established'));
     const stock=g.stock(id);
-    body+=label('At the studio')+(stock.length?grid(stock.map(k=>this.card(k,'view:'+k+':journal:'+id))):p('Waiting for new work.'));
+    body+=label('Available works')+(stock.length?grid(stock.map(k=>this.card(k,'view:'+k+':journal:'+id))):p('Waiting for new work.'));
    }
    if(a.milestones.length)body+=label('Milestones')+list(a.milestones.slice().reverse().map(m=>'Day '+m.day+' · '+m.text));
    if(a.sold.length)body+=label('Placed works')+grid(a.sold.map(b=>this.card(b.work,'view:'+b.work+':journal:'+id)));
@@ -272,7 +289,7 @@ export class Journal extends Book{
  ledger(){
   const s=this.s;
   return panel('Gallery ledger','<div class="stamp">'+dollars(s.cash)+'</div>'+small('Starting cash '+dollars(s.rules.startingCash)+' · '+dollars(s.rules.weeklyRent)+' rent every seven days')+
-   ([...s.ledger].reverse().map(l=>receipt('Day '+l.day+' · '+l.type+(l.work?' · '+this.works[l.work].title:'')+(l.id?' · '+firstName(l.id):''),dollars(l.amount))).join('')||p('Purchases, rent, sales and artist payments will appear here.')),'inventory','','Transactions')
+   ([...s.ledger].reverse().map(l=>receipt('Day '+l.day+' · '+(l.type==='Studio feature'?'Artist profile':l.type)+(l.work?' · '+this.works[l.work].title:'')+(l.id?' · '+firstName(l.id):''),dollars(l.amount))).join('')||p('Purchases, rent, sales and artist payments will appear here.')),'inventory','','Transactions')
  }
 }
 
@@ -295,7 +312,7 @@ export function choosePage(book,route,options={}){
  case 'journal':if(x==='post')s.unread=0;return book.journal(x);
  case 'entry':return book.entry(x);
  case 'inspect':return book.inspect(x);
- case 'view':if(y==='sample')g.learn(z,'Saw '+g.works[x].title+' on a studio easel.');return book.inspect(x,y,z);
+ case 'view':if(y==='sample')g.learn(z,'Saw '+g.works[x].title+' on an easel.');return book.inspect(x,y,z);
  case 'inventory':return book.inventory(x,y);
  case 'choose':return book.choose(x);
  case 'hang':if(g.hang(x,+y))return book.inventory();break;
@@ -330,16 +347,20 @@ export function choosePage(book,route,options={}){
   return message(y==='reserve'?'Reserved':y==='wait'?'A little time':'Offer declined',
    y==='reserve'?firstName(x)+' can collect the work tomorrow. The hold runs through day '+(s.day+s.rules.holdDays)+'.':'The work stays available.')
  }
- case 'studio':if(g.studio(x))return book.studio(x);break;
+ case 'portfolio':{
+  const person=s.people[x],a=person?.career;
+  if(a&&(a.studio||(a.portfolioOffered||portfolioQuestion(person))&&g.studio(x)))return book.portfolio(x,y);
+  break
+ }
  case 'support':return book.support(x);
  case 'rep':return book.rep(x);
- case 'sign':if(g.represent(x,y==='artist'?.4:s.rules.commission))return book.studio(x);break;
- case 'promise':if(g.promise(x,y==='yes'))return book.studio(x);
-  return problem('The requested piece is no longer waiting for a wall.','studio:'+x);
+ case 'sign':if(g.represent(x,y==='artist'?.4:s.rules.commission))return book.portfolio(x);break;
+ case 'promise':if(g.promise(x,y==='yes'))return book.portfolio(x);
+  return problem('The requested piece is no longer waiting for a wall.','portfolio:'+x);
  case 'connect':if(g.introduce(x,y))return book.talk(y,'I’d love to see the rest of the series. Thanks for connecting us.');break;
- case 'promote':if(g.promote(x,y))return message('Support arranged',y==='repair'?'You made time to repair the agreement.':y==='press'?'The local paper will feature the studio.':'The new window feature is drawing attention.','studio:'+x,'studio:'+x,'Return to studio');break;
+ case 'promote':if(g.promote(x,y))return message('Support arranged',y==='repair'?'You made time to repair the agreement.':y==='press'?'The local paper will feature the artist.':'The new window feature is drawing attention.','portfolio:'+x,'portfolio:'+x,'Return to works');break;
  case 'acquire':if(g.acquire(x,y))return panel(g.works[x].title,p(y==='direct'?'You paid '+dollars(s.art[x].cost)+'. You own the work and keep the resale proceeds.':'The artist owns the work. Your gallery keeps '+percent(s.art[x].commission)+' when it sells.')+
-   rows(primary('choose:'+x,'Hang it now'),btn('studio:'+g.works[x].artist,'Stay at the studio'),btn('inventory:stock','See collection')),'studio:'+g.works[x].artist);break;
+   rows(primary('choose:'+x,'Hang it now'),btn('portfolio:'+g.works[x].artist,'See more works'),btn('inventory:stock','See collection')),'portfolio:'+g.works[x].artist);break;
  case 'zoom':{
   const w=g.works[y];
   return panel(w.title,'<img class="zoom" data-art="'+esc(w.asset)+'" alt="'+esc(w.title)+'">',route.slice(5),'',PEOPLE[w.artist].name)

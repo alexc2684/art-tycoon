@@ -1,4 +1,4 @@
-// Permanent IDs are save keys. A release of -1 is inherited, 0 is at the studio,
+// Permanent IDs are save keys. A release of -1 is inherited, 0 is available now,
 // and positive numbers order future releases for that artist.
 const mediums={may:'Gouache',ines:'Oil',ruby:'Linocut',kit:'Photography'};
 const split=s=>s.split('|');
@@ -71,7 +71,7 @@ work('lemons','Lunch Outside','ines',89,3100,4,'Large','Impressionism','landscap
 
 // Kit Doyle • the mountain studies are hand-colored enlargements.
 work('ridge','The Green Traverse','kit',51,1470,0,'Medium','Realism','mountain|landscape|nature','green|gold|blue','quiet',.16,.63,'escape|business|decoration',
- 'Kit walked up before dawn with a folding camera. Back in the studio they brushed transparent green over the silver print, following each fold in the ridge.');
+ 'Kit walked up before dawn with a folding camera. Afterward they brushed transparent green over the silver print, following each fold in the ridge.');
 work('platform','First Train','kit',6,990,0,'Medium','Realism','urban life|architecture|identity','black|white|gray','wistful',.08,.5,'identity|investment|escape',
  'The train is still two lights in a bank of fog. Kit waited until the platform roof cast the traveler’s face entirely into shadow.');
 work('neon','Last Bus Home','kit',32,470,0,'Small','Impressionism','urban life|windows|night','pink|violet|blue','dreamy',.32,.82,'identity|escape|home',

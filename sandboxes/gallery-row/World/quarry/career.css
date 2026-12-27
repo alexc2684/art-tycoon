@@ -156,6 +156,47 @@ body.inbook :is(#header,#foot,#pad,#actions,#almanac,#nudge){visibility:hidden}
 #folio .next-actions{border-top:1px solid var(--rule);margin-top:8px;padding-top:2px}
 #folio .next-actions .buttons{margin-bottom:0}
 #folio .typing{color:var(--leaf);font-style:italic}
+
+/* Each sheet snaps to the full width of the open portfolio. */
+#folio.portfolio{width:min(850px,94vw)}
+#folio.portfolio .body{padding:0 0 16px}
+#folio .works-track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none}
+#folio .work-slide{flex:0 0 100%;min-width:0;display:grid;grid-template-columns:1.2fr 1fr;scroll-snap-align:start;scroll-snap-stop:always}
+#folio .work-frame{padding:34px;min-width:0;border:none;border-radius:0;background:radial-gradient(ellipse at top,#3e6354,#163931 86%)}
+#folio .work-frame:focus-visible{outline-offset:-5px}
+#folio .work-frame img{display:block;max-width:100%;max-height:min(40dvh,340px);width:auto;height:auto;border:9px solid #fff8e7;box-shadow:0 1px 0 #b9aa85,0 10px 24px #06161288;transition:transform .2s}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+ #folio .work-frame:hover img{transform:scale(1.03)}
+}
+#folio .work-caption{padding:28px;align-self:center;min-width:0}
+#folio .work-caption .label{margin:0 0 10px}
+#folio .work-caption h3{font-size:clamp(25px,2.3vw,32px);margin:0 0 14px;text-wrap:balance}
+#folio .work-caption p{line-height:1.55;margin-bottom:20px}
+#folio .work-terms{display:flex;align-items:center;gap:14px;flex-wrap:wrap;font-size:15px}
+#folio .work-nav{display:flex;align-items:center;justify-content:center;gap:18px;padding:12px 0;border-block:1px solid var(--rule)}
+#folio .work-nav button{min-width:108px}
+#folio .work-count{font-weight:650;font-size:14px;font-variant-numeric:tabular-nums}
+#folio.portfolio .body>:is(.buttons,.note){margin:14px 20px 0}
+#folio.portfolio .body>.buttons:last-child button{min-height:36px;padding:7px 10px;font-size:13px}
+@media(max-width:700px) and (orientation:portrait){
+ #folio .work-slide{display:flex;flex-direction:column}
+ #folio .work-frame{padding:20px;height:min(34dvh,75vw)}
+ #folio .work-frame img{max-height:100%;border-width:6px}
+ #folio .work-caption{padding:18px 20px;flex:1;display:flex;flex-direction:column;width:100%}
+ #folio .work-caption .label,#folio .work-caption h3{margin-bottom:6px}
+ #folio .work-caption p{margin:0 0 12px;font-size:14px}
+ #folio .work-terms{margin-top:auto}
+ #folio .work-nav{gap:10px;padding:9px 0}
+ #folio .work-nav button{min-width:94px;padding:8px 10px}
+}
+@media(max-height:540px){
+ #folio .work-slide{grid-template-columns:1fr 1.4fr}
+ #folio .work-frame{padding:14px}
+ #folio .work-caption{padding:12px 16px}
+ #folio .work-caption h3,#folio .work-caption .label,#folio .work-caption p{margin:0 0 6px}
+ #folio .work-caption p{font-size:13px}
+ #folio .work-nav{padding:6px 0}
+}
 @media(max-width:720px) and (orientation:portrait){
  #folio.exchange{width:94vw;max-height:66dvh;margin:auto auto max(1.5dvh,env(safe-area-inset-bottom))}
  #folio.exchange .body{padding:12px 15px 14px}

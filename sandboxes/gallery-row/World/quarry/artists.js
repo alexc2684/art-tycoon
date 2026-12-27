@@ -6,7 +6,7 @@ import {clamp,push} from './rules.js';
 export function edition(base,number){
  const w=WORKS[base],id=base+'~'+number;
  return {...w,id,title:w.title+' · Print '+number,medium:'Signed print',size:'Small',
-  description:'A signed studio reproduction on cotton paper. '+w.description,
+  description:'A signed reproduction on cotton paper. '+w.description,
   price:Math.round(w.price*.42),cost:Math.round(w.price*.22)}
 }
 
@@ -62,6 +62,15 @@ export class Artists extends Collectors {
   return a.made.filter(k=>this.s.art[k].status==='available'&&
     (this.s.art[k].publicDay<=this.s.day||!publicView&&(a.contract||p.trust>=this.s.rules.adviseTrust))).reverse()
  }
+ portfolioWorks(id){
+  const a=this.s.people[id].career;
+  if(!a.studio)return [];
+  // Start with a different piece from the public easel. Keep the original
+  // three in catalogue order even after a sale, and lead with new releases.
+  const stock=this.stock(id);
+  const originals=a.made.filter(k=>WORKS[k]?.release===0&&(stock.includes(k)||this.s.art[k].source));
+  return [...stock.filter(k=>!originals.includes(k)),...originals]
+ }
  unlock(id,source){
   const p=this.s.people[id];
   if(p.career.invited)return false;
@@ -74,13 +83,15 @@ export class Artists extends Collectors {
   const s=this.s,p=s.people[id];
   return p.career.invited||p.trust>=10||id==='ruby'||p.met&&s.day>=2&&p.trust>=5
  }
+ // Existing saves and introductions use "studio" for the first viewing.
+ // At this level the artist shares the work in person, without travel.
  studio(id){
   const p=this.s.people[id],a=p.career;
   if(!p.met||!this.availableStudio(id))return false;
   if(!a.studio){
    a.studio=true;
    this.learn(id,PEOPLE[id].career.approach);
-   this.change(id,{trust:4,respect:3},'Studio visit');
+   this.change(id,{trust:4,respect:3},'Looked through the work');
    this.emit('StudioVisited',{id});
   }
   return true
@@ -164,9 +175,9 @@ export class Artists extends Collectors {
   const factor=clamp(1+(a.market-c.market)*.004+(a.critical-c.critical)*.002,.9,s.rules.priceCap);
   Object.assign(s.art[k],{status:'available',price:Math.round(w.price*factor),releaseDay:s.day,publicDay:s.day+(early?1:0)});
   a.made.push(k);
-  if(p.known)this.letter(id,(early?'First look · ':'New in the studio · ')+w.title,
-   firstName(id)+' has finished a '+w.medium.toLowerCase()+'. '+(early?'You can see it one day before the public.':'Come by the studio.'));
-  this.recognition(id,0,c.originality+this.random()*50>95?2:1,'Studio work');
+  if(p.known)this.letter(id,(early?'First look · ':'New work · ')+w.title,
+   'Ask '+firstName(id)+' about the new piece.'+(early?' You can see it one day before the public.':''));
+  this.recognition(id,0,c.originality+this.random()*50>95?2:1,'New work');
   this.emit('Produced',{id,work:k})
  }
  artistDay(id){
@@ -189,7 +200,7 @@ export class Artists extends Collectors {
     a.otherOffer=s.day+3;
     this.letter(id,'An offer from North Point','“They have offered me their front window. Can we sit down and make a plan?”');
    }
-   this.letter(id,'Studio review · '+firstName(id),matched?'“It’s working. Let’s keep going.”':kept?'“Could we focus on '+(a.contract.expectation==='sell'?'finding a buyer':'getting the work seen')+' now?”':'“I haven’t heard from you. I need a sale or a feature before our next review.”');
+   this.letter(id,'Representation review · '+firstName(id),matched?'“It’s working. Let’s keep going.”':kept?'“Could we focus on '+(a.contract.expectation==='sell'?'finding a buyer':'getting the work seen')+' now?”':'“I haven’t heard from you. I need a sale or a feature before our next review.”');
   }
   if(a.otherOffer&&s.day>=a.otherOffer){a.otherOffer=0;this.satisfaction(id,-12)}
   if(a.satisfaction>=35)a.warning=0;

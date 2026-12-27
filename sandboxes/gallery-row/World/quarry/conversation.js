@@ -6,7 +6,21 @@ import voices from './voices.json' with {type:'json'};
 import {interpret} from './intent.js';
 import {validLine} from './line-check.mjs';
 
-const statusTopics=new Set(['social','repeat','exit','pressure','followup','repair','pitch']);
+const statusTopics=new Set(['social','repeat','exit','pressure','followup','repair','pitch','portfolio']);
+const artTopics=new Set(['practice','goal','portfolio','names','water','proof','proofing','guide','labels','blank','number','paper','color','time','table','coast','privacy','price','wash','street','night']);
+const practiceQuestions={ruby:'How do you get those white lines in your prints?',kit:'Why take photographs before sunrise?'};
+const portfolioLines={
+ ruby:'I brought a few prints. Mind the edges, the ink takes its time.',
+ may:'I brought some paintings. Look at the light in the windows.',
+ ines:'I’ve got a few oils with me. You’ll know which ones I painted before lunch.',
+ kit:'I have some prints here. The light changes from one to the next.'
+};
+// The invitation is an explicit choice after the spoken answer. It never
+// spends a reply, gets rewritten by a provider, or opens the work by itself.
+export function invitesToBrowse(c){
+ return c.done&&c.turns>=2&&!['pressure','exit','repair'].includes(c.history.at(-1).topic)&&
+  c.history.some(h=>artTopics.has(h.topic))
+}
 const named=(id,topic)=>PEOPLE[id].dialogue.find(n=>n.id===topic);
 const label=id=>PEOPLE[id].name.split(' ')[0];
 const lastWhere=(a,test)=>a.findLast(test);
@@ -92,9 +106,11 @@ function suggestionsFor(g,id,c){
  const nodes=g.nodes(id);
  const weight=n=>Number(n.requires?.day>1)*3+Number(!!n.requires?.sale)*2+Number(!!n.requires?.node&&n.id!=='budget')+Number(['need','practice','goal','taste','mitten'].includes(n.id))*2;
  nodes.sort((a,b)=>weight(b)-weight(a));
- const out=nodes.map(n=>({key:n.id,text:n.ask,route:'ask:'+id+':'+n.id}));
+ const out=nodes.map(n=>({key:n.id,text:n.id==='practice'&&practiceQuestions[id]||n.ask,route:'ask:'+id+':'+n.id}));
  const mem=recall(g,id),used=key=>c.history.some(h=>h.topic===key);
  const special=(key,text)=>({key,text,route:'say:'+id+':'+key});
+ if(p.career&&!p.career.studio&&!p.career.portfolioOffered&&!c.history.some(h=>artTopics.has(h.topic))&&
+    !out.slice(0,3).some(o=>artTopics.has(o.key)))out.unshift(special('portfolio','Can you tell me about your work?'));
  if(id==='bob'&&!c.turns&&!p.talked.need&&activeBuyer(g.s,id)&&g.canOffer('boat',id)&&g.s.art.boat.status==='displayed'){
   return [{key:'need',text:'Who’s it for?',route:'ask:bob:need'},special('followup','Want a closer look at the print?'),special('exit','Take your time. I’ll be over here.')]
  }
@@ -149,7 +165,8 @@ function terminal(line,voice,id,topic){
 }
 function topical(g,id,topic,selected,voice){
  const p=g.s.people[id],m=recall(g,id);
- if(topic==='repair'&&needsRepair(g,id))return 'Give me something I can see. A place on the wall, or time to talk properly in the studio.';
+ if(topic==='portfolio')return portfolioLines[id];
+ if(topic==='repair'&&needsRepair(g,id))return 'Give me something I can see. A place on the wall, or time to talk properly about the work.';
  if(topic==='followup'){
   if(id==='bob'&&!p.talked.need&&activeBuyer(g.s,id)&&g.canOffer('boat',id))return 'Aye. I can see the cut marks in that wake from here.';
   if(p.deal?.kind==='counter')return 'That’s as far as I can go. You’ve got my offer.';
@@ -166,7 +183,7 @@ function topical(g,id,topic,selected,voice){
  if(topic==='repeat')return voice.ack;
  return selected?voice.social:voice.closing
 }
-function safeRoute(id,topic){return named(id,topic)?.ask||({repeat:'Let’s leave that there.',pressure:'The owner pressed the issue.',social:'A few words in passing.',exit:'Goodbye.',repair:'An apology.',followup:'A follow-up about the work.',pitch:'A recommendation.'})[topic]}
+function safeRoute(id,topic){return named(id,topic)?.ask||({portfolio:'Can you tell me about your work?',repeat:'Let’s leave that there.',pressure:'The owner pressed the issue.',social:'A few words in passing.',exit:'Goodbye.',repair:'An apology.',followup:'A follow-up about the work.',pitch:'A recommendation.'})[topic]}
 
 // Draft on a separate Career so even a seeded offer, with nested events and
 // mail, has no observable effects before acceptance. Superseded drafts die.
@@ -223,7 +240,7 @@ export function prepareTurn(g,route,typed=''){
    if(!statusTopics.has(topic))return null;
    intent=topic;
    reply=topical(draft,id,topic,c.turns<1,v);
-   skip=skip||topic==='repeat'||topic==='repair'||topic==='followup'&&!!p.deal
+   skip=skip||topic==='portfolio'||topic==='repeat'||topic==='repair'||topic==='followup'&&!!p.deal
   }
  }
  const turn=c.turns+1;
@@ -240,6 +257,15 @@ export function prepareTurn(g,route,typed=''){
  const spoken={owner:safeRoute(id,topic),topic,work,reply};
  c.turns=turn;c.done=final;c.source='written';c.last=reply;c.event=draft.s.sequence;
  c.history.push(spoken);
+ if(p.career&&!p.career.studio&&invitesToBrowse(c)){
+  draft.unlock(id,'Offered to show more work.');
+  p.career.portfolioOffered=true;
+  c.event=s.sequence;
+  if(intent==='social'||intent==='repeat'){
+   c.last=spoken.reply=portfolioLines[id];
+   skip=true
+  }
+ }
  return pending(g,draft,original,baseline,id,c,skip?null:packet,offer,spoken)
 }
 function pending(game,draft,original,baseline,id,c,packet,offer,spoken){
@@ -276,7 +302,7 @@ export function validConversation(p,id,s,works){
    !Array.isArray(c.history)||c.history.length!==c.turns||typeof c.last!=='string'||!c.last||c.last.length>520||
    (c.history.length&&c.last!==c.history.at(-1)?.reply))return false;
  return c.history.every(h=>h&&typeof h.topic==='string'&&
-   (statusTopics.has(h.topic)||named(id,h.topic)&&p.talked[h.topic])&&
+   (statusTopics.has(h.topic)&&!(h.topic==='portfolio'&&!p.career)||named(id,h.topic)&&p.talked[h.topic])&&
    h.owner===safeRoute(id,h.topic)&&typeof h.reply==='string'&&h.reply.length>0&&h.reply.length<=520&&
    (h.topic==='pitch'?Object.hasOwn(works,h.work):h.work===''))
 }

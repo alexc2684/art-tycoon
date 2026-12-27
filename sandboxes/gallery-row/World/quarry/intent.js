@@ -167,7 +167,8 @@ const pressure=words('^((please|just|go on|go ahead and) )?(buy (it|this|somethi
 const farewell=words('bye|goodbye|good bye|see ya|see you (around|later|soon|tomorrow|next time)|take care|gotta go|got to go|have to go|let you go|leave you (to it|alone|be)|farewell|talk later|catch you later|thats all|im done|end (the )?conversation');
 const negation=words('no|not|never|dont|wouldnt|cant|cannot|wont|shouldnt|isnt|arent|didnt|avoid|anything but|rather than|forget|nope|nah|stop asking');
 const money=words('deal|sold|i accept|i agree|i promise|sign me up|yes please|offer|take it|close the sale|make the sale|purchase this|reserve (it|this)|hold (it|this)|pay you|discount|counteroffer|cash only|dollars?|bucks|grand|i can do|ill do|how much (is (this|that|it|the)|for|does|did|was)|asking price|price tag|cost of this');
-const inquiry=words('who|whos|what|whats|how|hows|when|whens|which|where|wheres|why|do|does|did|are|have|has|is|can|could|would|will|may i|tell me|explain|talk about|curious|wondering|any|still');
+const inquiry=words('who|whos|what|whats|how|hows|when|whens|which|where|wheres|why|do|does|did|are|have|has|is|can|could|would|will|may i|tell me|show me|explain|talk about|curious|wondering|any|still');
+const aboutArt=words('(your|the|this|other|more|some|any) (other |more )?(art|artworks?|works?|pieces?|prints?|paintings?|photographs?|photos?|pictures?|portfolio)|what (do you|kind of art do you) (paint|make|draw|photograph|create)|see more|show me more');
 function choose(table,t,precedence={}){
  const hits=Object.keys(table).filter(k=>table[k].test(t));
  return hits.filter(k=>!hits.some(other=>precedence[other]===k));
@@ -198,5 +199,6 @@ export function interpret(id,text,eligible,all){
  if(specific.length&&general.length&&/[?？].+\w|\b(and|or|also|plus|but)\b/i.test(text)
    &&general.some(k=>k!==specific[0]))return '@social';
  const topic=specific[0]||general[0];
+ if(artist&&!topic&&aboutArt.test(t))return eligible.some(n=>n.id==='practice')?'practice':'@portfolio';
  return topic?gate(topic):'@social';
 }

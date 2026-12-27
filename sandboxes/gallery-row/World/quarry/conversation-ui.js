@@ -20,10 +20,10 @@ export function composer(book,id,c,esc){
  (supportsLive()?'<div class="live-switch"><button data-career="voice:'+id+'" type="button" id="voiceMode" aria-pressed="'+!!book.live+'">'+
  (book.live?'Live on':'Live off')+'</button><span>'+(book.live?'Your replies and scene context go to the AI service. Tap for local play.':'Enable to send your replies and scene context to the game’s AI service.')+'</span></div>':'')
 }
-export function status(c,pending=false){
+export function status(c,pending=false,invitation=false){
  const labels={written:'Written',fallback:'Written fallback',live:'Live',opening:''};
  return '<div class="dialog-status" data-turns="'+c.turns+'" data-source="'+(pending?'pending':c.source)+'"><span>'+
- (c.done?'Conversation complete':c.turns===2?'One more reply':c.turns?'One reply so far':'Your reply')+'</span><span>'+
+ (invitation?'Your choice':c.done?'Conversation complete':c.turns===2?'One more reply':c.turns?'One reply so far':'Your reply')+'</span><span>'+
  (pending?'Thinking…':labels[c.source])+'</span></div>'
 }
 let session='';

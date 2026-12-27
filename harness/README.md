@@ -28,6 +28,7 @@ npm run status
 - `npm test` checks the quality controller, review rules and generated WebGL test scripts.
 - `npm run preview` runs the build, game rules, simulation and CPU images. It skips the browser. A passing preview provides no release approval.
 - `npm run check` adds the mandatory browser pass. A successful one-shot run reports `checked`. It has no independent creative review.
+- `node harness/artist-portfolio.cjs` checks all four introductions, the art, browsing controls and return to conversation on desktop and touch after building Gallery Row. The optional `--on-demand` mode renders the 3D scene for captures on slow machines. Use the full browser check for continuous WebGL rendering and frame pacing.
 - `node harness/map-transition.cjs` checks the first map hit targets after walking and resetting, then checks the settled map and the return to walk. It runs three times per layout. Pass a standalone HTML path to test another build. After publishing, pass `--production` to test the public Art Tycoon URL and require a byte match with the local build.
 - `python3 harness/mutations.py sandboxes/gallery-row` verifies that five deliberate gameplay defects trigger their intended failures in disposable copies.
 - `node harness/endurance.mjs` runs 24 gallery careers for 60 days each with a fresh reload every morning. The automated dealer starts with zero cash and uses hidden scores to choose suitable works.

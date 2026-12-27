@@ -188,10 +188,10 @@ module.exports=async function checkDialogue({page,profile,action,read,record,sta
     stage('composer');
     assert(!await live(),'Written mode must be the default');
     assert.equal(await toggle.getAttribute('aria-pressed'),'false');
-    await verifyOpen('Studio');
+    await verifyOpen('Waterfront');
     if(!touch){
       await page.setViewportSize({width:800,height:450});
-      await verifyOpen('Studio 800 × 450');
+      await verifyOpen('Waterfront 800 × 450');
     }
     const first=await read();
     const keyProbe='1234 wasd j t i o h m r e ?';
@@ -231,12 +231,15 @@ module.exports=async function checkDialogue({page,profile,action,read,record,sta
     await turn(2,'written');
     const ruby=await closed('ruby',2);
     assert(ruby.talked.goal);
-    assert(await command('studio:ruby').isVisible());
+    assert.match(await panel.locator('.utterance').innerText(),/Do you want to see my other works\?/);
+    assert(await command('portfolio:ruby').isVisible());
+    assert.equal(await command('portfolio:ruby').innerText(),'Yes, show me');
     fixture.verify(0);
     await capture('ruby-closed');
-    await action('studio:ruby');
+    await action('portfolio:ruby');
+    assert.equal(await panel.locator('.works-track [data-art]').count(),3);
     assert(await command('support:ruby').isVisible());
-    record('Two replies',true,'Ruby ended after practice and goal, kept studio access and made zero model requests.');
+    record('Two replies',true,'Ruby ended after practice and goal, offered her portfolio and made zero model requests.');
     await action('close');await action('travel:gallery');await action('open');
     await action('talk:bob',95000);await turn(0,'opening');
     stage('interrupted request');

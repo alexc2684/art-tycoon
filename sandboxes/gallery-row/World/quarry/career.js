@@ -99,8 +99,8 @@ export class Career extends Network {
    const undiscovered=ARTISTS.filter(id=>!s.people[id].career.invited&&!s.people[id].career.studio);
    const id=this.pick(undiscovered);
    if(id){
-    this.unlock(id,'A studio invitation came by post.');
-    this.letter(id,'An open studio · '+firstName(id),'“I knew your grandmother. Come see what’s on the easel.” Check the Artists page in your journal.');
+    this.unlock(id,'An invitation to see the work came by post.');
+    this.letter(id,'A note from '+firstName(id),'“I knew your grandmother. Come say hello and I’ll show you what I’ve been making.” Check the Artists page in your journal to find '+firstName(id)+'.');
    }
   }
   this.emit('DayAdvanced',{day:s.day});
@@ -147,7 +147,8 @@ export function validate(s,works=WORKS){
   require(p&&Array.isArray(p.buys)&&Array.isArray(p.memory)&&Array.isArray(p.notes)&&p.talked&&p.pitches&&
     [p.trust,p.affinity,p.respect,p.familiarity].every(Number.isFinite),'relationships');
   require(validConversation(p,id,s,works),'conversation');
-  if(ARTISTS.includes(id))require(p.career&&Array.isArray(p.career.made)&&p.career.made.every(k=>works[k]?.artist===id)&&
+  if(ARTISTS.includes(id))require(p.career&&(p.career.portfolioOffered===undefined||p.career.portfolioOffered===true&&p.career.invited)&&
+   Array.isArray(p.career.made)&&p.career.made.every(k=>works[k]?.artist===id)&&
    Array.isArray(p.career.sold)&&Number.isFinite(p.career.satisfaction),'career');
  }
  const buyer=id=>COLLECTORS.includes(id),artist=id=>ARTISTS.includes(id);

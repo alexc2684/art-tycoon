@@ -3,17 +3,19 @@ import {PEOPLE,EDGES,ARTISTS,COLLECTORS,RESPONSES} from './content.js';
 import {firstName} from './foundation.js';
 import {clamp,LOCATIONS} from './rules.js';
 
+const meetingSpot=id=>(PEOPLE[id].studio==='waterfront'?'the ':'')+LOCATIONS[PEOPLE[id].studio];
+
 export const opportunities={
  gift:{action:'sell',label:'A housewarming gift',days:0},
  business:{action:'sell',label:'Room for a view',days:7},
  home:{action:'sell',label:'The first empty wall',days:7},
  artist:{action:'sell',label:'A second look',days:9},
- introduction:{action:'studio',label:'An open studio',days:7},
+ introduction:{action:'studio',label:'Meet a local artist',days:7},
  referral:{action:'meet',label:'A good word',days:6},
  favor:{action:'feature',label:'A favor in the neighborhood',days:5},
  series:{action:'series',label:'Find a home for the series',days:8},
  showcase:{action:'show',label:'A place on the wall',days:4},
- introduce:{action:'connect',label:'A studio introduction',days:5},
+ introduce:{action:'connect',label:'Introduce a collector',days:5},
  pricing:{action:'price',label:'Hold the line',days:6},
  direction:{action:'feature',label:'A change of direction',days:6}
 };
@@ -63,7 +65,7 @@ export class Network extends Artists {
   if(p.career&&p.trust>=8&&!p.career.invited)this.unlock(id,'Invited after a conversation about the work.');
   if(p.trust>=10&&!p.career){
    const f=this.friends(id).find(e=>ARTISTS.includes(e.id)&&this.s.people[e.id].career.studio);
-   if(f)this.create('favor',{from:id,artist:f.id,body:'Help '+firstName(f.id)+' reach a wider audience. Arrange a feature through the studio.'});
+   if(f)this.create('favor',{from:id,artist:f.id,body:'Help '+firstName(f.id)+' reach a wider audience. Arrange a press profile or a spot in the gallery window.'});
   }
   this.emit('Conversation',{id,node});
   return n.say
@@ -170,7 +172,7 @@ export class Network extends Artists {
    const source=firstName(from)+' introduced you.';
    if(type==='introduction'){
     if(this.unlock(id,source)&&!p.career.studio)this.create('introduction',{from,artist:id,
-     body:'Visit '+PEOPLE[id].name+' at '+LOCATIONS[PEOPLE[id].studio]+' and see the work in progress.'});
+     body:'Meet '+PEOPLE[id].name+' at '+meetingSpot(id)+' and ask about the work. Take a look when '+firstName(id)+' offers.'});
    }else{
     this.learn(id,source);
     this.remember(id,'Referred',{from,artist},4);this.change(id,{trust:4},'Referral');
@@ -183,9 +185,9 @@ export class Network extends Artists {
      return !f.dislike&&f.score>=.50&&this.canSourceFor(id,k)
     });
     if(viable){
-     this.unlock(artist,firstName(from)+' shared a studio address.');
+     this.unlock(artist,firstName(from)+' told you where to find '+firstName(artist)+'.');
      this.create('artist',{from,buyer:id,artist,sourceRequired:true,
-      body:firstName(id)+' wants to see another work by '+firstName(artist)+'. Visit the studio at '+LOCATIONS[PEOPLE[artist].studio]+', source a piece and sell it to '+firstName(id)+'.'});
+      body:firstName(id)+' wants to see another work by '+firstName(artist)+'. Meet '+firstName(artist)+' at '+meetingSpot(artist)+', ask about the art and sell a new piece to '+firstName(id)+'.'});
      this.recognition(artist,1,1,'Referral');
     }
    }
@@ -200,7 +202,7 @@ export class Network extends Artists {
   const opts=[
    k&&['showcase','Could you hang '+this.works[k].title+' in the gallery?',{work:k}],
    customer&&['introduce','Introduce me to '+firstName(customer)+' when you see them.',{buyer:customer}],
-   ['series','Place a piece from my studio with a collector.'],
+   ['series','Could you find a collector for one of my new pieces?'],
    ['pricing','Sell my next piece at the agreed price, without discounts.'],
    ['direction','Give my new work a feature. A press note or the shop window would help.']
   ].filter(Boolean).filter(([kind,,d])=>!s.seen[[kind,id,d?.buyer,id,d?.work].join(':')]);
