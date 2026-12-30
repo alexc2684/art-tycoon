@@ -1,6 +1,6 @@
 # Art Tycoon v2 in Codex Cloud
 
-Use `alexc2684/art-tycoon` on `main`. The game is in `sandboxes/gallery-row`. The standalone Bob scene lives in `sandboxes/bob`. No Unreal installation, GPU service, Vercel access, player credentials or model API keys are needed.
+Use `alexc2684/art-tycoon` on `main`. The game is in `sandboxes/gallery-row`. The standalone Bob scene lives in `sandboxes/bob`. Local checks require no Unreal installation, GPU service, Vercel access, player credentials or model API keys.
 
 ## Environment
 
@@ -15,8 +15,12 @@ Read [AGENTS.md](../AGENTS.md) and [the current brief](../harness/BRIEF.md). Use
 1. Run `npm run cloud:check -- --offline` for the controller tests, Bob sandbox, Gallery Row build, simulation and CPU renders. Review the contact sheets under `.quality/runs/<run>/round-01/visual/` and `cast/`.
 2. Run `npm run cloud:check` to include isolated Chromium checks at 1440 × 810 and 390 × 844. Report browser launch failures, missing WebGL 2 or missed frame budgets separately. A CPU pass alone gives no release approval.
 3. For interactive work, run `npm --prefix sandboxes/gallery-row run build:hosted` and `npm run cloud:serve`. Open http://127.0.0.1:4173/ in the workspace browser. Only built static files are served. Rebuild after changing game source.
-4. Use `npm run status` and [the harness guide](../harness/README.md) for the latest report and reproduction instructions. Leave deployment to the owner.
+4. Use `npm run status` and [the harness guide](../harness/README.md) for the latest report and reproduction instructions. After verification, follow [Push and deploy](../AGENTS.md#push-and-deploy) to publish completed changes to GitHub and Vercel.
 
 ## Production baseline
 
-The December 26, 2026 [Vercel game](https://art-tycoon.vercel.app/) was built from Gallery Row. Its standalone HTML has 6,963,112 bytes and SHA-256 `ca3201dbbf308c63692b3a77868c5e963460f47d82b302389c6eb53193cf89da`. Check that baseline on an untouched checkout with `sha256sum sandboxes/gallery-row/dist/index.html`. Future game edits will change it.
+Inspect the deployment currently serving [art-tycoon.vercel.app](https://art-tycoon.vercel.app/) before publishing. Check whether Vercel already deployed the intended change. Use the existing project for a manual deployment when needed.
+
+The December 29, 2026 production deployment included `public/index.html`, `public/classic.html` and `public/previous.html`. Its game HTML, `World/quarry/voices.json`, `World/quarry/line-check.mjs` and `server/dialogue-service.cjs` differed from the build at GitHub commit `997ee8c`. Compare the active Vercel source files with the starting revision before shipping gameplay changes. Uploading only a fresh `dist/` would lose the other pages and the API.
+
+For historical comparisons, the December 26 build at `0b412fe` produced 6,963,112 bytes with SHA-256 `ca3201dbbf308c63692b3a77868c5e963460f47d82b302389c6eb53193cf89da`. Use `sha256sum sandboxes/gallery-row/dist/index.html` to identify a local build.
