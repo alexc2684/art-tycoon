@@ -121,12 +121,13 @@ async function exercise(html,profile) {
     result.pacing[name]=timing;
     check(name+' / frame pacing',timing.ok,timing.detail);
     phase='help and music';
-    const audio=async active=>page.waitForFunction(want=>{
+    const audio=async (active,room)=>page.waitForFunction(({want,room})=>{
       const track=[...window.__qaAudio][0];
-      return track && track.src===window.artSong && track.loop && !track.error && track.volume>0 && !track.muted &&
+      const src=room==='cafe'||room==='tavern'?window.shopSongs[room]:window.artSong;
+      return track && track.src===src && track.loop && !track.error && track.volume>0 && !track.muted &&
         track.paused!==want && (!want||track.currentTime>.02) &&
         document.querySelector('#music').getAttribute('aria-pressed')===String(want);
-    },active);
+    },{want:active,room});
     if (touch) await activate('#help');else await page.keyboard.press('h');
     await page.locator('#shade').waitFor({state:'visible'});await audio(true);
     await activate('#shade button');await page.locator('#shade').waitFor({state:'hidden'});
@@ -170,11 +171,12 @@ async function exercise(html,profile) {
       await activate('#bar button[data-act="go:'+id+'"]');
       await page.waitForFunction(expected=>document.querySelector('#name').textContent===expected &&
         !document.querySelector('#pad').hidden && !document.querySelector('#back').hidden, title);
-      await distinct(id);await audio(true);
+      await distinct(id);await audio(true,id);
       if(touch)await activate('#back');else await page.keyboard.press('Escape');
       await page.waitForFunction(expected=>document.querySelector('#name').textContent==='Gallery Row' &&
         !document.querySelector('#visit').hidden && document.querySelector('#visit').textContent.includes(expected),title);
-      check(name+' / return from '+id,true,'Same storefront exit prompt');
+      await audio(true);
+      check(name+' / return from '+id,true,'Same storefront exit prompt and street music');
       await page.keyboard.press('r');
     }
     phase='steps';

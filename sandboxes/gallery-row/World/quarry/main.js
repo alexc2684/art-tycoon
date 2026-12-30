@@ -10,6 +10,7 @@ const motion=matchMedia('(prefers-reduced-motion: reduce)'),touch=matchMedia('(p
 
 
 function controls(game,desk){
+ const setMusic=bindMusic($('#music'));
  let last='',place=null,touched=false;
  function sync(){
    const g=game,id=g.place,near=g.near(),topic=id?null:byId(g.goal),peek=!id&&g.hover?.startsWith('go:')?byId(g.hover.slice(3)):null;
@@ -18,6 +19,7 @@ function controls(game,desk){
    const key=[id,passing,g.paused,g.wide,near?.id,topic?.id,peek?.id,touched,info].join('/');
    if(key===last)return;
    last=key;
+   if(id!==place)setMusic(id);
    if(id!==place&&!g.throughDoor&&!motion.matches)$('#veil').animate([{opacity:.94},{opacity:0}],{duration:270});
    place=id;
    $('#area').textContent=id?'Gallery Row':'Quarry Steps';
@@ -71,7 +73,6 @@ async function run(){
    requestAnimationFrame(loop);
  }
  loop(performance.now());$('#intro').hidden=true;
- bindMusic($('#music'));
  canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();error('The 3D view was interrupted. Reload this file to restart.')});
 }
 function error(message){$('#intro p').textContent=message;$('#intro').hidden=false}

@@ -31,13 +31,14 @@ module.exports=async function webTour({views,rooms,hudProblems,pixelStats,pacing
     if(!el.contains(hit))throw Error(selector+' covered by '+(hit?.id||hit?.tagName||'edge'));
     el.click();await frame();
   }
-  async function audio(active){
+  async function audio(active,room){
+    const src=room==='cafe'||room==='tavern'?window.shopSongs[room]:window.artSong;
     const ok=()=>{const track=[...window.__qaAudio][0];
-      return track&&track.src===window.artSong&&track.loop&&!track.error&&track.volume>0&&!track.muted
+      return track&&track.src===src&&track.loop&&!track.error&&track.volume>0&&!track.muted
         && track.paused!==active && (!active||track.currentTime>.02)
         && $('#music').getAttribute('aria-pressed')===String(active)};
     try{await wait(ok,'music',3000)}catch{}
-    check(stage+' / music '+(active?'on':'off'),ok(),'Single embedded looping track, active control state and playback clock');
+    check(stage+' / '+(room||'street')+' music '+(active?'on':'off'),ok(),'Expected looping track, active control state and playback clock');
   }
   async function scene(label,record=true){
     // Read in the same animation frame as the game draw. WebGL clears a
@@ -94,9 +95,10 @@ module.exports=async function webTour({views,rooms,hudProblems,pixelStats,pacing
     press('r');await map();await distinct('map');
     for(const [id,title] of Object.entries(rooms)){
       phase(title);if(id!=='gallery')await map();
-      await enter(id);await distinct(id);await audio(true);
+      await enter(id);await distinct(id);await audio(true,id);
       if(name==='portrait')await click('#back');else press('Escape');
       await wait(()=>$('#name').textContent==='Gallery Row'&&!$('#visit').hidden&&$('#visit').textContent.includes(title),'return from '+title);
+      await audio(true);
       check('Exit '+title,true,'Same storefront prompt');press('r');
     }
     phase('steps');await map();await click('#bar [data-act="go:steps"]');

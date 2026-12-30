@@ -10,9 +10,11 @@ const {views, hudProblems} = require('./browser-common.cjs');
 const {isolateGame} = require('./browser-network.cjs');
 
 const production = process.argv[2] === '--production';
-const file = !production && process.argv[2] || path.join(__dirname,'../sandboxes/gallery-row/dist/Gallery-Row-3D.html');
+const file = process.argv[production ? 3 : 2] || path.join(__dirname,'../sandboxes/gallery-row/dist/Gallery-Row-3D.html');
 const html = fs.readFileSync(file);
 const destinations = ['go:insurance','go:gallery','go:steps','go:cafe'];
+// The deployed night edition also has a fifth destination next to Quarry Coffee.
+if (production || html.includes('The Copper Harp')) destinations.push('go:tavern');
 
 function observeMap() {
   const bar = document.getElementById('bar');
