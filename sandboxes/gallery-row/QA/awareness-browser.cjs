@@ -90,7 +90,10 @@ async function runView(browser,{name,width,height,touch},scene){
       assert.match(await panel.locator('.reply-grid').innerText(),/Last Light/);
       await askTyped('bob','What are you looking at?');
       assert.match(await panel.locator('.utterance').innerText(),/Last Light/);
+      assert.match(await panel.locator('.reply-grid').innerText(),/Last Light/);
       await capture('bob-comparison');
+      await hit(page,panel.getByRole('button',{name:/medium for Last Light/}),touch);
+      assert.match(await panel.locator('.utterance').innerText(),/Last Light.*gouache.*May Lin/);
     }else if(scene==='tavern'){
       await meet('ines');
       await action('close');

@@ -118,10 +118,14 @@ export function opening(g,id,c,people,memory){
  return c
 }
 export function choices(g,id,c,people,options){
- if(c.done||c.turns>=2||!enabled()||c.history.some(h=>h.topic==='followup'||h.topic==='portfolio'))return options;
+ if(c.done||c.turns>=2||!enabled())return options;
  const s=scene(g,id,people);
+ const followed=c.history.some(h=>h.topic==='followup'||h.topic==='portfolio');
  let prompt='';
- if(s.heard.length)prompt=speechFollowup(s.heard,id,'')?.question;
+ if(followed){
+  if(!s.visitor||!s.work||g.s.people[id].deal||g.held(id))return options;
+  prompt='What’s the medium for '+s.work.title+'?'
+ }else if(s.heard.length)prompt=speechFollowup(s.heard,id,'')?.question;
  if(!prompt&&s.work){
   if(s.visitor&&((id==='bob'&&s.work.id==='boat'&&!c.turns)||options[2]?.key==='budget'))return options;
   prompt=s.artist?'Tell me about '+s.work.title+'.':'What caught your eye in '+s.work.title+'?'
@@ -146,6 +150,8 @@ export function answer(s,message,people,explicit=false){
   return local('I can’t tell what someone else is thinking.');
  if(place==='tavern'&&/\bwho (?:were|are) you (?:just )?(?:talking (?:to|with)|sitting (?:with|beside))\b/.test(query))
   return local(s.partner?'I was talking to '+s.partner+'.':'I’m talking with you.');
+ if(work&&/\b(?:whats the medium|what (?:is the )?medium|what material|what is it made of)\b/.test(query))
+  return local(work.title+' is '+(/^(?:signed print|linocut)$/i.test(work.medium)?'a ':'')+work.medium.toLowerCase()+(artist?'.':' by '+people[work.artist].name+'.'));
  if(s.heard.length){
   const follow=speechFollowup(heard,id,explicit?'':message);
   if(follow?.reply)return local(follow.reply)

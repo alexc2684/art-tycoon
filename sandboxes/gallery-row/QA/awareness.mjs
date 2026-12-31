@@ -73,6 +73,10 @@ function exercise({Career,beginConversation,prepareTurn,suggestions,PEOPLE,aware
  const q=query(b,'bob','Hello.').packet;assert.match(q.work,/Last Light/);
  assert.match(q.context.reaction,/Last Light/);
  assert.match(ask(b,'bob','Which painting are you looking at?'),/Last Light/);
+ const medium=suggestions(b,'bob').find(o=>o.text.includes('Last Light'));
+ assert(medium,'After identifying the painting, keep the next choice tied to it');
+ const next=prepareTurn(b,medium.route),typed=query(b,'bob',medium.text);
+ assert.equal(next.packet,null);assert.equal(typed.packet,null);
  assert.match(ask(b,'bob','Which one were you looking at before?'),/Red Sail/);
  const r=new Career(6);r.s.location='gallery';r.open();r.observe();
  beginConversation(r,'bob');const pending=query(r,'bob','Hello.');
