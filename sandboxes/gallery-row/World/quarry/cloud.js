@@ -39,16 +39,6 @@ export async function connectCloud(){
 export function campaign({show,play,notify},connect=connectCloud){
  let db,user,mode='',selected=0,viewed=null,active=null,task=0,busy=false;
  let email='',checking=false,screen='home',pending=null;
- // This identifier only discards stale UI in other tabs. The server verifies
- // the bearer token and binds beta access to its authenticated session.
- let loginId=null;
- function sessionId(session){
-  if(!session)return null;
-  try{
-   const body=session.access_token.split('.')[1].replace(/-/g,'+').replace(/_/g,'/');
-   return JSON.parse(atob(body)).session_id
-  }catch{return null}
- }
  const live=id=>user?.id===id;
  const account=()=>user?'<small class="account">'+esc(user.email)+'</small>':'';
  const back=()=>active?'clock':'menu';
@@ -100,7 +90,7 @@ export function campaign({show,play,notify},connect=connectCloud){
    '<div class="rows">'+rows+'</div>'+(empty?buttons(primary('new','New Game')):''),back(),'narrow','Cloud saves'),'slots')
  }
  function signOut(message){
-  task++;active=user=viewed=pending=loginId=null;busy=checking=false;email='';mode='';
+  task++;active=user=viewed=pending=null;busy=checking=false;email='';mode='';
   notify('','');home(message)
  }
  async function session(){
@@ -128,7 +118,7 @@ export function campaign({show,play,notify},connect=connectCloud){
   if(ticket!==task)return;
   if(!current){if(active)return signOut(signInAgain);user=null;return login()}
   if(user&&current.user.id!==user.id)return signOut(signInAgain);
-  user=current.user;loginId=sessionId(current);
+  user=current.user;
   // All entry points, including restored sessions and email callbacks, must
   // pass the same server check before we even read the player's slots.
   viewed=null;
@@ -231,7 +221,7 @@ export function campaign({show,play,notify},connect=connectCloud){
    if(!client)return;
    db=client;
    db.auth.onAuthStateChange((event,session)=>{
-    if(user&&event!=='INITIAL_SESSION'&&(session?.user.id!==user.id||sessionId(session)!==loginId))signOut(signInAgain)
+    if(user&&event!=='INITIAL_SESSION'&&session?.user.id!==user.id)signOut(signInAgain)
    });
    const url=new URL(location.href);
    const code=url.searchParams.get('code'),error=url.searchParams.has('error')||url.hash.startsWith('#error');
@@ -243,7 +233,7 @@ export function campaign({show,play,notify},connect=connectCloud){
     if(ticket===task)await openSlots(ticket)
    }else{
     const current=await session();
-    if(ticket===task){user=current?.user;loginId=sessionId(current);home()}
+    if(ticket===task){user=current?.user;home()}
    }
   }).catch(()=>{
    if(ticket===task)home('Could not restore your sign-in. Please try again.')

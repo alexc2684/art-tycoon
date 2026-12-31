@@ -44,18 +44,14 @@ function createStore({initialState,issue}){
           assert.equal(body.type,'email');
           if(body.token==='000000')return reply({code:'otp_expired',message:'Invalid code'},403);
           assert.equal(body.token,token);
-          // Every successful authentication is a fresh beta session. The
-          // access token stays deterministic so tests can assert it never
-          // leaks into a saved campaign or dialogue packet.
-          store.betaUnlocked=false;
+          // Beta access belongs to the mock account, not an individual OTP
+          // or browser session. The access token stays deterministic so tests
+          // can assert it never leaks into a saved campaign or dialogue.
           return reply({user:player,access_token:'mock-player',refresh_token:'mock-refresh',expires_in:3600});
         }
         assert(req.headers().authorization==='Bearer mock-player','Expected a mock session');
         if(url.pathname==='/auth/v1/user')return reply(player);
-        if(url.pathname==='/auth/v1/logout'){
-          store.betaUnlocked=false;
-          return reply({});
-        }
+        if(url.pathname==='/auth/v1/logout')return reply({});
         assert.equal(url.pathname,'/rest/v1/gallery_saves');
         assert(store.betaUnlocked,'Cloud request while the beta is locked');
         if(method!=='POST')assert.equal(url.searchParams.get('user_id'),'eq.'+player.id);

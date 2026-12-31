@@ -31,49 +31,37 @@ async function readBody(req) {
   }
   return JSON.parse(Buffer.concat(chunks).toString('utf8'));
 }
-async function account(authorization, env, fetchImpl, signal) {
+async function account(authorization, env, fetchImpl, signal, grant) {
   if (typeof authorization!=='string' || !/^Bearer [\w.-]{1,8192}$/.test(authorization)) throw error(401);
   const {SUPABASE_URL:url,SUPABASE_PUBLISHABLE_KEY:apikey} = env;
   if (!apikey || !/^https:\/\/[a-z0-9-]+\.supabase\.co\/?$/.test(url)) throw error(503);
   const result = await fetchImpl(new URL('/auth/v1/user',url),{
-    method:'GET',headers:{apikey,authorization},cache:'no-store',redirect:'error',
+    method:grant?'PUT':'GET',headers:{apikey,authorization,'content-type':'application/json'},
+    body:grant?JSON.stringify({data:{art_tycoon_beta:grant}}):undefined,
+    cache:'no-store',redirect:'error',
     signal:AbortSignal.any([signal,AbortSignal.timeout(2500)])
   });
   if (!result.ok) throw error([401,403].includes(result.status) ? 401 : 503);
   const user = await result.json().catch(()=>null);
   if (user?.role!=='authenticated' || !user.email_confirmed_at || user.is_anonymous ||
       !uuid.test(user.id)) throw error(401);
-  // Only read claims after Auth has verified this exact bearer token.
-  // The session ID survives token refresh, but changes with each new login.
-  let claims;
-  try { claims = JSON.parse(Buffer.from(authorization.split('.')[1],'base64url')); }
-  catch { throw error(401); }
-  if (claims?.sub!==user.id || !uuid.test(claims.session_id)) throw error(401);
-  return {id:user.id, sessionId:claims.session_id};
+  return {id:user.id, grant:user.user_metadata?.art_tycoon_beta};
 }
 
-const cookieName = '__Host-art-beta';
-function betaKey(env) {
-  const hash = env.BETA_PASSWORD_SHA256;
-  if (!/^[a-f0-9]{64}$/i.test(hash)) throw error(503);
-  return Buffer.from(hash,'hex');
+function betaKeys(env) {
+  const {BETA_PASSWORD_SHA256:hash,BETA_GRANT_KEY:secret} = env;
+  if (![hash,secret].every(s=>typeof s==='string' && /^[a-f0-9]{64}$/i.test(s))) throw error(503);
+  return {password:Buffer.from(hash,'hex'),signing:Buffer.from(secret,'hex')};
 }
 
-// Never send the password or its verifier back. Rotating the secret also
-// invalidates all grants. Each grant needs the matching verified session.
-function signature(user,expires,key) {
-  return createHmac('sha256',key).update(['beta-v1',user.id,user.sessionId,expires].join(':')).digest();
+// Supabase user metadata is editable by the player. Only a signature made
+// by the game server for this exact account proves admission. The separate
+// signing key lets the owner rotate the invitation password independently.
+function signGrant(id,keys) {
+  return createHmac('sha256',keys.signing).update('art-tycoon:beta:v1:'+id).digest();
 }
-function issueCookie(user,key) {
-  const age = 30*24*60*60;
-  const expires = Math.floor(Date.now()/1000)+age;
-  const value = expires+'.'+signature(user,expires,key).toString('hex');
-  return cookieName+'='+value+'; Path=/; Max-Age='+age+'; Secure; HttpOnly; SameSite=Strict';
+function hasBeta(user,keys) {
+  return typeof user.grant==='string' && /^[a-f0-9]{64}$/.test(user.grant) &&
+    timingSafeEqual(Buffer.from(user.grant,'hex'),signGrant(user.id,keys));
 }
-function hasBeta(headers,user,key) {
-  const cookie = headers.cookie?.split(/;\s*/).find(pair=>pair.startsWith(cookieName+'='));
-  const match = cookie?.slice(cookieName.length+1).match(/^([0-9]{10})\.([a-f0-9]{64})$/);
-  return !!match && Number(match[1])*1000>Date.now() &&
-    timingSafeEqual(Buffer.from(match[2],'hex'),signature(user,match[1],key));
-}
-module.exports = {sameOrigin,readBody,account,betaKey,issueCookie,hasBeta};
+module.exports = {sameOrigin,readBody,account,betaKeys,signGrant,hasBeta};

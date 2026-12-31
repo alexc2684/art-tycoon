@@ -1,6 +1,6 @@
 'use strict';
 const {dialogue, validate} = require('../server/dialogue-service.cjs');
-const {sameOrigin,readBody,account,betaKey,hasBeta} = require('../server/access.cjs');
+const {sameOrigin,readBody,account,betaKeys,hasBeta} = require('../server/access.cjs');
 function createHandler(service=dialogue,{env=process.env,fetch:fetchImpl=globalThis.fetch,local=false}={}) {
   return async (req,res)=>{
     function send(status,payload) {
@@ -18,7 +18,7 @@ function createHandler(service=dialogue,{env=process.env,fetch:fetchImpl=globalT
       let configured = false;
       try {
         configured = !!(env.VERCEL_ENV==='production' && env.DIALOGUE_ENABLED==='1' &&
-          env.SUPABASE_URL && env.SUPABASE_PUBLISHABLE_KEY && betaKey(env) &&
+          env.SUPABASE_URL && env.SUPABASE_PUBLISHABLE_KEY && betaKeys(env) &&
           (env.DIALOGUE_QUOTA==='regional' || (env.KV_REST_API_URL && env.KV_REST_API_TOKEN)) &&
           (env.OPENAI_API_KEY?.trim() || require('@vercel/functions/oidc').getVercelOidcTokenSync()));
       } catch { /* No deployment identity. */ }
@@ -38,7 +38,7 @@ function createHandler(service=dialogue,{env=process.env,fetch:fetchImpl=globalT
         // Only the loopback launcher opts out. A Host header or client session
         // can never turn the deployed endpoint into an anonymous model proxy.
         const user = await account(req.headers.authorization,env,fetchImpl,controller.signal);
-        if (!hasBeta(req.headers,user,betaKey(env))) return fail(403,'beta_required');
+        if (!hasBeta(user,betaKeys(env))) return fail(403,'beta_required');
         body.session = user.id;
       }
       const {issue,...out} = await service(body,{signal:controller.signal});

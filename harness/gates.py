@@ -85,7 +85,7 @@ def career_package(html, game):
         missing=[word for word in tokens if word not in html]
         yield 'Dialogue integration',not missing,('Missing '+', '.join(missing) if missing else
               'Suggested and typed replies, turn counter and opt-in service present')
-        server_only=('BETA_PASSWORD_SHA256','OPENAI_API_KEY','OPENAI_KEY_FILE','KV_REST_API_TOKEN','api.openai.com')
+        server_only=('BETA_PASSWORD_SHA256','BETA_GRANT_KEY','OPENAI_API_KEY','OPENAI_KEY_FILE','KV_REST_API_TOKEN','api.openai.com')
         leaked=[word for word in server_only if word in html]
         yield 'Dialogue service isolation',not leaked,('Server references in bundle: '+', '.join(leaked) if leaked else
               'No provider endpoint or credential environment names in the browser bundle')

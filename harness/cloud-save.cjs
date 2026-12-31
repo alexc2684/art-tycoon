@@ -75,22 +75,29 @@ async function exercise(browser, html, out, {name, width, height, touch}) {
     await page.fill('#cloudCode', token);
     if (touch) await press('cloud:verify');
     else await page.press('#cloudCode', 'Enter');
-    await page.locator('#cloudBeta').waitFor();
-    assert.equal(await page.locator('#cloudBeta').getAttribute('type'), 'password');
-    await capture('beta');
-    const beforeBetaReads = store.reads;
-    const beforeBetaFailures = store.betaFailures;
-    const beforeBetaUnlocks = store.betaUnlocks;
-    await page.fill('#cloudBeta', 'wrong-beta-password');
-    await press('cloud:unlock');
-    await folio.getByText('Incorrect beta password.').waitFor();
-    assert.equal(store.reads, beforeBetaReads, 'Beta lock allowed a cloud read');
-    await page.fill('#cloudBeta', betaPassword);
-    if (touch) await press('cloud:unlock');
-    else await page.press('#cloudBeta', 'Enter');
-    await button('slot:1').waitFor();
-    assert.equal(store.betaFailures, beforeBetaFailures+1, 'Wrong beta password was not rejected');
-    assert.equal(store.betaUnlocks, beforeBetaUnlocks+1, 'Correct beta password did not unlock the session');
+    if (name==='desktop') {
+      await page.locator('#cloudBeta').waitFor();
+      assert.equal(await page.locator('#cloudBeta').getAttribute('type'), 'password');
+      await capture('beta');
+      const beforeBetaReads = store.reads;
+      const beforeBetaFailures = store.betaFailures;
+      const beforeBetaUnlocks = store.betaUnlocks;
+      await page.fill('#cloudBeta', 'wrong-beta-password');
+      await press('cloud:unlock');
+      await folio.getByText('Incorrect beta password.').waitFor();
+      assert.equal(store.reads, beforeBetaReads, 'Beta lock allowed a cloud read');
+      await page.fill('#cloudBeta', betaPassword);
+      await page.press('#cloudBeta', 'Enter');
+      await button('slot:1').waitFor();
+      assert.equal(store.betaFailures, beforeBetaFailures+1, 'Wrong beta password was not rejected');
+      assert.equal(store.betaUnlocks, beforeBetaUnlocks+1, 'Correct beta password did not unlock the account');
+    } else {
+      // The desktop login unlocked this account. A new device/login must
+      // reach its slots without presenting another password prompt.
+      await button('slot:1').waitFor();
+      assert.equal(await page.locator('#cloudBeta').count(), 0, 'Touch login prompted for an already-unlocked account');
+      assert.equal(store.betaUnlocks, 1, 'Touch login changed account beta access');
+    }
     await capture('slots');
     assert.equal(store.row, before, 'Sign-in changed the cloud save');
     if (!touch) {
