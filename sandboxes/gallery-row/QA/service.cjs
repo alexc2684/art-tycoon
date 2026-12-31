@@ -119,7 +119,7 @@ async function exerciseLocal(){
 }
 
 async function run(){
-  const handler = createHandler(service(()=>response()));
+  const handler = createHandler(service(()=>response()),{local:true});
   for (const invalid of [{id:'you'},{id:'__proto__'},{turn:4},{day:0},{message:''},{message:'a'.repeat(301)},
     {final:false,turn:3},{memory:'x'.repeat(261)},{topic:'unknown\nhello'},{intent:'purchase'},
     {session:'bad'},{history:Array(3).fill(packet.history[0])},{history:[{...packet.history[0],trust:99}]},

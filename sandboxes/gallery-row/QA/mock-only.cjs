@@ -10,7 +10,7 @@ if (process.argv.slice(2).some(arg => /^--(live|diagnostic)(=|$)/.test(arg))) {
   throw new Error('Dialogue testing is mock-only. Run npm run test:mock.');
 }
 for (const name of Object.keys(process.env)) {
-  if (/^(OPENAI_|OLLAMA_|DIALOGUE_|KV_REST_API_|AI_GATEWAY_)/.test(name)) delete process.env[name];
+  if (/^(OPENAI_|OLLAMA_|DIALOGUE_|KV_REST_API_|VERCEL_|SUPABASE_|AI_GATEWAY_)/.test(name)) delete process.env[name];
 }
 process.env.DIALOGUE_ENABLED = '0';
 // A test that forgets to inject a quota fixture must never spend a player slot.

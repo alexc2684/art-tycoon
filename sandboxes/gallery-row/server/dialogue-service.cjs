@@ -7,7 +7,7 @@ const {localResponse} = require('./local-model.cjs');
 
 const defaultDeadlineMs = 2850;
 const intents = new Set(['discover','social','pressure','repeat','exit','pitch','repair','followup']);
-const places = new Set(['gallery','street','insurance','cafe','steps','waterfront']);
+const places = new Set(['gallery','street','insurance','cafe','tavern','steps','waterfront']);
 const limits = {id:24, scene:24, topic:64, intent:16, message:300, work:180, mood:160, memory:260, fallback:520, clue:300, session:64};
 const keys = new Set([...Object.keys(limits),'day','turn','final','history']);
 const validText = (v, n) => typeof v === 'string' && v.length <= n && !/[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/.test(v);
@@ -88,8 +88,10 @@ const safeIdentifier = id => typeof id === 'string' && /^[a-zA-Z0-9:._-]{1,160}$
 
 // Only direct construction in the QA runner can change the deadline.
 // Neither a player packet nor a server environment variable controls it.
-function createService({env=process.env, fetch:fetchImpl=globalThis.fetch, now=Date.now, deadlineMs=defaultDeadlineMs, reserve}={}) {
-  const deployed = env.VERCEL==='1' || env.NODE_ENV==='production';
+function createService({env=process.env, fetch:fetchImpl=globalThis.fetch, now=Date.now, deadlineMs, reserve}={}) {
+  const deployed = env.VERCEL==='1' || !!env.VERCEL_ENV || env.NODE_ENV==='production';
+  const gateway = env.VERCEL_ENV==='production' && !env.OPENAI_API_KEY?.trim();
+  deadlineMs ??= gateway ? 4150 : defaultDeadlineMs;
   reserve ??= quota(env,deployed,fetchImpl,now);
   const localModel = !deployed && !!env.OLLAMA_MODEL;
   const model = localModel ? safeIdentifier(env.OLLAMA_MODEL) || '' : safeIdentifier(env.OPENAI_MODEL) || 'gpt-6-luna';
@@ -103,7 +105,13 @@ function createService({env=process.env, fetch:fetchImpl=globalThis.fetch, now=D
     });
     if (signal?.aborted) return result('cancelled');
     if (env.DIALOGUE_ENABLED==='0' || (deployed && env.DIALOGUE_ENABLED!=='1')) return result('disabled');
-    const key = localModel ? '' : getKey(env,deployed);
+    // Read the deployment's rotating identity per request. A player's login
+    // token is for Supabase only and never enters this service.
+    let key;
+    try {
+      key = gateway ? require('@vercel/functions/oidc').getVercelOidcTokenSync() :
+        localModel ? '' : getKey(env,deployed);
+    } catch { return result('not_configured'); }
     if ((!localModel && !key) || typeof fetchImpl!=='function') return result('not_configured');
 
     const abort = new AbortController();
@@ -127,7 +135,9 @@ function createService({env=process.env, fetch:fetchImpl=globalThis.fetch, now=D
           if (!local.body) return result(local.reason);
           body = local.body;
         } else {
-          const reply = await fetchImpl('https://api.openai.com/v1/responses',{
+          const endpoint = gateway ? 'https://ai-gateway.vercel.sh/v1/responses' : 'https://api.openai.com/v1/responses';
+          if (gateway) prompt.model = 'openai/'+model;
+          const reply = await fetchImpl(endpoint,{
             method:'POST', redirect:'error', signal:abort.signal,
             headers:{authorization:'Bearer '+key,'content-type':'application/json'},
             body:JSON.stringify(prompt)

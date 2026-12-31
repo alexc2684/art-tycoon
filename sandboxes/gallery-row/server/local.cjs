@@ -2,7 +2,7 @@
 const path = require('node:path');
 const http = require('node:http');
 const fs = require('node:fs');
-const handler = require('../api/dialogue.js');
+const handler = require('../api/dialogue.js').createHandler(undefined,{local:true});
 
 function createServer(dialogueHandler=handler) {
   const html = fs.readFileSync(path.join(__dirname,'..','dist','Gallery-Row-3D.html'));

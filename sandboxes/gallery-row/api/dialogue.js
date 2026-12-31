@@ -1,5 +1,5 @@
 'use strict';
-const {dialogue} = require('../server/dialogue-service.cjs');
+const {dialogue, validate} = require('../server/dialogue-service.cjs');
 const maxBody = 16384;
 function sameOrigin(headers) {
   const host = headers.host;
@@ -30,7 +30,21 @@ async function readBody(req) {
   }
   return JSON.parse(Buffer.concat(chunks).toString('utf8'));
 }
-function createHandler(service=dialogue) {
+async function account(authorization, env, fetchImpl, signal) {
+  if (typeof authorization!=='string' || !/^Bearer [\w.-]{1,8192}$/.test(authorization)) throw error(401);
+  const {SUPABASE_URL:url,SUPABASE_PUBLISHABLE_KEY:apikey} = env;
+  if (!apikey || !/^https:\/\/[a-z0-9-]+\.supabase\.co\/?$/.test(url)) throw error(503);
+  const result = await fetchImpl(new URL('/auth/v1/user',url),{
+    method:'GET',headers:{apikey,authorization},cache:'no-store',redirect:'error',
+    signal:AbortSignal.any([signal,AbortSignal.timeout(1400)])
+  });
+  if (!result.ok) throw error([401,403].includes(result.status) ? 401 : 503);
+  const user = await result.json().catch(()=>null);
+  if (user?.role!=='authenticated' || !user.email_confirmed_at || user.is_anonymous ||
+      !/^[a-f\d]{8}-(?:[a-f\d]{4}-){3}[a-f\d]{12}$/i.test(user.id)) throw error(401);
+  return user.id;
+}
+function createHandler(service=dialogue,{env=process.env,fetch:fetchImpl=globalThis.fetch,local=false}={}) {
   return async (req,res)=>{
     function send(status,payload) {
       if (res.destroyed || res.writableEnded) return;
@@ -39,6 +53,18 @@ function createHandler(service=dialogue) {
       res.end(JSON.stringify(payload));
     }
     const fail = (status,reason)=>send(status,{line:'',fallback:true,reason});
+    // Non-billable configuration probe for releases. Never return credentials,
+    // query a player session, reserve quota or contact a model on GET.
+    if (!local && req.method==='GET' && req.url==='/api/dialogue?status=1') {
+      let configured = false;
+      try {
+        configured = !!(env.VERCEL_ENV==='production' && env.DIALOGUE_ENABLED==='1' &&
+          env.SUPABASE_URL && env.SUPABASE_PUBLISHABLE_KEY &&
+          (env.DIALOGUE_QUOTA==='regional' || (env.KV_REST_API_URL && env.KV_REST_API_TOKEN)) &&
+          (env.OPENAI_API_KEY?.trim() || require('@vercel/functions/oidc').getVercelOidcTokenSync()));
+      } catch { /* No deployment identity. */ }
+      return send(200,{configured});
+    }
     if (req.method!=='POST') return fail(405,'method_not_allowed');
     if (!sameOrigin(req.headers)) return fail(403,'wrong_origin');
     if (req.headers['content-type']?.split(';')[0].trim().toLowerCase()!=='application/json') return fail(415,'json_required');
@@ -46,11 +72,18 @@ function createHandler(service=dialogue) {
     const cancel = ()=>controller.abort();
     res.once('close',cancel);
     try {
-      const body = await readBody(req);
+      const body = validate(await readBody(req));
       if (res.destroyed || controller.signal.aborted) return;
+      if (!local) {
+        if (env.VERCEL_ENV!=='production' || env.DIALOGUE_ENABLED!=='1') return fail(503,'disabled');
+        // Only the loopback launcher opts out. A Host header or client session
+        // can never turn the deployed endpoint into an anonymous model proxy.
+        body.session = await account(req.headers.authorization,env,fetchImpl,controller.signal);
+      }
       const out = await service(body,{signal:controller.signal});
       send(200,out);
     } catch (e) {
+      if (e?.status===401) return fail(401,'sign_in_required');
       if (e?.status===413) return fail(413,'request_too_large');
       if (e?.status===400 || e instanceof SyntaxError) return fail(400,'invalid_request');
       return fail(503,'service_unavailable');

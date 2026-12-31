@@ -12,6 +12,11 @@ function quota(env, deployed, fetchImpl, now = Date.now, baseDir = os.tmpdir()) 
   const daily = limit(env.DIALOGUE_DAILY_LIMIT, 250);
   const perSession = limit(env.DIALOGUE_SESSION_LIMIT, 90);
   const perMinute = limit(env.DIALOGUE_MINUTE_LIMIT, 20);
+  if (deployed && env.VERCEL_ENV==='production' && env.DIALOGUE_QUOTA==='regional' &&
+      !env.KV_REST_API_URL && !env.KV_REST_API_TOKEN) {
+    return require('./hosted-quota.cjs').regionalQuota({daily,perSession,perMinute,now,
+      cache:()=>require('@vercel/functions').getCache({namespace:'alder'})});
+  }
   const sessions = new Map();
   let currentDay = '';
   return async function reserve(session, signal) {
