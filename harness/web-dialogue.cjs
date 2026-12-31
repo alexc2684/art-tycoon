@@ -134,9 +134,32 @@ async function inspectComposer(panel){
 // Keep the diagnostic source available to QA without showing players a
 // delivery badge, provider error or the dialogue preference in the composer.
 async function checkDialoguePanel(panel,status){
+  const final=await status.evaluate(el=>el.classList.contains('utterance'));
   const progress=await status.innerText();
-  assert.match(progress,/^(?:Your choice|Conversation complete|One more reply|One reply so far|Your reply)(?:\s*Thinking…)?$/);
-  assert.equal(progress.includes('Thinking…'),await status.getAttribute('data-source')==='pending');
+  const source=await status.getAttribute('data-source');
+  if(final){
+    assert(progress.trim(),'Completed dialogue has no visible final reply');
+    assert.equal(await panel.locator('.dialog-status').count(),0);
+    assert.doesNotMatch(await panel.innerText(),/Conversation complete/);
+  }else if(source==='pending'){
+    // A held provider response must replace the conversation body entirely:
+    // no old authored line, quoted player text or editable composer can flash
+    // while the request is in flight.
+    assert.equal(await status.getAttribute('role'),'status');
+    assert.equal(await status.getAttribute('aria-live'),'polite');
+    assert.match(await status.getAttribute('aria-label'),/writing|reply/i);
+    assert.equal(progress.trim(),'');
+    assert.equal(await status.locator('.typing-dots i:visible').count(),3);
+    assert(!await panel.page().locator('#nudge').isVisible());
+    assert.equal(await panel.locator('.utterance, #replyText, #replySend, [data-reply]').count(),0,
+      'Pending dialogue exposed previous text or an active composer');
+    const leave=panel.getByRole('button',{name:'Leave',exact:true});
+    assert(await leave.isVisible(),'Pending dialogue has no visible cancellation control');
+    assert.equal(await leave.isEnabled(),true);
+    assert.doesNotMatch(await panel.innerText(),/Conversation complete|Your reply|One more reply|One reply so far|Thinking…|Is this a gift for someone special\?|A housewarming gift/);
+  }else{
+    assert.match(progress,/^(?:Your choice|One more reply|One reply so far|Your reply)$/);
+  }
   assert.equal(await panel.locator('#voiceMode,.live-switch,[data-career="settings"],[data-career^="voice:"]').count(),0);
   assert.doesNotMatch(await panel.innerText(),
     /^(?:Live|Written)(?:\s+(?:on|off|fallback))?$|Written fallback|Response filtered|Request limit reached|AI (?:provider|timed out|unavailable|busy|credits|service)|provider_(?:busy|verification_required)|qa-fixture|mock-player|mock-refresh/im);
@@ -165,9 +188,9 @@ module.exports=async function checkDialogue({page,profile,action,read,record,sta
   const turn=async(n,source)=>{
     // Reaching an outdoor character includes walking over from the spawn.
     const timeout=!source||source==='opening'?19000:5500;
-    const status=panel.locator('[data-turns="'+n+'"]'+(source?'[data-source="'+source+'"]':''));
-    await status.waitFor({state:'visible',timeout});
-    await checkDialoguePanel(panel,status);
+    const state=panel.locator('[data-turns="'+n+'"]'+(source?'[data-source="'+source+'"]':''));
+    await state.waitFor({state:'visible',timeout});
+    await checkDialoguePanel(panel,state);
   };
   const verifyOpen=async label=>{
     await panel.evaluate(async el=>Promise.all(el.getAnimations().map(a=>a.finished)));
@@ -332,10 +355,19 @@ module.exports=async function checkDialogue({page,profile,action,read,record,sta
     const done=await closed('bob',3);
     assert(done.talked.mitten&&/mitten/i.test(done.conversation.last));
     assert(!(await panel.innerText()).includes(fakeLine));
+    const finalLine=await panel.locator('.utterance').last().innerText();
+    assert.match(finalLine,/mitten/i,'Final reply was not visible in the panel');
+    assert.doesNotMatch(await panel.innerText(),/Conversation complete/,'Generic completion label leaked into the final reply');
     if(!touch)assert(elapsed>=2600&&elapsed<4200,'Expected the three-second browser deadline, got '+elapsed+' ms');
     record(touch?'Invalid JSON':'Deadline',true,elapsed+' ms including browser input and rendering. Authored line completed turn three.');
     await capture('bob-closed');
-    await page.keyboard.press('1');await turn(3);
+    await page.keyboard.press('1');
+    await turn(3);
+    await action('close');
+    await action('talk:bob');
+    await turn(3);
+    assert.equal(await panel.locator('.dialog-status').count(),0,'Reopened completed dialogue showed a generic status label');
+    assert.equal(await panel.locator('.utterance').last().innerText(),finalLine,'Final reply changed after reopening the conversation');
     await action('recommend:bob');await action('show:bob:boat');await action('pitch:bob:boat:personal');
     await command('deal:bob:full').waitFor({state:'visible',timeout:5000});
     const offer=await waitForSave(read,s=>s.people.bob.deal?.work==='boat');

@@ -145,7 +145,7 @@ async function run(){
   assert(Number.isInteger(r.payload.latencyMs));
   assert.equal(Object.keys(voices).length,12);
   for (const [id,voice] of Object.entries(voices)) {
-    const result=await http(handler,{...packet,id},{...local,host:'staging.invalid',origin:'https://staging.invalid'});
+    const result=await http(handler,{...packet,id,fallback:voice.closing},{...local,host:'staging.invalid',origin:'https://staging.invalid'});
     assert.equal(result.status,200);
     assert.equal(result.payload.fallback,false,id);
     const {url,prompt} = calls.at(-1);
@@ -158,10 +158,14 @@ async function run(){
     const [system,user]=prompt.input;
     for (const word of [voice.name,voice.voice,voice.boundary,voice.example,'Final turn.'])assert(system.content.includes(word));
     const data=JSON.parse(user.content);
+    assert.equal(data.written_beat,'','Generic closer was supplied as a fact');
     assert.equal(data.latest_owner_line,packet.message);
     assert.equal(data.shared_memory,packet.memory);
     assert.deepEqual(data.recent_dialogue,packet.history);
   }
+  const detail='I do, a cat. I’m pretty sure he thinks I work for him.';
+  await http(handler,{...packet,id:'ethan',fallback:detail},local);
+  assert.equal(JSON.parse(calls.at(-1).prompt.input[1].content).written_beat,detail);
   const prior = calls.length;
   for(const envOverride of [{},{...env,DIALOGUE_ENABLED:'0'},{...env,VERCEL:'1'},{...env,NODE_ENV:'production',DIALOGUE_ENABLED:'1'}]) {
     const result=await createService({env:envOverride,fetch:()=>{calls.push('unexpected')}})(packet);

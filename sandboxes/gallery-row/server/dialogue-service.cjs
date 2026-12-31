@@ -38,7 +38,9 @@ function getKey(env, deployed) {
   } catch { return ''; }
 }
 function requestBody(model, p) {
-  const {name,voice,boundary,example} = voices[p.id];
+  const {name,voice,boundary,example,social,closing} = voices[p.id];
+  // A generic offline greeting or sign-off isn't a fact about the scene.
+  const smallTalk=p.intent==='social'&&(p.fallback===social||p.fallback===closing);
   // Sol's minimum effort is low. Its output allowance includes reasoning
   // tokens as well as the spoken line, as in the character benchmark.
   const sol = /^gpt-6\.2-sol(?:-|$)/.test(model);
@@ -53,12 +55,12 @@ function requestBody(model, p) {
     p.intent==='pressure'?'Set a boundary and end the exchange. No bargaining or giving in.':'Never repeat the previous answer.',
     p.topic==='need'&&p.id==='bob'?'Include the words “my kid” and “first home”. No names or gender.':'Never quote the player verbatim.',
     ...(p.id==='ethan'&&p.topic==='cat'&&p.intent==='discover'?['Say you have a cat named Theordore and share where he naps.']:[]),
-    p.final ? 'Final turn. End on a statement. Do not ask a question or invite another reply.' : 'Avoid filling space with a generic question.'
+    p.final ? 'Final turn. Answer the latest line with a specific statement. Stop there. No generic wrap-up, pause for thought, question or invitation to reply. Only say goodbye if the owner does.' : 'Avoid filling space with a generic question.'
   ].join('\n');
   const user = JSON.stringify({
     scene:p.scene, mood:p.mood, topic:p.topic, intent:p.intent, selected_work:p.work,
     shared_memory:p.memory, recent_dialogue:p.history, latest_owner_line:p.message,
-    written_beat:p.fallback, required_clue:p.clue, final:p.final
+    written_beat:smallTalk?'':p.fallback, required_clue:p.clue, final:p.final
   });
   return {
     model, store:false, max_output_tokens:sol?420:160,

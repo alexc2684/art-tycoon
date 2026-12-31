@@ -19,9 +19,11 @@ export function composer(book,id,c,esc){
  '<button id="replySend" data-career="typed:'+id+'" class="primary" aria-label="Send reply">Send</button></div>'
 }
 export function status(c,pending=false,invitation=false){
- return '<div class="dialog-status" data-turns="'+c.turns+'" data-source="'+(pending?'pending':c.source)+'"><span>'+
- (invitation?'Your choice':c.done?'Conversation complete':c.turns===2?'One more reply':c.turns?'One reply so far':'Your reply')+'</span>'+
- (pending?'<span>Thinking…</span>':'')+'</div>'
+ const turns=c.turns;
+ if(pending)return '<div class="dialog-status pending" data-turns="'+turns+'" data-source="pending" role="status" aria-live="polite" aria-label="Writing a reply"><span class="typing-dots" aria-hidden="true"><i></i><i></i><i></i></span></div>';
+ if(c.done&&!invitation)return '';
+ return '<div class="dialog-status" data-turns="'+turns+'" data-source="'+c.source+'"><span>'+
+  (invitation?'Your choice':turns===2?'One more reply':turns?'One reply so far':'Your reply')+'</span></div>'
 }
 let session='';
 export async function requestLine(packet,signal,send=globalThis.fetch){

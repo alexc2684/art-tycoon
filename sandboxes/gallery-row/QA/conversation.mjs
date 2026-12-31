@@ -55,7 +55,11 @@ function checkComplete(g,id,invitation=false){
  assert.doesNotMatch(panel.body,/replyText|data-reply|replySend/);
  if(invitation){
   assert(panel.body.includes(esc(c.last)+' Do you want to see my other works?'));
- }else assert(panel.body.includes(esc(voices[id].ack)));
+ }else{
+  assert(panel.body.includes(esc(c.last)),id+' lost the actual last reply');
+  assert(!panel.body.includes(esc(voices[id].ack)));
+  assert.doesNotMatch(panel.body,/Conversation complete|dialog-status/);
+ }
  assert.equal(g.snapshot(),before,'reopening reset '+id);
 }
 function verifyRequest(g,kind){
@@ -464,8 +468,10 @@ console.log('Bob → Ruby → Andy, artist payout, promises kept, missed and bro
  setPreference(true);book.live=optedIn();assert(book.live);
  assert.equal(book.talk('bob').body,chat,'The live preference changed the conversation controls');
  const thinking=book.talk('bob','',true).body;
- assert.match(thinking,/Thinking/);assert.match(thinking,/data-career="close"/);
- assert.doesNotMatch(thinking,/replyText|data-reply|replySend/);
+ assert.match(thinking,/role="status"/);assert.match(thinking,/typing-dots/);
+ assert.match(thinking,/data-career="close"/);
+ assert.doesNotMatch(thinking,/replyText|data-reply|replySend|utterance|class="say"|Waiting for|Thinking…/);
+ assert(!thinking.includes(esc(conversation(g,'bob').last)));
  location.protocol='file:';assert(!optedIn());
  assert.doesNotMatch(book.talk('bob').body,/voiceMode/);
  location.protocol='https:';setPreference(false);assert(!optedIn());
@@ -542,6 +548,37 @@ console.log('Bob → Ruby → Andy, artist payout, promises kept, missed and bro
  const h=gallery(new Career(),'stella');page(h,'ask:stella:budget');
  const next=prepareTurn(h,'typed:stella','Good to see you.');
  assert.doesNotMatch(JSON.stringify(next.packet),/\$|thousand|5200|1200/);
+}
+
+// Reopening the insurance office must retain Ethan's actual answer, even
+// after a reload. A known subject is answerable without a second reward.
+{
+ const g=new Career();meet(g,'ethan');
+ page(g,'ask:ethan:taste');
+ const p=g.s.people.ethan,trust=p.trust,events=g.s.events.length,notes=p.notes.slice();
+ const again=prepareTurn(g,'typed:ethan','Why photographs of mountains?');
+ assert(again.packet.final);
+ assert.equal(again.packet.topic,'taste');
+ assert.equal(again.packet.clue,topic('ethan','taste').reveal);
+ const line='I like knowing somebody stood on that mountain and took the photograph.';
+ const answer=again.commit(response(line)).conversation;
+ assert.equal(answer.source,'live');assert.equal(answer.last,line);
+ assert.equal(g.s.people.ethan.trust,trust);assert.equal(g.s.events.length,events);
+ assert.deepEqual(g.s.people.ethan.notes,notes);
+ checkComplete(g,'ethan');checkComplete(load(g),'ethan');
+ const legacy=load(g),c=conversation(legacy,'ethan');
+ c.last=c.history.at(-1).reply=voices.ethan.ack;
+ const restored=load(legacy),before=restored.snapshot(),body=page(restored,'approached:ethan').body;
+ assert(body.includes(esc(c.history[0].reply)));
+ assert(!body.includes(voices.ethan.ack));assert.equal(restored.snapshot(),before);
+}
+{
+ const g=new Career();meet(g,'ethan');
+ page(g,'ask:ethan:budget');
+ const repeat=prepareTurn(g,'typed:ethan','Is there an office allowance?');
+ assert.equal(repeat.packet,null);
+ assert.equal(repeat.commit().conversation.last,topic('ethan','budget').say);
+ checkComplete(g,'ethan');
 }
 
 // Small talk can get a direct answer without advancing a personal story.

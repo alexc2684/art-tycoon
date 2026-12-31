@@ -1,4 +1,4 @@
-import {beginConversation,prepareTurn,closedLine,invitesToBrowse} from './conversation.js';
+import {beginConversation,prepareTurn,lastReply,invitesToBrowse} from './conversation.js';
 import {composer,status} from './conversation-ui.js';
 // The book returns view descriptions. The browser adapter supplies navigation,
 // focus, assets and persistence. No hidden compatibility values are rendered.
@@ -131,9 +131,12 @@ export class Book{
   const g=this.game,s=this.s,p=s.people[id],artist=p.career,buyer=PEOPLE[id].taste;
   const c=beginConversation(g,id);
   const invitation=portfolioQuestion(p);
-  const answer=invitation?c.last+' Do you want to see my other works?':say||c.last;
-  let body='<div class="utterance" aria-live="polite">'+line(answer)+'</div>'+status(say&&!invitation?{...c,source:'written'}:c,pending,invitation);
-  if(pending)return {...panel(PEOPLE[id].name,body+'<p class="typing" role="status">Waiting for '+esc(firstName(id))+'…</p>'+buttons(btn('close','Leave')),'','chat exchange',PEOPLE[id].job),speaker:id};
+  if(pending)return {...panel(PEOPLE[id].name,status(c,true)+'<div class="next-actions">'+buttons(btn('close','Leave'))+'</div>','','chat exchange',PEOPLE[id].job),speaker:id};
+  const reply=lastReply(id,c);
+  const answer=invitation?reply+' Do you want to see my other works?':say||reply;
+  const progress=say&&!invitation?{...c,source:'written'}:c;
+  const finalAttrs=c.done&&!invitation?' data-turns="'+c.turns+'" data-source="'+esc(progress.source)+'"':'';
+  let body='<div class="utterance" aria-live="polite"'+finalAttrs+'>'+line(answer)+'</div>'+status(progress,false,invitation);
   if(!c.done)body+=composer(this,id,c,esc);
   body+='<div class="next-actions">';
   const held=g.held(id);
@@ -365,12 +368,7 @@ export function choosePage(book,route,options={}){
  case 'price':return book.price(x);
  case 'setprice':if(g.reprice(x,+options.price)||s.art[x].price===+options.price)return book.inspect(x);
   return problem('Use a whole dollar amount between $1 and '+dollars(g.works[x].price*3)+'.','price:'+x);
- case 'approached':{
-  const prior=s.people[x].conversation;
-  const c=beginConversation(g,x,true);
-  return book.talk(x,prior===c&&c.done?closedLine(x):'')
- }
- case 'chat':return book.talk(x);
+ case 'approached':case 'chat':return book.talk(x);
  case 'ask':case 'say':case 'typed':case 'pitch':{
   const t=prepareTurn(g,route,options.text||'');
   return (t&&book.completedTurn(t.commit()))||book.talk(x)

@@ -48,6 +48,31 @@ function dialogueGuard(){
  return esbuild.transformSync(`const Tp=(()=>{${guard};return validLine})();`,{minify:true,target:'es2021'}).code
 }
 
+// Keep the night edition's extra resident, pub greetings, topics, eligibility
+// and encounter boundaries. Use the same turn handling and chat panel as the
+// standalone game, so a pending or reopened turn can't diverge between builds.
+function dialogueTurns(){
+ const js=source('conversation.js');
+ const turns=js.slice(unique(js,'function topical(')).replace(/^export /gm,'');
+ const bundle=`const {prepareTurn:xc,validConversation:Lp,lastReply:Dp}=(()=>{
+  const PEOPLE=ke,PITCH=po,voices=T0,interpret=A0,validLine=Tp,statusTopics=Cp,
+   portfolioLines=Ip,invitesToBrowse=I0,named=go,activeBuyer=Er,brief=Ap,recall=Pa,
+   attitude=iy,beginConversation=Cr,needsRepair=bc,canContinue=ry,suggestionsFor=Rp,
+   sceneNotes=ay,offerWords=ly,terminal=hy;
+  ${turns}
+  return {prepareTurn,validConversation,lastReply}
+ })();`;
+ return esbuild.transformSync(bundle,{minify:true,target:'es2021'}).code
+}
+function dialoguePanel(book){
+ const talk=section(book,' talk(id,',' completedTurn(out){');
+ const aliases=`const PEOPLE=ke,beginConversation=Cr,portfolioQuestion=jp,lastReply=Dp,
+  panel=Gt,status=k0,buttons=bn,btn=Ie,line=Ec,composer=Fp,esc=Je,rows=cn,primary=Jt,
+  firstName=De,completed=hi,small=Cn;`;
+ const code=esbuild.transformSync('class Chat {'+talk.replace('{','{'+aliases)+'}',{minify:true,target:'es2021'}).code;
+ return code.slice(code.indexOf('{')+1,code.lastIndexOf('}'))
+}
+
 function controller(old){
  // Scope the source modules inside mount. Import the deployed Career (including
  // migrations), journal, conversations and town directly from the game closure.
@@ -123,6 +148,8 @@ function reconcile(bytes){
  const styles=section(css,'#folio p strong{','#folio .notes{')+css.slice(unique(css,'/* Title screen'));
  let html=original.replace(/<meta http-equiv="Content-Security-Policy"[^>]+>/,()=>csp.replace('@@CLOUD@@',config[1]));
  html=replace(html,section(html,'#folio .cloud-form{','</style>'),styles);
+ const grid='#folio .reply-grid{display:grid;';
+ html=replace(html,section(html,'#folio .dialog-status{',grid),section(css,'#folio .dialog-status{',grid));
  html=replace(html,'<body>','<body data-cloud="required">');
  html=replace(html,'<input hidden id="restore" type="file" accept=".json,application/json">','');
  html=replace(html,section(html,'var galleryCloud=(()=>','(()=>{function bp('),'');
@@ -136,15 +163,11 @@ function reconcile(bytes){
  const cat=source('lines.js').match(/line\('cat','You have a cat\?','([^']+)'/);
  assert(cat,'Missing Ethan pet reply');
  html=replace(html,section(html,'"Theordore. Five years together','"His cat Theordore naps'),JSON.stringify(cat[1])+',');
- const smallTalk=section(source('conversation.js'),'function casualPetReply(','// Draft on a separate Career');
- const closing='b==="social"&&k&&(v=d.closing);';
- html=replace(html,closing,`${closing}
-  ${smallTalk}
-  const casual=casualPetReply(s,m,y);
-  if(casual){m=b="social";v=casual;x=false}
- `);
- // The calendar's evening and wait actions remain in the night edition.
+ html=replace(html,section(html,'function uy(','var Np="harborlight.dialogue.live"'),dialogueTurns());
  const book=source('book.js');
+ html=replace(html,section(html,'talk(e,t="",n=!1){','completedTurn(e){'),dialoguePanel(book));
+ html=replace(html,section(html,'case"approached":','case"chat":return i.talk(s);'),'case"approached":');
+ // The calendar's evening and wait actions remain in the night edition.
  const controls=section(book,"label('Cloud saves')","receipt('Cash',dollars(s.cash))").trim().replace(/\+$/,'');
  const tail=section(book,"buttons(btn('menu','Main menu'))",",'','narrow','Alder Cove · Calendar')");
  const evening='Cn("The Copper Harp fills up at 6 pm.';
@@ -164,10 +187,10 @@ function reconcile(bytes){
  }
  for(const marker of ['function c2(','Wait until 6 pm','travel:tavern','overheard()','t.people.eric','t.art.cloth',
   't.rules.night===20','window.shopSongs','title-screen','gallery_saves','save-status','data-cloud="required"',
-  'New Game','Load Game','slot:','cloud:verify','cloud:unlock','/api/beta','harborlight.dialogue.live','/api/dialogue','data-reply','replyText']){
+  'New Game','Load Game','slot:','cloud:verify','cloud:unlock','/api/beta','harborlight.dialogue.live','/api/dialogue','data-reply','replyText','typing-dots']){
   assert(html.includes(marker),'Missing release marker: '+marker)
  }
- for(const marker of ['galleryCloud.attach','cloudDesk.','harborlight.alder.v2.1','confirmNew','id="restore"','__AUTH_GZIP__']){
+ for(const marker of ['galleryCloud.attach','cloudDesk.','harborlight.alder.v2.1','confirmNew','id="restore"','__AUTH_GZIP__','Conversation complete','class="typing" role="status"']){
   assert(!html.includes(marker),'Stale release marker: '+marker)
  }
  if(Buffer.byteLength(html)>7*1024*1024){

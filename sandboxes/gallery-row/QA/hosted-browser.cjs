@@ -17,6 +17,8 @@ async function exercise(browser,html){
     viewport:touch?{width:390,height:844}:{width:800,height:480}});
   const errors=[],issue=e=>errors.push(e);
   let calls=0;
+  let releaseFirst;
+  const firstResponse=new Promise(resolve=>{releaseFirst=resolve});
   try{
     const url=await isolateGame(context,html,issue);
     const page=await context.newPage();
@@ -45,6 +47,7 @@ async function exercise(browser,html){
         assert.equal(packet.topic,calls===1?'need':'taste');
         if(calls===1)assert.equal(packet.message,gift);
         else assert.equal(packet.history[0].reply,line);
+        if(calls===1)await firstResponse;
         await route.fulfill(calls===1?{json:{line,model:'qa-fixture',fallback:false}}
           :{status:503,json:{line:'',fallback:true,reason:touch?'timeout':'provider_verification_required',model:'qa-fixture'}});
       }catch(e){issue(e);await route.abort('blockedbyclient')}
@@ -55,9 +58,9 @@ async function exercise(browser,html){
       return touch?button.tap({timeout}):button.click({timeout});
     };
     const turn=async(n,source)=>{
-      const status=panel.locator('.dialog-status[data-turns="'+n+'"][data-source="'+source+'"]');
-      await status.waitFor();
-      await checkDialoguePanel(panel,status);
+      const state=panel.locator('[data-turns="'+n+'"][data-source="'+source+'"]');
+      await state.waitFor();
+      await checkDialoguePanel(panel,state);
     };
     await page.goto(url,{waitUntil:'load'});
     await page.locator('#intro').waitFor({state:'hidden'});
@@ -86,6 +89,8 @@ async function exercise(browser,html){
     await turn(0,'opening');
     await panel.locator('#replyText').fill(gift);
     await action('typed:bob');
+    await turn(0,'pending');
+    releaseFirst();
     await turn(1,'live');
     assert((await panel.innerText()).includes(line));
     await action('ask:bob:taste');
@@ -111,6 +116,14 @@ async function exercise(browser,html){
     assert.equal(await panel.locator('.dialog-status [role="status"]').count(),0);
     const saved=await waitForSave(cloud.read,s=>s.people.bob.conversation?.turns===3);
     assert.match(saved.people.bob.conversation.last,/mitten/i);
+    const finalLine=await panel.locator('.utterance').last().innerText();
+    assert.match(finalLine,/mitten/i,'Final reply was not visible in the panel');
+    assert.doesNotMatch(await panel.innerText(),/Conversation complete/,'Generic completion label leaked into the final reply');
+    await action('close');
+    await action('talk:bob');
+    await turn(3,'written');
+    assert.equal(await panel.locator('.dialog-status').count(),0,'Reopened completed dialogue showed a generic status label');
+    assert.equal(await panel.locator('.utterance').last().innerText(),finalLine,'Final reply changed after reopening the conversation');
     assert(!JSON.stringify(saved).includes(gift),'Raw typed question persisted in cloud save');
     assert.equal(calls,2,'Unexpected request after opting out');
 

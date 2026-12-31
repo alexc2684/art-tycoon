@@ -179,9 +179,32 @@ function topical(g,id,topic,selected,voice){
   }
   return voice.pressure
  }
- if(topic==='exit')return voice.goodbye;
- if(topic==='repeat')return voice.ack;
+ if(topic==='exit'||topic==='repeat')return voice.goodbye;
  return selected?voice.social:voice.closing
+}
+// A locked question has no approved answer yet. Don't send its hidden
+// subject or journal text to a provider. This is separate from asking
+// about something the resident has already told the player.
+const privateReply={
+ bob:'That’s a story for a longer walk down the wharf.',
+ stella:'I’d prefer to keep that to myself.',
+ ethan:'Oh, I’m a little shy about that one. Even off the clock.',
+ andy:'I’d have to think about how much of that I can tell you.',
+ julia:'Oh, I’m keeping that one behind the counter for now.',
+ sam:'I’m not quite ready to talk about that.',
+ nia:'That’s a story I’d like to save for another day.',
+ teo:'I’m still figuring out how to say it.',
+ eric:'I’ll keep my notes on that one to myself for now.',
+ ruby:'I’d rather stick to the prints for now.',
+ may:'I’m keeping that part to myself a little longer.',
+ ines:'Ah, you’ll have to give me a little time on that one.',
+ kit:'I’d rather leave that out of the picture.'
+};
+// Older saves sometimes stored the stock acknowledgment as the last turn.
+// Keep the last substantive statement without replaying a discovery.
+export function lastReply(id,c){
+ if(!c.done||c.last!==voices[id].ack)return c.last;
+ return c.history.findLast(h=>h.reply!==c.last&&!/[?？]/.test(h.reply))?.reply||privateReply[id]
 }
 function safeRoute(id,topic){return named(id,topic)?.ask||({portfolio:'Can you tell me about your work?',repeat:'Let’s leave that there.',pressure:'The owner pressed the issue.',social:'A few words in passing.',exit:'Goodbye.',repair:'An apology.',followup:'A follow-up about the work.',pitch:'A recommendation.'})[topic]}
 
@@ -203,7 +226,7 @@ export function prepareTurn(g,route,typed=''){
  const c=beginConversation(draft,id),p=draft.s.people[id],v=voices[id],s=draft.s;
  const choices=suggestionsFor(draft,id,c);
  if(c.done&&act!=='pitch')return null;
- let message=brief(typed,300),subject,topic,intent,reply,clue='',work='',offer=null,skip=false;
+ let message=brief(typed,300),subject,topic,intent,reply,clue='',work='',offer=null,skip=false,revisit=false;
  const memory=recall(draft,id),mood=attitude(p);
  if(act==='pitch'){
   if(!activeBuyer(s,id)||!Object.hasOwn(s.art,key)||!draft.canOffer(key,id))return null;
@@ -228,6 +251,12 @@ export function prepareTurn(g,route,typed=''){
    if(result==='@social'&&needsRepair(draft,id)&&/\b(?:sorry|apologize|apologise|let you down)\b/i.test(message))result='@repair';
    const matching=choices.find(o=>o.text.toLowerCase()===message.toLowerCase());
    topic=matching?.key||result.replace(/^@/,'');
+   if(topic==='repeat'&&!matching){
+    const all=PEOPLE[id].dialogue;
+    const known=interpret(id,message,all.filter(n=>p.talked[n.id]),all);
+    if(!known.startsWith('@')){topic=known;revisit=true}
+    else reply=privateReply[id]
+   }
   }else{
    const choice=choices.find(o=>o.route===route);
    if(!choice)return null;
@@ -236,7 +265,9 @@ export function prepareTurn(g,route,typed=''){
   }
   const node=named(id,topic);
   if(node){
-   reply=draft.ask(id,topic);
+   // Reuse the already revealed answer and its normal validation. Only
+   // the first discovery may grant trust or schedule story events.
+   reply=revisit?node.say:draft.ask(id,topic);
    if(!reply)return null;
    clue=node.reveal;
    intent='discover';
@@ -246,7 +277,7 @@ export function prepareTurn(g,route,typed=''){
   }else{
    if(!statusTopics.has(topic))return null;
    intent=topic;
-   reply=topical(draft,id,topic,c.turns<1,v);
+   reply??=topical(draft,id,topic,c.turns<1,v);
    skip=skip||topic==='portfolio'||topic==='repeat'||topic==='repair'||topic==='followup'&&!!p.deal
   }
  }
@@ -315,5 +346,3 @@ export function validConversation(p,id,s,works){
    h.owner===safeRoute(id,h.topic)&&typeof h.reply==='string'&&h.reply.length>0&&h.reply.length<=520&&
    (h.topic==='pitch'?Object.hasOwn(works,h.work):h.work===''))
 }
-
-export const closedLine=id=>voices[id].ack;
