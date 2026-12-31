@@ -54,18 +54,26 @@ export function lineIssue(line,packet){
  }
  if(packet.id==='bob'&&['need','taste','mitten','keys','nail'].includes(packet.topic)&&/\b(?:his|her|him|she|he|son|daughter)\b/i.test(line))return 'bob_family';
  if(packet.intent==='pressure'&&/\b(?:alright|all right|okay|sure|yes|you win|i give in|i give up|you convinced me|we can do it)\b/i.test(line))return 'pressure';
+ // The keyword matcher skips short nouns. Accept "cat" in both the
+ // journal discovery and casual pet questions without requiring a biography.
+ const pet=packet.id==='ethan'&&(
+  packet.topic==='cat'&&/\bcat\b/i.test(packet.clue)||
+  packet.intent==='social'&&/\ba cat\b/i.test(packet.fallback)
+ );
+ if(pet){
+  if(!/\b(cat|theordore)\b/i.test(line))return 'missing_clue';
+  // Negation applies to the animal it describes ("a cat, no dogs").
+  const denied=/\b(?:no|not|instead of|never (?:had|owned)|(?:don['’]?t|do not) (?:have|own)|haven['’]?t got|isn['’]?t) (?:my |a |any )?(cats?|pets?|dogs?)\b/gi;
+  for(const [,animal] of line.matchAll(denied)){
+   if(!/^dog/i.test(animal))return 'contradicted_clue';
+  }
+  if(/\bdogs?\b/i.test(line.replace(denied,'')))return 'contradicted_clue';
+ }
  if(packet.intent==='discover'){
   // A fluent answer that omits the discovery is worse than the written line.
   const key=tokens(packet.clue||'');
   const spoken=tokens(line);
   const bobGift=packet.topic==='need'&&packet.id==='bob';
-  // The general keyword matcher skips three-letter nouns. Ethan can
-  // answer a direct question about his cat without reciting the whole clue.
-  const pet=packet.id==='ethan'&&packet.topic==='cat'&&/\bcat\b/i.test(packet.clue);
-  if(pet){
-   if(!/\b(cat|theordore)\b/i.test(line))return 'missing_clue';
-   if(/\b(no (?:pets?|cats?)|never (?:had|owned)|(?:don['’]?t|do not) (?:have|own)|haven['’]?t got|isn['’]?t (?:my |a )?cat|dogs?)\b/i.test(line))return 'contradicted_clue';
-  }
   if(!pet&&!bobGift&&key.length&&!key.some(k=>spoken.includes(k)))return 'missing_clue';
   if(bobGift&&/\b(no|not|never|isn['’]?t|don['’]?t|hasn['’]?t|won['’]?t|wasn['’]?t|didn['’]?t|instead of)\b/i.test(line))return 'contradicted_clue';
   const anchors=primary[packet.id];

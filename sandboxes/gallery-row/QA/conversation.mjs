@@ -552,6 +552,8 @@ console.log('Bob → Ruby → Andy, artist payout, promises kept, missed and bro
  assert.match(ticket.packet.fallback,/\bcat\b/i);
  assert.doesNotMatch(ticket.packet.fallback,/Theordore|tray/i);
  assert.equal(ticket.packet.clue,'');
+ assert(!validLine('I don’t have a cat.',ticket.packet));
+ assert(validLine('I have a cat, no dogs.',ticket.packet));
  assert.equal(ticket.commit(response('I do, a cat.')).conversation.source,'live');
  assert.deepEqual(Object.keys(g.s.people.ethan.talked),[]);
  assert(!g.nodes('ethan').some(n=>n.id==='tray'));
@@ -571,6 +573,8 @@ console.log('Bob → Ruby → Andy, artist payout, promises kept, missed and bro
  assert.match(p.fallback,/\bcat\b/i);
  const yes='Yes, I have a cat.',no='I don’t have a cat.';
  assert(validLine(yes,p));assert(!validLine(no,p));
+ assert(validLine('I don’t have a dog, I have a cat.',p));
+ assert(!validLine('I have a dog instead of a cat.',p));
  const accepted=ticket.commit(response(yes)).conversation;
  assert.equal(accepted.source,'live');assert.equal(accepted.last,yes);
  assert.deepEqual(Object.keys(g.s.people.ethan.talked).sort(),['budget','cat']);
