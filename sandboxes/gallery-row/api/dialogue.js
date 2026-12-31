@@ -36,7 +36,7 @@ async function account(authorization, env, fetchImpl, signal) {
   if (!apikey || !/^https:\/\/[a-z0-9-]+\.supabase\.co\/?$/.test(url)) throw error(503);
   const result = await fetchImpl(new URL('/auth/v1/user',url),{
     method:'GET',headers:{apikey,authorization},cache:'no-store',redirect:'error',
-    signal:AbortSignal.any([signal,AbortSignal.timeout(1400)])
+    signal:AbortSignal.any([signal,AbortSignal.timeout(2500)])
   });
   if (!result.ok) throw error([401,403].includes(result.status) ? 401 : 503);
   const user = await result.json().catch(()=>null);
@@ -65,7 +65,7 @@ function createHandler(service=dialogue,{env=process.env,fetch:fetchImpl=globalT
           (env.DIALOGUE_QUOTA==='regional' || (env.KV_REST_API_URL && env.KV_REST_API_TOKEN)) &&
           (env.OPENAI_API_KEY?.trim() || require('@vercel/functions/oidc').getVercelOidcTokenSync()));
       } catch { /* No deployment identity. */ }
-      return send(200,{configured});
+      return send(200,{configured,generationTested:false});
     }
     if (req.method!=='POST') return fail(405,'method_not_allowed');
     if (!sameOrigin(req.headers)) return fail(403,'wrong_origin');
@@ -83,6 +83,8 @@ function createHandler(service=dialogue,{env=process.env,fetch:fetchImpl=globalT
         body.session = await account(req.headers.authorization,env,fetchImpl,controller.signal);
       }
       const out = await service(body,{signal:controller.signal});
+      // Keep hosted failures diagnosable without logging the player or the conversation.
+      if (!local && out.fallback) console.warn('Dialogue fallback',out.reason,out.latencyMs);
       send(200,out);
     } catch (e) {
       if (e?.status===401) return fail(401,'sign_in_required');

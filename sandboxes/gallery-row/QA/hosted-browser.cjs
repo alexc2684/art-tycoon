@@ -44,8 +44,8 @@ async function exercise(browser,html){
         assert.equal(packet.topic,calls===1?'need':'taste');
         if(calls===1)assert.equal(packet.message,gift);
         else assert.equal(packet.history[0].reply,line);
-        await route.fulfill({json:calls===1?{line,model:'qa-fixture',fallback:false}
-          :{line:'',fallback:true,reason:'provider_busy'}});
+        await route.fulfill(calls===1?{json:{line,model:'qa-fixture',fallback:false}}
+          :{status:503,json:{line:'',fallback:true,reason:touch?'timeout':'provider_verification_required',model:'qa-fixture'}});
       }catch(e){issue(e);await route.abort('blockedbyclient')}
     });
     const panel=page.locator('#folio[open]'),toggle=panel.locator('#voiceMode');
@@ -78,10 +78,15 @@ async function exercise(browser,html){
     await action('ask:bob:taste');
     await turn(2,'fallback');
     assert.match(await panel.locator('.utterance').innerText(),/sea|trap|fishing/i);
+    const note=touch?'AI timed out':'AI provider needs verification';
+    assert.equal(await panel.locator('.dialog-status [role="status"]').innerText(),'Written fallback · '+note);
+    const second=await waitForSave(cloud.read,s=>s.people.bob.conversation?.turns===2);
+    for(const detail of [note,'provider_verification_required','timeout','qa-fixture'])assert(!JSON.stringify(second).includes(detail));
     await action('voice:bob');
     assert.equal(await toggle.getAttribute('aria-pressed'),'false');
     await action('ask:bob:mitten');
     await turn(3,'written');
+    assert.equal(await panel.locator('.dialog-status [role="status"]').count(),0);
     const saved=await waitForSave(cloud.read,s=>s.people.bob.conversation?.turns===3);
     assert.match(saved.people.bob.conversation.last,/mitten/i);
     assert(!JSON.stringify(saved).includes(gift),'Raw typed question persisted in cloud save');

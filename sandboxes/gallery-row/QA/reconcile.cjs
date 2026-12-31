@@ -29,6 +29,20 @@ function replace(text,marker,value){
  return text.slice(0,i)+value+text.slice(i+marker.length)
 }
 
+// Reuse the standalone conversation UI and safe status labels. The hosted
+// request also needs time for session refresh and server-side authentication.
+function dialogueUI(){
+ const notes=section(source('conversation.js'),'const fallbackNotes=','export function validConversation(');
+ const ui=source('conversation-ui.js');
+ const transport=replace(ui.slice(unique(ui,'export function status(')),'ms=3000','ms=14000');
+ const body=(notes+transport).replace(/^export /gm,'');
+ const bundle=`const {status:k0,requestLine:dy,pendingLine:Bp,markFallback}=(()=>{
+  ${body}
+  return {status,requestLine,pendingLine,markFallback}
+ })();`;
+ return esbuild.transformSync(bundle,{minify:true,target:'es2021'}).code
+}
+
 function controller(old){
  // Scope the source modules inside mount. Import the deployed Career (including
  // migrations), journal, conversations and town directly from the game closure.
@@ -111,7 +125,8 @@ function reconcile(bytes){
  // Only a signed-in campaign reaches the composer. Respect an explicit opt-out.
  html=replace(html,'function vc(){return false}', 'function vc(){return location.protocol==="https:"}');
  html=replace(html,'window.localStorage.getItem(Np)==="1"', 'window.localStorage.getItem(Np)!=="0"');
- html=replace(html,'function Bp(i,e,t=dy,n=3e3)','function Bp(i,e,t=dy,n=6500)');
+ html=replace(html,section(html,'function k0(i,e=!1,t=!1)','var P0={bob:'),dialogueUI());
+ html=replace(html,'r.source="fallback"','markFallback(r,u)');
  // The calendar's evening and wait actions remain in the night edition.
  const book=source('book.js');
  const controls=section(book,"label('Cloud saves')","receipt('Cash',dollars(s.cash))").trim().replace(/\+$/,'');

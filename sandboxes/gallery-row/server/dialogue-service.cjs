@@ -64,6 +64,19 @@ function requestBody(model, p) {
       schema:{type:'object',properties:{line:{type:'string'}},required:['line'],additionalProperties:false}}}
   };
 }
+// Only expose known causes. A provider's message may contain request data.
+async function providerFailure(reply) {
+  const status = Number(reply.status);
+  if ([402,403,429].includes(status)) {
+    let error;
+    try { error = (await reply.json())?.error; } catch {}
+    const kind = error?.type || error?.code;
+    if (kind==='customer_verification_required') return 'provider_verification_required';
+    if (status===402 || ['insufficient_credits','insufficient_quota'].includes(kind))
+      return 'provider_credits_exhausted';
+  }
+  return 'provider_'+status;
+}
 function lineFrom(body) {
   if (body?.status && body.status!=='completed') return null;
   const parts = (body?.output||[]).flatMap(chunk=>chunk.content||[]);
@@ -91,7 +104,10 @@ const safeIdentifier = id => typeof id === 'string' && /^[a-zA-Z0-9:._-]{1,160}$
 function createService({env=process.env, fetch:fetchImpl=globalThis.fetch, now=Date.now, deadlineMs, reserve}={}) {
   const deployed = env.VERCEL==='1' || !!env.VERCEL_ENV || env.NODE_ENV==='production';
   const gateway = env.VERCEL_ENV==='production' && !env.OPENAI_API_KEY?.trim();
-  deadlineMs ??= gateway ? 4150 : defaultDeadlineMs;
+  deadlineMs ??= env.VERCEL_ENV==='production' ? 10000 : defaultDeadlineMs;
+  // Back off a team-wide denial before spending another player's quota.
+  // Only explicit account blocks are shared, never a player's failed reply.
+  let blocked;
   reserve ??= quota(env,deployed,fetchImpl,now);
   const localModel = !deployed && !!env.OLLAMA_MODEL;
   const model = localModel ? safeIdentifier(env.OLLAMA_MODEL) || '' : safeIdentifier(env.OPENAI_MODEL) || 'gpt-6-luna';
@@ -105,6 +121,7 @@ function createService({env=process.env, fetch:fetchImpl=globalThis.fetch, now=D
     });
     if (signal?.aborted) return result('cancelled');
     if (env.DIALOGUE_ENABLED==='0' || (deployed && env.DIALOGUE_ENABLED!=='1')) return result('disabled');
+    if (blocked && now()<blocked.until) return result(blocked.reason);
     // Read the deployment's rotating identity per request. A player's login
     // token is for Supabase only and never enters this service.
     let key;
@@ -143,7 +160,12 @@ function createService({env=process.env, fetch:fetchImpl=globalThis.fetch, now=D
             body:JSON.stringify(prompt)
           });
           metadata.requestId = safeIdentifier(reply.headers?.get?.('x-request-id'));
-          if (!reply.ok) return result('provider_'+Number(reply.status));
+          if (!reply.ok) {
+            const reason = await providerFailure(reply);
+            if (deployed && ['provider_verification_required','provider_credits_exhausted'].includes(reason))
+              blocked = {reason,until:now()+30000};
+            return result(reason);
+          }
           body = await reply.json();
         }
         metadata.requestId ??= safeIdentifier(body.id);

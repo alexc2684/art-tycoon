@@ -47,6 +47,28 @@ async function run() {
   assert.equal(prompt.text.format.strict,true);
   assert(!opts.body.includes(session) && !opts.body.includes('fixture-only'));
   assert(!JSON.stringify(out).includes('fixture-only'));
+  // Match the exact rejection observed on the hosted tavern greeting.
+  const greeting={...packet,id:'julia',message:'Hi Julia',fallback:'Hey, you. It’s nice to talk without the grinder going.'};
+  const deniedCases=[
+    [403,'customer_verification_required','provider_verification_required'],
+    [402,'insufficient_credits','provider_credits_exhausted'],
+    [429,'insufficient_quota','provider_credits_exhausted'],
+  ];
+  for (const [status,type,reason] of deniedCases) {
+    let calls=0, reservations=0;
+    const limited=createService({env,now:()=>time,reserve:async()=>{reservations++;return null},fetch:async()=>{
+      if (++calls===1) return Response.json({error:{type,message:'private error detail'}},{status});
+      return Response.json({output_text:JSON.stringify({line:'Hey, you. It’s nice to talk without the grinder going.'})});
+    }});
+    const failure=await limited(greeting);
+    assert.equal(failure.reason,reason);
+    assert(!JSON.stringify(failure).includes('private error detail'));
+    assert.equal((await limited({...greeting,session:'synthetic-second-session-01'})).reason,reason);
+    assert.equal(calls,1);assert.equal(reservations,1);
+    time+=30001;
+    assert.equal((await limited(greeting)).fallback,false);
+    assert.equal(calls,2);assert.equal(reservations,2);
+  }
   delete process.env.VERCEL_OIDC_TOKEN;
   console.log('Mock gateway, production identity, quota, concurrent reservations, failures and UTC rollover passed.');
 }

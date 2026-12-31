@@ -63,7 +63,7 @@ async function run() {
     for (const url of ['/api/dialogue','/api/dialogue?status=1','/api/dialogue?release=test&status=1']) {
       await probe({method:'GET',url}, {
         writeHead(status){assert.equal(status,200);},
-        end(body){assert.deepEqual(JSON.parse(body),{configured:expected});}
+        end(body){assert.deepEqual(JSON.parse(body),{configured:expected,generationTested:false});}
       });
     }
   }

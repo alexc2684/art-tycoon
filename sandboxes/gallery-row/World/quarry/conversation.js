@@ -286,11 +286,28 @@ function pending(game,draft,original,baseline,id,c,packet,offer,spoken){
    if(result.fallback===false&&validLine(result.line,packet)){
     // Collapse overlapping pause marks without changing the approved wording.
     c.last=spoken.reply=result.line.replace(/[—–]\s*(?:\.{2,}|…)\s*(?=\p{L})/gu,'… ');c.source='live'
-   }else c.source='fallback'
+   }else markFallback(c,result)
   }
   game.s=draft.s;game.notice=draft.notice;
   return {id,offer,conversation:c,spoken:!!spoken}
  }}
+}
+// The label belongs to the current conversation object only. Keep it out of
+// snapshots and never display server text, request IDs or model metadata.
+const fallbackNotes=new WeakMap();
+export function fallbackNote(c){return fallbackNotes.get(c)}
+function markFallback(c,result){
+ c.source='fallback';
+ const reason=result.fallback===false?'unsafe_reply':result.reason;
+ let note='AI unavailable';
+ if(reason==='timeout')note='AI timed out';
+ else if(reason==='provider_verification_required')note='AI provider needs verification';
+ else if(reason==='provider_credits_exhausted')note='AI credits unavailable';
+ else if(reason==='provider_429')note='AI busy';
+ else if(reason==='sign_in_required')note='Sign in again';
+ else if(['rate_limit','session_limit','daily_limit','encounter_limit'].includes(reason))note='Request limit reached';
+ else if(['unsafe_reply','refusal'].includes(reason))note='Response filtered';
+ fallbackNotes.set(c,note)
 }
 export function validConversation(p,id,s,works){
  const c=p.conversation;

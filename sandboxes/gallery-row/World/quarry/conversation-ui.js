@@ -1,4 +1,4 @@
-import {suggestions} from './conversation.js';
+import {suggestions,fallbackNote} from './conversation.js';
 
 export const preference='harborlight.dialogue.live';
 export function supportsLive(){
@@ -22,17 +22,23 @@ export function composer(book,id,c,esc){
 }
 export function status(c,pending=false,invitation=false){
  const labels={written:'Written',fallback:'Written fallback',live:'Live',opening:''};
+ const note=!pending&&c.source==='fallback'&&fallbackNote(c);
+ const source='<span>'+(pending?'Thinking…':labels[c.source])+'</span>';
  return '<div class="dialog-status" data-turns="'+c.turns+'" data-source="'+(pending?'pending':c.source)+'"><span>'+
- (invitation?'Your choice':c.done?'Conversation complete':c.turns===2?'One more reply':c.turns?'One reply so far':'Your reply')+'</span><span>'+
- (pending?'Thinking…':labels[c.source])+'</span></div>'
+ (invitation?'Your choice':c.done?'Conversation complete':c.turns===2?'One more reply':c.turns?'One reply so far':'Your reply')+'</span>'+
+ (note?'<div role="status">'+source+' · '+note+'</div>':source)+'</div>'
 }
 let session='';
 export async function requestLine(packet,signal,send=globalThis.fetch){
  if(!session)session=Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('');
  const response=await send('/api/dialogue',{method:'POST',cache:'no-store',credentials:'same-origin',redirect:'error',
   headers:{'content-type':'application/json'},body:JSON.stringify({...packet,session}),signal});
- if(!response.ok)return {fallback:true,reason:'unavailable'};
- const r=await response.json();
+ let r;
+ try{r=await response.json()}catch{}
+ if(!response.ok){
+  const reason=response.status===401?'sign_in_required':response.status===429?'rate_limit':'unavailable';
+  return {fallback:true,reason:typeof r?.reason==='string'?r.reason:reason}
+ }
  if(!r||r.fallback!==false||typeof r.line!=='string'||typeof r.model!=='string')return {fallback:true,reason:r?.reason||'invalid_response',
   model:r?.model,requestId:r?.requestId,usage:r?.usage,latencyMs:r?.latencyMs};
  return r

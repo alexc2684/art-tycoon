@@ -44,3 +44,12 @@ Production uses the original verified night HTML as `night.html` outside the pub
 Set `DIALOGUE_ENABLED=1` only in production. The endpoint checks the Supabase session and confirmed email before requesting GPT-6 Luna from Vercel AI Gateway using the deployment identity. Keep previews and Cloud QA on fixtures. A GET to `/api/dialogue?status=1` checks configuration without invoking a model. Players can turn off live requests in the conversation panel. Failed or rejected replies use the original written line.
 
 For limited access, production uses `DIALOGUE_QUOTA=regional` in a single region. The default targets are 250 requests per UTC day across the game, 90 per account per day and 20 per account per minute. Cache eviction and concurrent instances can undercount requests. Use the atomic Redis path with both KV REST variables for enforceable shared counters before wider access.
+
+#### Troubleshooting live dialogue
+
+The public configuration check never generates a reply. It can report `configured: true` even when a provider rejects requests. Inspect Vercel's production logs for `Dialogue fallback` and the reason code. The game keeps a short explanation on the current turn and leaves provider details out of saves. No player text or credentials are included in these log messages.
+
+- `provider_verification_required` means the Vercel team needs to complete AI Gateway customer verification. Signing back into the game cannot clear that requirement.
+- `provider_credits_exhausted` means the AI provider has no usable credits. Check its billing dashboard. Both account blocks pause new provider calls for 30 seconds on that server instance. Once resolved, the next eligible turn can use live dialogue without a new build.
+- `timeout` means the reply missed its deadline. Production allows 10 seconds for quota and generation and 14 seconds for the full browser request.
+- The project can also use a production-only `OPENAI_API_KEY` supplied by the owner in Vercel. A new deployment picks up that change and uses the OpenAI Responses API directly. Keep keys out of source, logs and browser assets.
