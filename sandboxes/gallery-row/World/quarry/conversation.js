@@ -232,7 +232,7 @@ export function prepareTurn(g,route,typed=''){
  awareness.inherit(g,draft);
  const c=beginConversation(draft,id),p=draft.s.people[id],v=voices[id],s=draft.s;
  const choices=suggestionsFor(draft,id,c);
- const scene=awareness.scene(g,id,PEOPLE,act==='pitch'?key:'');
+ const scene=awareness.scene(g,id,PEOPLE,act==='pitch'?key:'',act==='typed'?brief(typed,300):'');
  if(c.done&&act!=='pitch')return null;
  let message=brief(typed,300),subject,topic,intent,reply,clue='',work='',offer=null,skip=false,revisit=false,grounded=null;
  const memory=recall(draft,id),mood=attitude(p);

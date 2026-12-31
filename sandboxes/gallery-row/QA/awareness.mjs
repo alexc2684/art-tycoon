@@ -114,6 +114,26 @@ function exercise({Career,beginConversation,prepareTurn,suggestions,PEOPLE,aware
   assert.match(ask(g,'teo','What is Andy thinking?'),/can’t tell/);
   awareness.bind(g,t);assert.equal(awareness.scene(g,'ines',PEOPLE).heard.length,0)
  }
+ // Another conversation can be closer to the player than the one
+ // they're asking about. Never blend speakers or grant retroactive access.
+ for(const nearby of [false,true]){
+  const g=get('teo',1150,'tavern'),chatter=new Chatter();
+  const t={time:0,g:{place:'tavern'},actors:new Map(),overheard:()=>chatter.heard};
+  for(const [id,x,z] of [['teo',nearby?1.55:-4,2.35],['julia',3.47,1.88],['andy',2.3,-.6],['ines',4.2,-1]])
+   t.actors.set(id,actor(id,x,z));
+  awareness.bind(g,t);
+  for(const elapsed of [34,38.1]){
+   for(const pair of chatter.tables)pair.elapsed=elapsed;
+   t.time=elapsed;chatter.update(t,{x:2.51,z:2.1},0)
+  }
+  assert.equal(t.overheard().id,'teo');
+  awareness.approach(g,'teo');
+  assert.match(awareness.scene(g,'teo',PEOPLE).context.heard[0],/Julia/);
+  assert.match(ask(g,'teo','Why a low vase?'),nearby?/Inés/:/missed/);
+  assert.match(ask(g,'teo','Who were you talking to?'),/Julia/);
+  t.g.place=g.s.location='cafe';awareness.track(g);
+  assert.equal(awareness.scene(g,'teo',PEOPLE).heard.length,0)
+ }
  console.log('Hosted Copper Harp dialogue, suggested and typed replies, bystander and late arrival passed.');
 }
 exercise({Career,beginConversation,prepareTurn,suggestions,PEOPLE,awareness});

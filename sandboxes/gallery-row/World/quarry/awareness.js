@@ -66,7 +66,7 @@ export function caption(work){
 function validView(game,id,s){
  return s?.id===id&&s.number===game.s.people[id].visits
 }
-export function scene(game,id,people,shown=''){
+export function scene(game,id,people,shown='',question=''){
  if(!enabled())return null;
  const {s}=game,person=s.people[id],state=scenes.get(game),town=state?.town;
  const view=town?surroundings(town,id):null;
@@ -93,12 +93,20 @@ export function scene(game,id,people,shown=''){
  if(shown)key=shown;
  const work=game.works[key];
  const pin=state?.pinned;
- const heard=place==='tavern'&&town&&s.location==='tavern'?
-  pin?.id===id&&town.time-pin.at<20?pin.heard:recentSpeech(town,id):[];
+ let heard=[];
+ if(place==='tavern'&&town&&s.location==='tavern'){
+  heard=pin?.id===id&&town.time-pin.at<20?pin.heard:recentSpeech(town,id);
+  // A named or topical follow-up can concern another table. Look only
+  // through exchanges this resident actually witnessed, one pair at a time.
+  if(question&&!speechFollowup(heard,id,question)){
+   const match=recentSpeech(town,id,'',question);
+   if(match.length)heard=match
+  }
+ }
  const names=Array.from(new Set((view?.nearby||[]).map(n=>first(people,n)).filter(Boolean)));
  const time=clock(s.minute),objects=view?.objects?.slice(0,16)||[];
  const paired=heard.findLast(e=>e.id===id||e.with===id);
- const partner=paired?first(people,paired.id===id?paired.with:paired.id):first(people,view?.partner);
+ const partner=first(people,view?.partner)||(paired?first(people,paired.id===id?paired.with:paired.id):'');
  const candidates=visitor?[...new Set([key,previous].filter(Boolean))].map(k=>game.works[k]).filter(Boolean):[];
  const context={time,activity:view?.activity||'',nearby:names,objects,
   detail:work?visibleDetail(work)||'':'',heard:heard.map(e=>first(people,e.id)+': '+e.line),

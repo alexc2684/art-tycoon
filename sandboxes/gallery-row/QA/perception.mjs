@@ -45,6 +45,29 @@ assert.equal(surroundings(pub,'bob').partner,'ruby','partner positions resolve t
 assert.equal(canHear(pub,'bob','ruby'),true,'neighbors at a hosted tavern table can hear each other');
 assert.ok(surroundings(pub,'bob').objects.includes('table'),'hosted tavern table is in view');
 assert.ok(surroundings(pub,'bob').objects.includes('glass'),'table setting is tagged');
+// Walk into and back out of the line of sight to an actual hosted tavern window.
+bob.root.position={x:pubOffset.x,y:0,z:pubOffset.z};
+bob.root.rotation.y=0;
+assert.ok(!surroundings(pub,'bob').objects.includes('window'),'the window is beyond sight range at the initial position');
+bob.root.position={x:pubOffset.x-1.83,y:0,z:pubOffset.z+3.6};
+assert.ok(surroundings(pub,'bob').objects.includes('window'),'a resident entering the window sightline sees it');
+bob.root.position={x:pubOffset.x,y:0,z:pubOffset.z};
+assert.ok(!surroundings(pub,'bob').objects.includes('window'),'moving away removes the window from view');
+// Partner identity follows the current position reference through a table swap.
+const sam=actor(pubOffset.x-3.23,pubOffset.z-.88,0,'tavern');
+pub.actors.set('sam',sam);
+bob.partner=sam.root.position;
+ruby.partner=sam.root.position;sam.partner=ruby.root.position;
+assert.equal(surroundings(pub,'bob').partner,'sam','a swapped table partner resolves from the live actor map');
+assert.equal(surroundings(pub,'ruby').partner,'sam');
+assert.equal(surroundings(pub,'sam').partner,'ruby');
+// Leaving the tavern ends shared-space hearing and removes room-only objects.
+bob.space=null;bob.place='street';bob.partner=null;
+assert.equal(surroundings(pub,'bob').place,'street');
+assert.ok(!surroundings(pub,'bob').objects.includes('window'),'tavern windows disappear after leaving');
+assert.equal(surroundings(pub,'bob').partner,'');
+assert.equal(canHear(pub,'bob','sam'),false,'a resident outside the room cannot hear its table partner');
+
 for(const [owner,space,x,z,yaw] of [['ruby',null,-15.68,7.94],['may',null,-.14,-7.71],['ines','cafe',-3.04,1.46],['kit','insurance',-2.85,1.82]]){
  const offset=town.g.rooms[space]?.root.position??{x:0,z:0};
  const workshop={...town,actors:new Map(),easel:{[owner]:{space,root:{position:{x,y:0,z}}}}};

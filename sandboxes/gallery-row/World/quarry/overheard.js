@@ -19,14 +19,14 @@ export function recordSpeech(town,event,canHear){
  tables.set(pair,previous&&town.time-previous.at<=seconds?[previous,beat]:[beat]);
  return true
 }
-export function recentSpeech(town,id,reference=''){
+export function recentSpeech(town,id,reference='',question=''){
  const tables=conversations.get(town);
  if(!tables)return [];
  let best=[],score=-Infinity;
  for(const beats of tables.values()){
   const heard=beats.filter(e=>town.time-e.at<=seconds&&e.witnesses.includes(id));
   const last=heard.at(-1);
-  if(!last)continue;
+  if(!last||question&&!speechFollowup(heard,id,question))continue;
   // Prefer the exact displayed remark if witnessed. Otherwise prefer a
   // conversation the resident took part in over another table's conversation.
   const match=reference&&heard.some(e=>e.key===reference||e.line===reference);
