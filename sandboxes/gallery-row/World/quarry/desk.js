@@ -3,7 +3,7 @@ import {beginConversation,prepareTurn} from './conversation.js';
 import {Career} from './career.js';
 import {campaign} from './cloud.js';
 import {firstName} from './foundation.js';
-import {Journal,btn,esc,choosePage} from './book.js';
+import {Journal,btn,esc,choosePage,panel} from './book.js';
 import {days,time,dollars} from './rules.js';
 import {Town} from './town.js';
 import {keepsake} from './keepsakes.js';
@@ -79,7 +79,11 @@ export function mount(game,makeCampaign=campaign){
  let saveIssue='',status='',dirty=true,clock=0,saveIn=15,view,route='',page=null,
   lastHUD='',lastTime='',lastHint='',message='',fade=0,paused=false;
  const cloud=makeCampaign({
-  show:next=>display(next,'cloud'),
+  show:next=>{
+   // Restoring a session may finish while the player is reviewing Settings.
+   if(route==='settings'&&page.back==='menu'&&next.style==='title-screen'&&!cloud.busy)return;
+   display(next,'cloud')
+  },
   play(raw,fresh){
    town.cancel();sim.restore(raw);clock=0;paused=false;game.load(sim.s.location);
    lastTime=lastHint='';dismiss();flash(fresh?'Welcome to Harborlight.':'Welcome back to Harborlight.')
@@ -129,7 +133,7 @@ export function mount(game,makeCampaign=campaign){
   game.beforeAction();
   game.keys.clear();game.stick=null;
   if(!game.crossing&&!game.entry)game.stop();
-  if(to!=='cloud')touch();
+  if(to!=='cloud'&&to!=='settings')touch();
   const calendar=['clock','speed','wait'].includes(to.split(':')[0]);
   page=calendar?book.clock(status):next;route=to;
   const warning='<div class="savewarning" role="alert"'+(saveIssue?'':' hidden')+'>'+esc(saveIssue)+'</div>';
@@ -138,7 +142,9 @@ export function mount(game,makeCampaign=campaign){
   folio.setAttribute('aria-label',page.title);
   folio.innerHTML=page.style==='title-screen'?page.body:
    '<div class="top">'+(page.back?btn(page.back,'←','prev'):'')+
-   '<div><b>'+esc(page.eyebrow)+'</b><h2>'+esc(page.title)+'</h2></div>'+(to==='cloud'?'':btn('close','×','quit'))+
+   '<div><b>'+esc(page.eyebrow)+'</b><h2>'+esc(page.title)+'</h2></div>'+
+   (calendar?btn('settings','Settings','open-settings'):'')+
+   (to==='cloud'||to==='settings'&&!cloud.active?'':btn('close','×','quit'))+
    '</div><div class="body">'+warning+page.body+'</div>';
   folio.querySelector('.quit')?.setAttribute('aria-label','Close');
   folio.querySelector('.prev')?.setAttribute('aria-label','Back');
@@ -146,7 +152,7 @@ export function mount(game,makeCampaign=campaign){
   document.body.classList.add('inbook');
   if(!folio.open)folio.showModal();
   if(page.style==='portfolio')page.move=bindPortfolio(folio,page.start);
-  (folio.querySelector('#cloudEmail,#cloudCode')||folio.querySelector('.quit')||folio.querySelector('button:not(:disabled)')||folio).focus({preventScroll:true});
+  (folio.querySelector('#cloudEmail,#cloudCode,#voiceMode:enabled')||folio.querySelector('.quit')||folio.querySelector('button:not(:disabled)')||folio).focus({preventScroll:true});
  }
  function walk(target){
   game.beforeAction();
@@ -180,20 +186,23 @@ export function mount(game,makeCampaign=campaign){
   if(cloud.busy)return;
   if(act==='close'){dismiss();return}
   if(cancelLine)return;
+  if(act==='settings'||act==='voice'){
+   if(act==='voice'){
+    if(route!=='settings'||!supportsLive())return;
+    book.live=!book.live;setPreference(book.live)
+   }
+   const body='<button type="button" id="voiceMode" data-career="voice" aria-pressed="'+book.live+
+    '" aria-describedby="voiceNotice"'+(supportsLive()?'':' disabled')+'>'+
+    'Live dialogue<span aria-hidden="true">'+(book.live?'On':'Off')+'</span></button>'+
+    '<p id="voiceNotice">When live dialogue is on, your replies and scene details go to the AI service.</p>';
+   return display(panel('Settings',body,cloud.active?'clock':'menu','narrow settings','Alder Cove'),'settings')
+  }
   if(['cloud','new','load','slot','menu'].includes(act)){
    const field=x==='send'&&$('cloudEmail')||x==='verify'&&$('cloudCode');
    if(field&&!field.reportValidity())return;
    return cloud.handle(to,field?field.value.trim():'')
   }
   if(!cloud.active)return;
-  if(act==='voice'){
-   if(!supportsLive()||page?.speaker!==x)return;
-   const draft=$('replyText')?.value;
-   book.live=!book.live;setPreference(book.live);
-   display(book.talk(x),'chat:'+x);
-   if(draft&&$('replyText'))$('replyText').value=draft;
-   return
-  }
   if(['ask','say','typed','pitch'].includes(act)){
    if(act!=='pitch'&&page?.speaker!==x)return;
    const text=act==='typed'?$('replyText')?.value:act==='pitch'?$('pitchText')?.value:'';
@@ -236,7 +245,7 @@ export function mount(game,makeCampaign=campaign){
  }
  almanac.innerHTML=btn('clock','<span></span><strong></strong><span></span>');
  const clockButton=almanac.firstElementChild;
- clockButton.title='Calendar, speed, ledger and saves (T)';
+ clockButton.title='Calendar, settings and saves (T)';
  function hud(){
   const s=sim.s,v=s.visit,near=town.near(),indoor=game.place==='gallery';
   const hidden=game.paused||game.wide||folio.open||!!game.entry||!!game.crossing;
@@ -250,7 +259,7 @@ export function mount(game,makeCampaign=campaign){
    clockButton.children[2].textContent=saveIssue?'Unsaved':s.open?'Open':'';
    clockButton.children[2].className=saveIssue?'risk':'';
    clockButton.children[2].hidden=!s.open&&!saveIssue;
-   clockButton.title=saveIssue?'Unsaved · Open the clock to retry':'Calendar, speed, ledger and saves (T)';
+   clockButton.title=saveIssue?'Unsaved · Open the clock to retry':'Calendar, settings and saves (T)';
   }
   const call=indoor&&v&&town.arrived?'talk:'+v.id:null;
   const nearby=near&&(!game.near()||game.near().id==='steps')&&!game.atDoor()&&!town.pending;
@@ -289,7 +298,7 @@ export function mount(game,makeCampaign=campaign){
   else navigate(button.dataset.career)
  });
  function escape(){
-  if(route==='cloud'){if(page.back)navigate(page.back);return}
+  if(route==='cloud'||route==='settings'){if(page.back)navigate(page.back);return}
   dismiss()
  }
  folio.addEventListener('cancel',e=>{e.preventDefault();escape()});

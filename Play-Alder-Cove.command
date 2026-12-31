@@ -18,7 +18,7 @@ cd sandboxes/gallery-row
 if [[ ! -s dist/Gallery-Row-3D.html ]]; then
   npm run build
 fi
-echo 'Alder Cove · Use Live on a conversation panel to opt in. Control-C stops the server.'
+echo 'Alder Cove · Turn on Live dialogue in Settings to opt in. Control-C stops the server.'
 if [[ "${1:-}" == '--no-open' ]]; then
   exec node server/local.cjs
 fi

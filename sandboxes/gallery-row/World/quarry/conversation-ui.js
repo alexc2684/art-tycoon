@@ -1,4 +1,4 @@
-import {suggestions,fallbackNote} from './conversation.js';
+import {suggestions} from './conversation.js';
 
 export const preference='harborlight.dialogue.live';
 export function supportsLive(){
@@ -16,17 +16,12 @@ export function composer(book,id,c,esc){
  const controls=options.map(({text,route},i)=>'<button data-career="'+esc(route)+'" data-reply="'+(i+1)+'"><kbd>'+(i+1)+'</kbd><span>'+esc(text)+'</span></button>').join('');
  return '<div class="reply-grid" role="group" aria-label="Suggested replies">'+controls+'</div>'+
  '<div class="reply-row"><textarea id="replyText" aria-label="Your reply" rows="1" maxlength="300" placeholder="Write your own reply…" enterkeyhint="send" autocomplete="off"></textarea>'+
- '<button id="replySend" data-career="typed:'+id+'" class="primary" aria-label="Send reply">Send</button></div>'+
- (supportsLive()?'<div class="live-switch"><button data-career="voice:'+id+'" type="button" id="voiceMode" aria-pressed="'+!!book.live+'">'+
- (book.live?'Live on':'Live off')+'</button><span>'+(book.live?'Your replies and scene context go to the AI service. Tap for local play.':'Enable to send your replies and scene context to the game’s AI service.')+'</span></div>':'')
+ '<button id="replySend" data-career="typed:'+id+'" class="primary" aria-label="Send reply">Send</button></div>'
 }
 export function status(c,pending=false,invitation=false){
- const labels={written:'Written',fallback:'Written fallback',live:'Live',opening:''};
- const note=!pending&&c.source==='fallback'&&fallbackNote(c);
- const source='<span>'+(pending?'Thinking…':labels[c.source])+'</span>';
  return '<div class="dialog-status" data-turns="'+c.turns+'" data-source="'+(pending?'pending':c.source)+'"><span>'+
  (invitation?'Your choice':c.done?'Conversation complete':c.turns===2?'One more reply':c.turns?'One reply so far':'Your reply')+'</span>'+
- (note?'<div role="status">'+source+' · '+note+'</div>':source)+'</div>'
+ (pending?'<span>Thinking…</span>':'')+'</div>'
 }
 let session='';
 export async function requestLine(packet,signal,send=globalThis.fetch){

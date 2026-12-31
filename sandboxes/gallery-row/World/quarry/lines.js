@@ -24,7 +24,7 @@ export const DIALOGUE={
   line('need','What would make work a little nicer?','Retiring. Failing that, something for the office wall that isn’t a reminder about flood coverage.','Wants a break from the office routine.',2,3),
   line('taste','Where would you go if you could?','Somewhere green. Mountains, maybe. I like photographs. Someone stood right there and saw that view.','Loves photographs of green mountains and faraway places.',4,3),
   line('budget','Is there an office allowance?','I wish. It’s my money. I can do about two thousand, assuming the cat stays out of the vet’s office.','Can spend around $2,000 of his own money.',3,2),
-  line('cat','You have a cat?','Theordore. Five years together this winter. He sleeps in the recycling tray like he’s waiting for the copier.','His cat Theordore naps in the recycling tray.',2,5,{node:'budget'}),
+  line('cat','You have a cat?','I do, a cat named Theordore. He sleeps in my recycling tray like he’s waiting for the copier.','His cat Theordore naps in the recycling tray.',2,5,{node:'budget'}),
   line('tray','How’s Theordore’s paperwork?','You remembered his name! He’s just approved three claims with his left paw.','He lights up when someone remembers Theordore.',5,6,{node:'cat',day:2}),
   line('walk','Join me for a walk by the water?','Sure. Thanks for picking the wharf. My ex works behind the counter at the café. I give that place a wide berth.','Avoids the café. His ex works there.',2,4,{affinity:8}),
   line('water','Do you ever get out on the water?','Under it, actually. My sister and I go snorkeling. Down there nobody asks me what I do for a living.','Goes snorkeling with his sister.',4,5,{node:'walk',trust:9})

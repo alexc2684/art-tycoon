@@ -1,6 +1,6 @@
 'use strict';
 // The deployed night edition contains game code and art newer than the checkout.
-// Rebuild just the menu and controller against that exact, verified release.
+// Rebuild the menu, controller and dialogue against that exact, verified release.
 // node sandboxes/gallery-row/QA/reconcile.cjs .quality/release/baseline.html .quality/release/reconciled.html
 const assert=require('node:assert/strict');
 const crypto=require('node:crypto');
@@ -29,18 +29,23 @@ function replace(text,marker,value){
  return text.slice(0,i)+value+text.slice(i+marker.length)
 }
 
-// Reuse the standalone conversation UI and safe status labels. The hosted
-// request also needs time for session refresh and server-side authentication.
+// Keep the reply controls in sync with the standalone game while retaining
+// the night edition's suggestions. Allow extra time for account verification.
 function dialogueUI(){
- const notes=section(source('conversation.js'),'const fallbackNotes=','export function validConversation(');
  const ui=source('conversation-ui.js');
- const transport=replace(ui.slice(unique(ui,'export function status(')),'ms=3000','ms=14000');
- const body=(notes+transport).replace(/^export /gm,'');
- const bundle=`const {status:k0,requestLine:dy,pendingLine:Bp,markFallback}=(()=>{
-  ${body}
-  return {status,requestLine,pendingLine,markFallback}
+ const body=replace(ui.slice(unique(ui,'export function composer(')),'ms=3000','ms=14000');
+ const bundle=`const {composer:Fp,status:k0,requestLine:dy,pendingLine:Bp}=(()=>{
+  const suggestions=kp;
+  ${body.replace(/^export /gm,'')}
+  return {composer,status,requestLine,pendingLine}
  })();`;
  return esbuild.transformSync(bundle,{minify:true,target:'es2021'}).code
+}
+
+// Share the API's guard, including the night edition's extra resident Eric.
+function dialogueGuard(){
+ const guard=source('line-check.mjs').replace(/^export /gm,'');
+ return esbuild.transformSync(`const Tp=(()=>{${guard};return validLine})();`,{minify:true,target:'es2021'}).code
 }
 
 function controller(old){
@@ -55,7 +60,8 @@ function controller(old){
  // Retain the live HUD, including Sunset, Night, To pub and overheard lines.
  // Only its three cached labels are mutable in the surrounding scope.
  const hud=section(old,'function Ye(){','document.addEventListener("click"')
-  .replace('Open the clock to export a copy','Open the clock to retry');
+  .replace('Open the clock to export a copy','Open the clock to retry')
+  .replace('Calendar, speed, ledger and saves (T)','Calendar, settings and saves (T)');
  mount=replace(mount,section(mount,'function hud(){',"document.addEventListener('click'"),`
   function hud(){
    const i=game,e=folio,t=actions,n=almanac,s=nudge,o=sim,C=town,ue=clockButton,
@@ -125,8 +131,18 @@ function reconcile(bytes){
  // Only a signed-in campaign reaches the composer. Respect an explicit opt-out.
  html=replace(html,'function vc(){return false}', 'function vc(){return location.protocol==="https:"}');
  html=replace(html,'window.localStorage.getItem(Np)==="1"', 'window.localStorage.getItem(Np)!=="0"');
- html=replace(html,section(html,'function k0(i,e=!1,t=!1)','var P0={bob:'),dialogueUI());
- html=replace(html,'r.source="fallback"','markFallback(r,u)');
+ html=replace(html,section(html,'function Fp(i,e,t,n)','var P0={bob:'),dialogueUI());
+ html=replace(html,section(html,'var Sp=i=>(i.toLowerCase().normalize("NFKD")','var Cp=new Set(["social","repeat"'),dialogueGuard());
+ const cat=source('lines.js').match(/line\('cat','You have a cat\?','([^']+)'/);
+ assert(cat,'Missing Ethan pet reply');
+ html=replace(html,section(html,'"Theordore. Five years together','"His cat Theordore naps'),JSON.stringify(cat[1])+',');
+ const smallTalk=section(source('conversation.js'),'function casualPetReply(','// Draft on a separate Career');
+ const closing='b==="social"&&k&&(v=d.closing);';
+ html=replace(html,closing,`${closing}
+  ${smallTalk}
+  const casual=casualPetReply(s,m,y);
+  if(casual){m=b="social";v=casual;x=false}
+ `);
  // The calendar's evening and wait actions remain in the night edition.
  const book=source('book.js');
  const controls=section(book,"label('Cloud saves')","receipt('Cash',dollars(s.cash))").trim().replace(/\+$/,'');

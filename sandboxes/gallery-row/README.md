@@ -20,4 +20,4 @@ From the repository root, run `node sandboxes/gallery-row/QA/cloud.mjs` for offl
 
 ## Optional live dialogue
 
-Use the [Mac launcher](../../Play-Alder-Cove.command) or run `npm start` after building. The loopback server reads the existing game configuration through the launcher, or accepts a server-only `OPENAI_API_KEY` or `OPENAI_KEY_FILE`. The browser starts with written dialogue. Opt in at a conversation to send a line and limited scene context. See [local play, mock-only QA and known limitations](../../harness/README.md).
+Use the [Mac launcher](../../Play-Alder-Cove.command) or run `npm start` after building. The loopback server reads the existing game configuration through the launcher, or accepts a server-only `OPENAI_API_KEY` or `OPENAI_KEY_FILE`. The browser starts with written dialogue. Choose **Settings → Live dialogue** on the title screen or calendar to send a line and limited scene context. The default OpenAI model is GPT-6.2 Sol. See [local play, mock-only QA and known limitations](../../harness/README.md).

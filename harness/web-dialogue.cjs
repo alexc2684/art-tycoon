@@ -118,7 +118,7 @@ async function installFixture(page,standalone,touch){
 async function inspectComposer(panel){
   const errors=[],body=panel.querySelector('.body');
   const scroll=body.scrollTop;
-  for(const el of panel.querySelectorAll('[data-reply], #replyText, #replySend, #voiceMode, .quit')){
+  for(const el of panel.querySelectorAll('[data-reply], #replyText, #replySend, .quit')){
     el.scrollIntoView({block:'nearest',behavior:'instant'});
     const r=el.getBoundingClientRect(),name=el.id||el.dataset.career||el.className;
     if(r.left<-.5||r.right>innerWidth+.5||r.top<-.5||r.bottom>innerHeight+.5||!r.width||!r.height)
@@ -129,6 +129,17 @@ async function inspectComposer(panel){
   }
   body.scrollTop=scroll;
   return errors;
+}
+
+// Keep the diagnostic source available to QA without showing players a
+// delivery badge, provider error or the dialogue preference in the composer.
+async function checkDialoguePanel(panel,status){
+  const progress=await status.innerText();
+  assert.match(progress,/^(?:Your choice|Conversation complete|One more reply|One reply so far|Your reply)(?:\s*Thinking…)?$/);
+  assert.equal(progress.includes('Thinking…'),await status.getAttribute('data-source')==='pending');
+  assert.equal(await panel.locator('#voiceMode,.live-switch,[data-career="settings"],[data-career^="voice:"]').count(),0);
+  assert.doesNotMatch(await panel.innerText(),
+    /^(?:Live|Written)(?:\s+(?:on|off|fallback))?$|Written fallback|Response filtered|Request limit reached|AI (?:provider|timed out|unavailable|busy|credits|service)|provider_(?:busy|verification_required)|qa-fixture|mock-player|mock-refresh/im);
 }
 
 module.exports=async function checkDialogue({page,profile,action,read,record,standalone,cloud,capture,stage}){
@@ -156,8 +167,7 @@ module.exports=async function checkDialogue({page,profile,action,read,record,sta
     const timeout=!source||source==='opening'?19000:5500;
     const status=panel.locator('[data-turns="'+n+'"]'+(source?'[data-source="'+source+'"]':''));
     await status.waitFor({state:'visible',timeout});
-    const label={pending:'Thinking…',written:'Written',fallback:'Written fallback',live:'Live'}[source];
-    if(label)assert.equal(await status.locator('span').last().innerText(),label);
+    await checkDialoguePanel(panel,status);
   };
   const verifyOpen=async label=>{
     await panel.evaluate(async el=>Promise.all(el.getAnimations().map(a=>a.finished)));
@@ -168,8 +178,8 @@ module.exports=async function checkDialogue({page,profile,action,read,record,sta
     assert.equal(new Set(commands).size,3);
     assert(await input.isEditable());
     assert.equal(await input.getAttribute('maxlength'),'300');
-    assert(await send.isVisible()&&await toggle.isVisible());
-    record(label+' controls',!errors.length,errors.join(', ')||'Three suggestions, mode, text, send and exit controls fit');
+    assert(await send.isVisible());
+    record(label+' controls',!errors.length,errors.join(', ')||'Three suggestions, text, send and exit controls fit');
   };
   const closed=async(id,n)=>{
     await turn(n);
@@ -197,7 +207,6 @@ module.exports=async function checkDialogue({page,profile,action,read,record,sta
     await turn(0,'opening');
     stage('composer');
     assert(!await live(),'Written mode must be the default');
-    assert.equal(await toggle.getAttribute('aria-pressed'),'false');
     await verifyOpen('Waterfront');
     if(!touch){
       await page.setViewportSize({width:800,height:450});
@@ -249,16 +258,22 @@ module.exports=async function checkDialogue({page,profile,action,read,record,sta
     assert.equal(await panel.locator('.works-track [data-art]').count(),3);
     assert(await command('support:ruby').isVisible());
     record('Two replies',true,'Ruby ended after practice and goal, offered her portfolio and made zero model requests.');
+    await action('close');await action('clock');await action('settings');
+    assert.equal(await toggle.getAttribute('aria-pressed'),'false');
+    assert.match(await panel.innerText(),/Live dialogue/i);
+    assert.match(await panel.innerText(),/your replies and scene details/i);
+    await press(toggle);
+    assert(await live(),'Explicit live setting was not retained');
+    assert.equal(await toggle.getAttribute('aria-pressed'),'true');
+    await page.keyboard.press('Escape');
+    await command('settings').waitFor();
     await action('close');await action('travel:gallery');await action('open');
     await action('talk:bob',95000);await turn(0,'opening');
     stage('interrupted request');
     await verifyOpen('Gallery');
     await capture('bob-open');
     await input.fill(gift);
-    await press(toggle);
-    assert(await live(),'Explicit live setting was not retained');
-    assert.equal(await toggle.getAttribute('aria-pressed'),'true');
-    assert.equal(await input.inputValue(),gift,'Switching modes discarded the draft');
+    assert.equal(await input.inputValue(),gift);
     const prior=await stored('bob',p=>p.conversation?.turns===0);
     await input.press('Enter');
     await fixture.started(1);await turn(0,'pending');
@@ -300,7 +315,7 @@ module.exports=async function checkDialogue({page,profile,action,read,record,sta
     assert((await panel.innerText()).includes(modelLine));
     assert(!JSON.stringify(await read()).includes(gift),'Raw typed text persisted');
     await capture('bob-model-fixture');
-    record('Model response fixture',true,'An intercepted response appeared in the dialogue panel, with the model source. The game retained the clue without saving the raw typed text.');
+    record('Model response fixture',true,'An intercepted reply appeared without a source badge. The game retained the clue without saving the raw typed text.');
     stage('fallback');
     await number('ask:bob:taste');await fixture.started(5);await turn(2,'fallback');await fixture.finish(5);
     const fallback=await stored('bob',p=>p.conversation?.turns===2);
@@ -331,3 +346,4 @@ module.exports=async function checkDialogue({page,profile,action,read,record,sta
   }finally{await fixture.cleanup()}
 };
 module.exports.frames=frames;
+module.exports.checkDialoguePanel=checkDialoguePanel;

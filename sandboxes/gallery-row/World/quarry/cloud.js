@@ -48,7 +48,7 @@ export function campaign({show,play,notify},connect=connectCloud){
  function home(message=''){
   const artwork='<svg class="sunrise" viewBox="0 0 96 36" aria-hidden="true"><path d="M1 27h94M16 32h64M29 27a19 19 0 0 1 38 0M48 0v5M23 5l5 5m45-5-5 5M13 17l8 3m62-3-8 3"/></svg>';
   const body='<div class="cover">'+artwork+'<span class="town-name">Alder Cove</span><h2>Art Tycoon</h2>'+
-   '<div class="start-options">'+btn('new','New Game','begin')+btn('load','Load Game')+'</div>'+
+   '<div class="start-options">'+btn('new','New Game','begin')+btn('load','Load Game')+btn('settings','Settings')+'</div>'+
    note(message)+(user?'<div class="signed">'+account()+btn('cloud:logout','Sign out')+'</div>':'')+'</div>';
   render(panel('Art Tycoon',body,'','title-screen'),'home')
  }
@@ -59,7 +59,6 @@ export function campaign({show,play,notify},connect=connectCloud){
    '<label class="label" for="cloudCode">Email code</label><input id="cloudCode" inputmode="numeric" autocomplete="one-time-code" maxlength="10" pattern="[0-9]{6,10}" required>'+
    buttons(primary('cloud:verify','Sign in'),btn('cloud:email','Change email or resend')):
    '<p>'+(signup?'Enter your email to create an account or sign in. Your new gallery will be saved to the cloud.':'Sign in with the email you used to save your gallery.')+'</p>'+
-   '<p>Live dialogue sends your replies and scene details to the AI service. You can turn it off during a conversation.</p>'+
    '<label class="label" for="cloudEmail">Email address</label><input id="cloudEmail" type="email" autocomplete="email" required maxlength="254" value="'+esc(email)+'">'+
    buttons(primary('cloud:send',signup?'Sign up or sign in':'Send sign-in email'));
   render(panel(title(mode),note(message)+fields,'menu'),'login')

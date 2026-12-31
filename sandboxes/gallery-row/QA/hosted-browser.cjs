@@ -5,6 +5,7 @@ const fs=require('node:fs');
 const {chromium}=require('playwright-core');
 const {isolateGame}=require('../../../harness/browser-network.cjs');
 const {installCloud,waitForSave,player}=require('../../../harness/cloud-fixture.cjs');
+const {checkDialoguePanel}=require('../../../harness/web-dialogue.cjs');
 const touch=process.argv.includes('--touch'), render=process.argv.includes('--render');
 const gift='Is this a gift for someone special?';
 const line='A housewarming gift for my kid’s first home. I’ve carried enough boxes up those stairs.';
@@ -53,11 +54,23 @@ async function exercise(browser,html){
       const button=page.locator('[data-career="'+id+'"]:visible').first();
       return touch?button.tap({timeout}):button.click({timeout});
     };
-    const turn=(n,source)=>panel.locator('[data-turns="'+n+'"][data-source="'+source+'"]').waitFor();
+    const turn=async(n,source)=>{
+      const status=panel.locator('.dialog-status[data-turns="'+n+'"][data-source="'+source+'"]');
+      await status.waitFor();
+      await checkDialoguePanel(panel,status);
+    };
     await page.goto(url,{waitUntil:'load'});
     await page.locator('#intro').waitFor({state:'hidden'});
     await panel.locator('[data-career="new"]').waitFor();
     for(const key of ['Escape','2','o'])await page.keyboard.press(key);
+    assert.equal(await toggle.count(),0);
+    await action('settings');
+    assert.equal(await toggle.getAttribute('aria-pressed'),'true','Expected live on by default');
+    assert.match(await panel.innerText(),/Live dialogue/i);
+    assert.match(await panel.innerText(),/your replies and scene details/i);
+    await page.keyboard.press('Escape');
+    await panel.locator('[data-career="new"]').waitFor();
+    assert.equal(await toggle.count(),0);
     await action('load');
     await panel.locator('#cloudEmail').waitFor();
     assert.equal(await page.locator('[data-career="here"]:visible,[data-career^="slot:"]:visible').count(),0);
@@ -70,7 +83,6 @@ async function exercise(browser,html){
     await action('open',render?140000:30000);
     await action('talk:bob',render?360000:100000);
     await turn(0,'opening');
-    assert.equal(await toggle.getAttribute('aria-pressed'),'true','Expected live on by default');
     await panel.locator('#replyText').fill(gift);
     await action('typed:bob');
     await turn(1,'live');
@@ -79,11 +91,20 @@ async function exercise(browser,html){
     await turn(2,'fallback');
     assert.match(await panel.locator('.utterance').innerText(),/sea|trap|fishing/i);
     const note=touch?'AI timed out':'AI provider needs verification';
-    assert.equal(await panel.locator('.dialog-status [role="status"]').innerText(),'Written fallback · '+note);
     const second=await waitForSave(cloud.read,s=>s.people.bob.conversation?.turns===2);
     for(const detail of [note,'provider_verification_required','timeout','qa-fixture'])assert(!JSON.stringify(second).includes(detail));
-    await action('voice:bob');
+    await action('close');
+    await action('clock');
+    await action('settings');
+    assert.equal(await toggle.getAttribute('aria-pressed'),'true');
+    await action('voice');
     assert.equal(await toggle.getAttribute('aria-pressed'),'false');
+    assert.equal(await page.evaluate(()=>localStorage.getItem('harborlight.dialogue.live')),'0');
+    await page.keyboard.press('Escape');
+    await panel.locator('[data-career="save"]').waitFor();
+    await action('close');
+    await action('talk:bob');
+    await turn(2,'fallback');
     await action('ask:bob:mitten');
     await turn(3,'written');
     assert.equal(await panel.locator('.dialog-status [role="status"]').count(),0);
@@ -92,7 +113,7 @@ async function exercise(browser,html){
     assert(!JSON.stringify(saved).includes(gift),'Raw typed question persisted in cloud save');
     assert.equal(calls,2,'Unexpected request after opting out');
     assert.deepEqual(errors,[]);
-    console.log(touch?'Touch':'Desktop','passed mock login, slot selection, authorized dialogue, fallback and opt-out.');
+    console.log(touch?'Touch':'Desktop','passed mock login, slot selection, quiet dialogue, hidden fallback and Settings opt-out.');
   }catch(e){throw errors[0]||e}
   finally{await context.close()}
 }

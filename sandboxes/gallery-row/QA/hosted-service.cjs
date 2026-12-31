@@ -42,11 +42,34 @@ async function run() {
   assert.equal(opts.headers.authorization,'Bearer fixture-only');
   assert.equal(opts.redirect,'error');
   const prompt=JSON.parse(opts.body);
-  assert.equal(prompt.model,'openai/gpt-6-luna');
+  assert.equal(prompt.model,'openai/gpt-6.2-sol');
+  assert.equal(prompt.reasoning.effort,'low');
   assert.equal(prompt.store,false);
   assert.equal(prompt.text.format.strict,true);
   assert(!opts.body.includes(session) && !opts.body.includes('fixture-only'));
   assert(!JSON.stringify(out).includes('fixture-only'));
+  // A configured production key routes every character directly to Sol.
+  let line='Yes, I have a cat.';
+  const direct=createService({env:{...env,OPENAI_API_KEY:'mock-only'},reserve:async()=>null,fetch:async(url,opts)=>{
+    assert.equal(url,'https://api.openai.com/v1/responses');
+    const body=JSON.parse(opts.body);
+    assert.equal(body.model,'gpt-6.2-sol');
+    assert.equal(body.reasoning.effort,'low');
+    assert.equal(body.max_output_tokens,420);
+    assert.equal(body.store,false);
+    return Response.json({output_text:JSON.stringify({line})});
+  }});
+  const pets={...packet,id:'ethan',topic:'cat',intent:'discover',scene:'insurance',message:'do u have any pets',
+    clue:'His cat Theordore naps in the recycling tray.',fallback:'I have a cat named Theordore.'};
+  assert.equal((await direct(pets)).line,line);
+  for (const [answer,issue] of [['My dog sleeps in the tray.','missing_clue'],['Yes. A cat. Theordore.','sentence_count'],
+    ['I’ll buy a cat.','transaction'],['I don’t have a cat.','contradicted_clue']]){
+    line=answer;
+    const rejected=await direct(pets);
+    assert.equal(rejected.reason,'unsafe_reply');
+    assert.equal(rejected.issue,issue);
+    assert.equal(rejected.line,'');
+  }
   // Match the exact rejection observed on the hosted tavern greeting.
   const greeting={...packet,id:'julia',message:'Hi Julia',fallback:'Hey, you. It’s nice to talk without the grinder going.'};
   const deniedCases=[

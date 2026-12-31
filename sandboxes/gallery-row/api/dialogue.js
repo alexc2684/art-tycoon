@@ -82,9 +82,9 @@ function createHandler(service=dialogue,{env=process.env,fetch:fetchImpl=globalT
         // can never turn the deployed endpoint into an anonymous model proxy.
         body.session = await account(req.headers.authorization,env,fetchImpl,controller.signal);
       }
-      const out = await service(body,{signal:controller.signal});
+      const {issue,...out} = await service(body,{signal:controller.signal});
       // Keep hosted failures diagnosable without logging the player or the conversation.
-      if (!local && out.fallback) console.warn('Dialogue fallback',out.reason,out.latencyMs);
+      if (!local && out.fallback) console.warn('Dialogue fallback',out.reason,issue||'-',out.latencyMs);
       send(200,out);
     } catch (e) {
       if (e?.status===401) return fail(401,'sign_in_required');

@@ -459,9 +459,10 @@ console.log('Bob → Ruby → Andy, artist payout, promises kept, missed and bro
  globalThis.location={protocol:'https:'};
  assert(!optedIn());
  const chat=book.talk('bob').body;
- assert.match(chat,/maxlength="300"/);assert.match(chat,/send your replies/i);
+ assert.match(chat,/maxlength="300"/);
+ assert.doesNotMatch(chat,/voiceMode|live-switch|AI service|data-career="settings"/);
  setPreference(true);book.live=optedIn();assert(book.live);
- assert.match(book.talk('bob').body,/aria-pressed="true"/);
+ assert.equal(book.talk('bob').body,chat,'The live preference changed the conversation controls');
  const thinking=book.talk('bob','',true).body;
  assert.match(thinking,/Thinking/);assert.match(thinking,/data-career="close"/);
  assert.doesNotMatch(thinking,/replyText|data-reply|replySend/);
@@ -543,6 +544,41 @@ console.log('Bob → Ruby → Andy, artist payout, promises kept, missed and bro
  assert.doesNotMatch(JSON.stringify(next.packet),/\$|thousand|5200|1200/);
 }
 
+// Small talk can get a direct answer without advancing a personal story.
+{
+ const g=new Career();meet(g,'ethan');
+ const ticket=prepareTurn(g,'typed:ethan','do u have any pets');
+ assert.equal(ticket.packet.intent,'social');
+ assert.match(ticket.packet.fallback,/\bcat\b/i);
+ assert.doesNotMatch(ticket.packet.fallback,/Theordore|tray/i);
+ assert.equal(ticket.packet.clue,'');
+ assert.equal(ticket.commit(response('I do, a cat.')).conversation.source,'live');
+ assert.deepEqual(Object.keys(g.s.people.ethan.talked),[]);
+ assert(!g.nodes('ethan').some(n=>n.id==='tray'));
+}
+
+// Once Ethan mentions the vet, a casual question can reveal the cat without
+// revealing any later conversations or sending his spending range.
+{
+ const g=gallery(new Career(),'ethan');
+ page(g,'ask:ethan:budget');
+ assert(g.s.people.ethan.budgetKnown);
+ const retry=load(g),ask=game=>prepareTurn(game,'typed:ethan','do u have any pets');
+ const ticket=ask(g),p=ticket.packet;
+ assert.equal(p.intent,'discover');assert.equal(p.topic,'cat');
+ assert.equal(p.clue,topic('ethan','cat').reveal);
+ assert.equal(p.history[0].reply,'Discussed a price range.');
+ assert.match(p.fallback,/\bcat\b/i);
+ const yes='Yes, I have a cat.',no='I don’t have a cat.';
+ assert(validLine(yes,p));assert(!validLine(no,p));
+ const accepted=ticket.commit(response(yes)).conversation;
+ assert.equal(accepted.source,'live');assert.equal(accepted.last,yes);
+ assert.deepEqual(Object.keys(g.s.people.ethan.talked).sort(),['budget','cat']);
+ const rejected=ask(retry).commit(response(no)).conversation;
+ assert.equal(rejected.source,'fallback');assert.equal(rejected.last,p.fallback);
+ assert.deepEqual(state(retry),state(g));
+}
+
 {
  const g=gallery(),typed='Who are you shopping for?',t=prepareTurn(g,'typed:bob',typed);
  const duplicate=prepareTurn(g,'ask:bob:need');
@@ -591,13 +627,18 @@ console.log('Bob → Ruby → Andy, artist payout, promises kept, missed and bro
 // Rejected provider output, quota, a missing service and an invalid envelope
 // all use the same written beat. One submission makes one discovery.
 {
- const reference=gallery();page(reference,'ask:bob:need');
+ const reference=gallery(),written=page(reference,'ask:bob:need').body;
+ assert.match(written,/data-source="written"/);
+ assert.doesNotMatch(written,/>Written</);
  for(const transport of [
   ()=>{throw Error('offline')},()=>new Response('',{status:503}),()=>new Response('{bad json'),
   ()=>Response.json({fallback:false,line:replies.bob[0]}),
   ()=>Response.json({fallback:true,reason:'session_limit'}),
   ()=>Response.json({fallback:true,reason:'not_configured'}),
   ()=>Response.json({fallback:true,reason:'refusal'}),
+  ()=>Response.json({fallback:true,reason:'provider_verification_required'},{status:503}),
+  ()=>Response.json({fallback:true,reason:'unsafe_reply',model:'qa-fixture'}),
+  ()=>Response.json({fallback:true,reason:'timeout'}),
   ()=>Response.json(response('The price is $9.')),
   ()=>Response.json(response('Hello.'))
  ]){
@@ -605,6 +646,9 @@ console.log('Bob → Ruby → Andy, artist payout, promises kept, missed and bro
   const out=await settle(t,(packet,signal)=>requestLine(packet,signal,transport));
   assert.equal(out.conversation.source,'fallback');
   assert.equal(out.conversation.last,t.packet.fallback);
+  const screen=new Journal(g).completedTurn(out).body;
+  assert.equal(screen,written.replace('data-source="written"','data-source="fallback"'),
+   'A failed reply should differ only in its hidden source');
   assert.deepEqual(state(g),state(reference));assert.equal(suggestions(g,'bob').length,3);
  }
 }

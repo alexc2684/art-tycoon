@@ -185,6 +185,13 @@ function topical(g,id,topic,selected,voice){
 }
 function safeRoute(id,topic){return named(id,topic)?.ask||({portfolio:'Can you tell me about your work?',repeat:'Let’s leave that there.',pressure:'The owner pressed the issue.',social:'A few words in passing.',exit:'Goodbye.',repair:'An apology.',followup:'A follow-up about the work.',pitch:'A recommendation.'})[topic]}
 
+// A general pet question can come before the vet conversation or after an
+// earlier visit. Answer it without awarding the cat discovery or its follow-up.
+function casualPetReply(id,topic,message){
+ if(id==='ethan'&&topic==='repeat'&&/^(?:do (?:you|u) have|(?:you|u) got|have (?:you|u) got|got) (?:any |a )?(?:pets?|cats?)[?!.]*$/i.test(message))
+  return 'I do, a cat. I’m pretty sure he thinks I work for him.'
+}
+
 // Draft on a separate Career so even a seeded offer, with nested events and
 // mail, has no observable effects before acceptance. Superseded drafts die.
 export function prepareTurn(g,route,typed=''){
@@ -247,6 +254,8 @@ export function prepareTurn(g,route,typed=''){
  const final=turn>=3||['exit','pressure'].includes(intent)||intent==='pitch'&&offer.kind!=='counter'||turn>=2&&!canContinue(draft,id,topic);
  if(final)reply=terminal(reply,v,id,offer?.kind||topic);
  if(intent==='social'&&final)reply=v.closing;
+ const casual=casualPetReply(id,topic,message);
+ if(casual){topic=intent='social';reply=casual;skip=false}
  // A spoken counter and a price-range answer stay in the game. Do not
  // forward their numbers when the player asks a subsequent question.
  const history=c.history.map(h=>({owner:h.owner,reply:h.topic==='budget'?'Discussed a price range.':/[$0-9]/.test(h.reply)?'Discussed terms.':h.reply}));
@@ -286,28 +295,11 @@ function pending(game,draft,original,baseline,id,c,packet,offer,spoken){
    if(result.fallback===false&&validLine(result.line,packet)){
     // Collapse overlapping pause marks without changing the approved wording.
     c.last=spoken.reply=result.line.replace(/[—–]\s*(?:\.{2,}|…)\s*(?=\p{L})/gu,'… ');c.source='live'
-   }else markFallback(c,result)
+   }else c.source='fallback'
   }
   game.s=draft.s;game.notice=draft.notice;
   return {id,offer,conversation:c,spoken:!!spoken}
  }}
-}
-// The label belongs to the current conversation object only. Keep it out of
-// snapshots and never display server text, request IDs or model metadata.
-const fallbackNotes=new WeakMap();
-export function fallbackNote(c){return fallbackNotes.get(c)}
-function markFallback(c,result){
- c.source='fallback';
- const reason=result.fallback===false?'unsafe_reply':result.reason;
- let note='AI unavailable';
- if(reason==='timeout')note='AI timed out';
- else if(reason==='provider_verification_required')note='AI provider needs verification';
- else if(reason==='provider_credits_exhausted')note='AI credits unavailable';
- else if(reason==='provider_429')note='AI busy';
- else if(reason==='sign_in_required')note='Sign in again';
- else if(['rate_limit','session_limit','daily_limit','encounter_limit'].includes(reason))note='Request limit reached';
- else if(['unsafe_reply','refusal'].includes(reason))note='Response filtered';
- fallbackNotes.set(c,note)
 }
 export function validConversation(p,id,s,works){
  const c=p.conversation;
