@@ -60,13 +60,15 @@ async function run() {
   for (const expected of [false,true]) {
     const probe = createHandler(()=>assert.fail('probe must never call the service'),
       {env:{...env,DIALOGUE_QUOTA:'regional',OPENAI_API_KEY:expected?'test-only':''}});
-    await probe({method:'GET',url:'/api/dialogue?status=1'}, {
-      writeHead(status){assert.equal(status,200);},
-      end(body){assert.deepEqual(JSON.parse(body),{configured:expected});}
-    });
+    for (const url of ['/api/dialogue','/api/dialogue?status=1','/api/dialogue?release=test&status=1']) {
+      await probe({method:'GET',url}, {
+        writeHead(status){assert.equal(status,200);},
+        end(body){assert.deepEqual(JSON.parse(body),{configured:expected});}
+      });
+    }
   }
   const denied = [401,403];
-  await check('wrong method',[405],{method:'GET',lookups:0});
+  await check('wrong method',[405],{method:'PUT',lookups:0});
   await check('wrong origin',[403],{overrides:{origin:'https://other.invalid'},lookups:0});
   await check('wrong content type',[415],{overrides:{'content-type':'text/plain'},lookups:0});
   for (const [label,authorization] of [['missing bearer',undefined],['wrong scheme','Basic '+token],['empty bearer','Bearer ']]) {

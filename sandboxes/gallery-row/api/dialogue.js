@@ -55,7 +55,9 @@ function createHandler(service=dialogue,{env=process.env,fetch:fetchImpl=globalT
     const fail = (status,reason)=>send(status,{line:'',fallback:true,reason});
     // Non-billable configuration probe for releases. Never return credentials,
     // query a player session, reserve quota or contact a model on GET.
-    if (!local && req.method==='GET' && req.url==='/api/dialogue?status=1') {
+    // A deployment alias may append its own query parameters. Vercel has
+    // already routed this handler to /api/dialogue. Only POST can generate.
+    if (!local && req.method==='GET') {
       let configured = false;
       try {
         configured = !!(env.VERCEL_ENV==='production' && env.DIALOGUE_ENABLED==='1' &&
