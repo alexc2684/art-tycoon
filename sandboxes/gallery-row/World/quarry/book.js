@@ -1,3 +1,4 @@
+import * as awareness from './awareness.js';
 import {beginConversation,prepareTurn,lastReply,invitesToBrowse} from './conversation.js';
 import {composer,status} from './conversation-ui.js';
 // The book returns view descriptions. The browser adapter supplies navigation,
@@ -156,6 +157,7 @@ export class Book{
  }
  completedTurn(out){
   if(!out)return null;
+  if(out.clarification)return this.talk(out.id,out.clarification);
   const {id,offer,conversation:c,spoken}=out;
   if(!offer)return this.talk(id);
   return this.offer(id,offer,spoken?c:null,!spoken);
@@ -195,8 +197,10 @@ export class Book{
   const slides=works.map(k=>{
    const w=this.works[k],available=s.art[k].status==='available',route='view:'+k+':portfolio:'+id;
    const picture='<img data-art="'+esc(w.asset)+'" alt="'+esc(w.title)+'" draggable="false">';
-   return '<section class="work-slide">'+btn(route,picture,'work-frame')+
-    '<div class="work-caption">'+label(w.medium+' · '+w.year)+'<h3>'+esc(w.title)+'</h3>'+p(w.description)+
+   const comment=awareness.caption(w);
+   return '<section class="work-slide" data-work="'+esc(k)+'">'+btn(route,picture,'work-frame')+
+    '<div class="work-caption">'+label(w.medium+' · '+w.year)+'<h3>'+esc(w.title)+'</h3>'+
+    (comment?'<p class="artist-comment">“'+esc(comment)+'”</p>':p(w.description))+
     '<div class="work-terms">'+primary(route,available?'View details & terms':'View details')+
     '<strong>'+esc(available?dollars(s.art[k].price):this.status(k))+'</strong></div></div></section>'
   });
@@ -210,7 +214,7 @@ export class Book{
    buttons(primary('promise:'+id+':yes','Make a promise'),btn('promise:'+id+':no','Pass for now'));
   body+=buttons(btn('support:'+id,'Promotion & support'),!a.contract&&btn('rep:'+id,'Representation'),btn('entry:'+id,'Artist journal'));
   const heading=a.contract?'Represented · '+percent(a.contract.commission)+' gallery commission':'Selected works';
-  return {...panel(person.name,body,'chat:'+id,'portfolio',heading),start}
+  return {...panel(person.name,body,'chat:'+id,'portfolio',heading),start,artist:id}
  }
  support(id){
   const a=this.s.people[id].career,s=this.s;

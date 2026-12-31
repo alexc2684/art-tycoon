@@ -21,6 +21,24 @@ The [dialogue revision](harness/BRIEF.md) supersedes the original live-generatio
 
 The approved memory, work, recent exchanges and player line are sent only after opt-in. The provider writes dialogue. The simulation owns discoveries, cash, offers, friendships, referrals and artist invitations. The browser and server both check the written response before it reaches a save. Each saved player line is a fixed summary or authored question.
 
+## What a resident can see and hear
+
+The game resolves direct questions such as “What are you showing me?” locally. It uses the same scene for the suggested questions and the optional dialogue request. `World/quarry/awareness.js` binds one transient record to each campaign. Loading a slot, changing the day or leaving a room clears it. Existing save files need no migration. The saved conversation keeps its approved reply and a fixed subject summary. A clarification leaves the turn count unchanged.
+
+- **Artwork.** A selected slide or a work shown to the visitor takes priority. Otherwise use the public easel or the visitor’s current frame. Match the work by ID, including a numbered edition. `art-details.js` holds each visible detail and first-person comment. Review both against the image whenever it changes. The comment remains visible after the conversation ends. Inspection still shows the full catalog entry.
+- **Surroundings.** `perception.js` reads actor positions, room boundaries, facing and nearby objects. Keep its object positions aligned with the room builders. The speaker can describe things within the tagged set. Scene text never transfers private motives, scores or budgets.
+- **The Copper Harp.** The hosted night build has an additional collector, Eric, and pub choreography. `QA/reconcile.cjs` connects each speaking pair to `overheard.js` before choosing a caption. Each table keeps two lines, with a 90-second simulation time limit. A speaker, partner or nearby listener can recall the line. Moving closer later does not confer access. Approaching a resident briefly retains the relevant exchange while the player walks.
+- **Live replies.** The service validates the optional context object and still accepts older clients. The browser and server reject unsupported replies. Only the simulation can change a sale, commitment or discovery. To disable the new scene layer in a browser, set the local storage entry `harborlight.awareness` to `0` and reload. Remove that entry and reload to restore it.
+
+From the repository root, run the campaign suite and then test the reconciled night build with its matching voice file alongside it. Both commands below use offline fixtures.
+
+```sh
+node sandboxes/gallery-row/QA/awareness.mjs .quality/release/reconciled.html
+node sandboxes/gallery-row/QA/awareness-browser.cjs .quality/release/reconciled.html --on-demand
+```
+
+The browser check exercises the actual controls on desktop and portrait touch. `--on-demand` limits 3D drawing to captures. Omit it for continuous rendering. Use `--scene=insurance`, `--scene=gallery` or `--scene=tavern` to replay one case. Keep the full browser gate for performance checks.
+
 ## Play
 
 [Open the game](https://art-tycoon.vercel.app/) in a WebGL 2 browser. **New Game** uses Supabase email sign-up and prompts for a cloud slot. **Load Game** uses the existing session or prompts for email sign-in. Choose an occupied slot to resume. The calendar has **Save now** and **Load** controls. See [account setup](sandboxes/gallery-row/README.md#cloud-saves) for hosted and local builds.

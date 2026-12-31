@@ -40,7 +40,18 @@ function validateRequest(req,index) {
   assert.equal(typeof packet.fallback,'string');
   assert(packet.fallback.trim().length);
   // Never write the session token or the player's text into QA logs.
-  const fields=['id','scene','day','turn','final','topic','intent','message','work','mood','memory','history','fallback','clue','session'];
+  const fields=['id','scene','day','turn','final','topic','intent','message','work','mood','memory','history','fallback','clue','session','context'];
+  const context=packet.context;
+  assert.deepEqual(Object.keys(context).sort(),['activity','detail','heard','nearby','objects','reaction','time']);
+  assert.match(context.time,/^\d{1,2}:\d{2} [ap]m$/);
+  assert.equal(context.heard.length,0,'No pub chatter in the gallery');
+  assert.equal(typeof context.reaction,'string');
+  assert.equal(typeof context.activity,'string');
+  assert(Array.isArray(context.objects)&&Array.isArray(context.nearby));
+  assert(!JSON.stringify(context).includes(gift),'Player line copied into perception');
+  const details={'The Red Sail':'red sail','Last Light':'orange window','Three Pears':'pears'};
+  const title=packet.work.split(' · ')[0];
+  assert(Object.hasOwn(details,title)&&context.detail.includes(details[title]),'Detail must match the viewed work');
   assert.deepEqual(Object.keys(packet).sort(),fields.sort(),'Unexpected dialogue packet fields');
   return expected;
 }

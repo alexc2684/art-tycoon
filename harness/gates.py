@@ -115,6 +115,8 @@ def game_suites(game):
         yield 'cloud','cloud.mjs','Account and save conflict handling with mock storage'
     if (game/'World/quarry/collections.js').is_file():
         yield 'collections','collections.mjs','Collector stories, gifts and reloads'
+    if (game/'World/quarry/awareness.js').is_file():
+        yield 'awareness','awareness.mjs','Witnessed speech, artwork selection and scene awareness'
     dialogue = has_dialogue(game)
     for name,filename,title in [('intent','intent.mjs','Dialogue routing and character voices'),
                                 ('service','service.cjs','Dialogue service and quotas with mock providers'),

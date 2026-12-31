@@ -35,7 +35,7 @@ function dialogueUI(){
  const ui=source('conversation-ui.js');
  const body=replace(ui.slice(unique(ui,'export function composer(')),'ms=3000','ms=14000');
  const bundle=`const {composer:Fp,status:k0,requestLine:dy,pendingLine:Bp}=(()=>{
-  const suggestions=kp;
+  const suggestions=(...args)=>kp(...args);
   ${body.replace(/^export /gm,'')}
   return {composer,status,requestLine,pendingLine}
  })();`;
@@ -48,21 +48,33 @@ function dialogueGuard(){
  return esbuild.transformSync(`const Tp=(()=>{${guard};return validLine})();`,{minify:true,target:'es2021'}).code
 }
 
-// Keep the night edition's extra resident, pub greetings, topics, eligibility
-// and encounter boundaries. Use the same turn handling and chat panel as the
-// standalone game, so a pending or reopened turn can't diverge between builds.
+// Use the complete shared turn controller. The night build supplies its own
+// residents, extra pub topics, voice profiles and language interpreter.
 function dialogueTurns(){
- const js=source('conversation.js');
- const turns=js.slice(unique(js,'function topical(')).replace(/^export /gm,'');
- const bundle=`const {prepareTurn:xc,validConversation:Lp,lastReply:Dp}=(()=>{
-  const PEOPLE=ke,PITCH=po,voices=T0,interpret=A0,validLine=Tp,statusTopics=Cp,
-   portfolioLines=Ip,invitesToBrowse=I0,named=go,activeBuyer=Er,brief=Ap,recall=Pa,
-   attitude=iy,beginConversation=Cr,needsRepair=bc,canContinue=ry,suggestionsFor=Rp,
-   sceneNotes=ay,offerWords=ly,terminal=hy;
+ const perceptions=esbuild.buildSync({
+  entryPoints:[path.join(__dirname,'../World/quarry/awareness.js')],bundle:true,
+  format:'iife',globalName:'awareness',target:'es2021',write:false,minify:true
+ }).outputFiles[0].text;
+ const turns=replace(source('conversation.js').replace(/^import .*;$/gm,'').replace(/^export /gm,''),
+  'const pubLines={};','const pubLines=M0;');
+ const bundle=`const {prepareTurn:xc,validConversation:Lp,lastReply:Dp,beginConversation:Cr,
+  suggestions:kp,invitesToBrowse:I0}=(()=>{
+  const PEOPLE=ke,PITCH=po,voices=T0,interpret=A0,validLine=Tp;
   ${turns}
-  return {prepareTurn,validConversation,lastReply}
+  return {prepareTurn,validConversation,lastReply,beginConversation,suggestions,invitesToBrowse}
  })();`;
- return esbuild.transformSync(bundle,{minify:true,target:'es2021'}).code
+ return perceptions+esbuild.transformSync(bundle,{minify:true,target:'es2021'}).code
+}
+
+// Capture the same line the HUD presents, before the nearest-table filter.
+// Check a beat only once. Walking into range halfway through cannot create a witness.
+function pubSpeech(html){
+ const line='c?B_[Math.floor(r.elapsed/50.4)%2*4+p]:r.lines[f<6?p:p+4]';
+ const marker='let g=Math.hypot(t.x-(u.x+d.x)/2,t.z-(u.z+d.z)/2);';
+ html=replace(html,'line:'+line,'line:beat.line');
+ return replace(html,marker,`const beat={id:y.id,with:y===h?l.id:h.id,line:${line},key:h.id+":"+l.id+":"+Math.floor(r.elapsed/4.2)};
+  if(r.lastKey!==beat.key){r.lastKey=beat.key;awareness.listen(e,beat)}
+  ${marker}`)
 }
 function dialoguePanel(book){
  const talk=section(book,' talk(id,',' completedTurn(out){');
@@ -163,7 +175,12 @@ function reconcile(bytes){
  const cat=source('lines.js').match(/line\('cat','You have a cat\?','([^']+)'/);
  assert(cat,'Missing Ethan pet reply');
  html=replace(html,section(html,'"Theordore. Five years together','"His cat Theordore naps'),JSON.stringify(cat[1])+',');
- html=replace(html,section(html,'function uy(','var Np="harborlight.dialogue.live"'),dialogueTurns());
+ html=replace(html,section(html,'var Cp=new Set(["social","repeat"','var Np="harborlight.dialogue.live"'),dialogueTurns());
+ html=pubSpeech(html);
+ html=replace(html,'completedTurn(e){if(!e)return null;', 'completedTurn(e){if(!e)return null;if(e.clarification)return this.talk(e.id,e.clarification);');
+ html=replace(html,`'<section class="work-slide">'`,`'<section class="work-slide" data-work="'+Je(f)+'">'`);
+ html=replace(html,'kt(p.description)',`(awareness.caption(p)?'<p class="artist-comment">“'+Je(awareness.caption(p))+'”</p>':kt(p.description))`);
+ html=replace(html,'"portfolio",d),start:h}', '"portfolio",d),start:h,artist:e}');
  const book=source('book.js');
  html=replace(html,section(html,'talk(e,t="",n=!1){','completedTurn(e){'),dialoguePanel(book));
  html=replace(html,section(html,'case"approached":','case"chat":return i.talk(s);'),'case"approached":');

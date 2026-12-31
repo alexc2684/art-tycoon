@@ -1,11 +1,13 @@
 // A visit remembers its progress. The only durable dialogue data are the
 // game's own subjects and verified NPC lines. Never persist an input buffer.
+import * as awareness from './awareness.js';
 import {PEOPLE} from './content.js';
 import {PITCH} from './rules.js';
 import voices from './voices.json' with {type:'json'};
 import {interpret} from './intent.js';
 import {validLine} from './line-check.mjs';
 
+const pubLines={};
 const statusTopics=new Set(['social','repeat','exit','pressure','followup','repair','pitch','portfolio']);
 const artTopics=new Set(['practice','goal','portfolio','names','water','proof','proofing','guide','labels','blank','number','paper','color','time','table','coast','privacy','price','wash','street','night']);
 const practiceQuestions={ruby:'How do you get those white lines in your prints?',kit:'Why take photographs before sunrise?'};
@@ -68,7 +70,7 @@ function attitude(p){
 function opener(g,id,greeting,memory){
  const p=g.s.people[id];
  if(p.deal||g.held(id))return greeting;
- if(id==='bob'&&activeBuyer(g.s,id)&&!p.buys.length&&!p.talked.need&&g.s.art.boat.status==='displayed'&&g.canOffer('boat',id))return 'How much for the one with the red sail?';
+ if(id==='bob'&&activeBuyer(g.s,id)&&(!awareness.enabled()||g.s.wall[g.s.visit.slot]==='boat')&&!p.buys.length&&!p.talked.need&&g.s.art.boat.status==='displayed'&&g.canOffer('boat',id))return 'How much for the one with the red sail?';
  if(memory?.type==='promise'&&memory.work)return 'How are things coming along with '+g.works[memory.work].title+'?';
  if(memory?.type==='referral')return memory.detail+' I wanted to see for myself.';
  if(memory?.type==='show'){
@@ -80,16 +82,17 @@ function opener(g,id,greeting,memory){
   return 'We talked about showing '+g.works[memory.work].title+'. I kept waiting to see it on the wall.'
  }
  if(memory?.type==='warning')return 'That last promise fell through. I’d like to hear what you have in mind.';
- return greeting
+ return g.place(id)==='tavern'&&[PEOPLE[id].hello,PEOPLE[id].returning].includes(greeting)?pubLines[id]?.[0]||greeting:greeting
 }
 export function beginConversation(g,id,approach=false){
  const s=g.s,p=s.people[id],previous=p.conversation,occasion=guest(s,id);
- if(previous&&previous.day===s.day&&previous.visits===p.visits&&occasion<=previous.event)return previous;
- const memory=recall(g,id);
+ const atPub=g.place(id)==='tavern',memory=recall(g,id);
+ if(previous&&(!atPub||previous.atPub)&&previous.day===s.day&&previous.visits===p.visits&&occasion<=previous.event)
+  return awareness.opening(g,id,previous,PEOPLE,memory);
  const greeting=g.greet(id);
- p.conversation={day:s.day,visits:p.visits,event:s.sequence,turns:0,done:false,
+ p.conversation={atPub,day:s.day,visits:p.visits,event:s.sequence,turns:0,done:false,
   last:opener(g,id,greeting,memory),history:[],source:'opening'};
- return p.conversation
+ return awareness.opening(g,id,p.conversation,PEOPLE,memory)
 }
 function needsRepair(g,id){return ['missed','warning'].includes(recall(g,id)?.type)||g.s.people[id].career?.warning}
 function canContinue(g,id,topic){
@@ -101,17 +104,20 @@ const idle=[
  ['social','How’s your day going?'],['repeat','We can leave that for another day.'],['exit','I’ll let you get back to it.']
 ];
 function suggestionsFor(g,id,c){
+ return awareness.choices(g,id,c,PEOPLE,baseSuggestions(g,id,c))
+}
+function baseSuggestions(g,id,c){
  const p=g.s.people[id];
  if(c.done)return [];
  const nodes=g.nodes(id);
- const weight=n=>Number(n.requires?.day>1)*3+Number(!!n.requires?.sale)*2+Number(!!n.requires?.node&&n.id!=='budget')+Number(['need','practice','goal','taste','mitten'].includes(n.id))*2;
+ const weight=n=>Number(n.id==='harp')*10+Number(n.requires?.day>1)*3+Number(!!n.requires?.sale)*2+Number(!!n.requires?.node&&n.id!=='budget')+Number(['need','practice','goal','taste','mitten'].includes(n.id))*2;
  nodes.sort((a,b)=>weight(b)-weight(a));
  const out=nodes.map(n=>({key:n.id,text:n.id==='practice'&&practiceQuestions[id]||n.ask,route:'ask:'+id+':'+n.id}));
  const mem=recall(g,id),used=key=>c.history.some(h=>h.topic===key);
  const special=(key,text)=>({key,text,route:'say:'+id+':'+key});
  if(p.career&&!p.career.studio&&!p.career.portfolioOffered&&!c.history.some(h=>artTopics.has(h.topic))&&
     !out.slice(0,3).some(o=>artTopics.has(o.key)))out.unshift(special('portfolio','Can you tell me about your work?'));
- if(id==='bob'&&!c.turns&&!p.talked.need&&activeBuyer(g.s,id)&&g.canOffer('boat',id)&&g.s.art.boat.status==='displayed'){
+ if(id==='bob'&&!c.turns&&!p.talked.need&&activeBuyer(g.s,id)&&(!awareness.enabled()||g.s.wall[g.s.visit.slot]==='boat')&&g.canOffer('boat',id)&&g.s.art.boat.status==='displayed'){
   return [{key:'need',text:'Who’s it for?',route:'ask:bob:need'},special('followup','Want a closer look at the print?'),special('exit','Take your time. I’ll be over here.')]
  }
  if(needsRepair(g,id)&&!used('repair'))out.unshift(special('repair','I let you down. What needs to change?'));
@@ -168,7 +174,7 @@ function topical(g,id,topic,selected,voice){
  if(topic==='portfolio')return portfolioLines[id];
  if(topic==='repair'&&needsRepair(g,id))return 'Give me something I can see. A place on the wall, or time to talk properly about the work.';
  if(topic==='followup'){
-  if(id==='bob'&&!p.talked.need&&activeBuyer(g.s,id)&&g.canOffer('boat',id))return 'Aye. I can see the cut marks in that wake from here.';
+  if(id==='bob'&&!p.talked.need&&activeBuyer(g.s,id)&&g.s.wall[g.s.visit.slot]==='boat'&&g.canOffer('boat',id))return 'Aye. I can see the cut marks in that wake from here.';
   if(p.deal?.kind==='counter')return 'That’s as far as I can go. You’ve got my offer.';
   if(m?.type==='show')return 'Having the work out there matters to me. Thanks for telling me.';
   return 'Show me what you had in mind.'
@@ -223,10 +229,12 @@ export function prepareTurn(g,route,typed=''){
  const baseline=g.snapshot(),original=g.s;
  const draft=new g.constructor(1).restore(baseline);
  draft.notice=g.notice;
+ awareness.inherit(g,draft);
  const c=beginConversation(draft,id),p=draft.s.people[id],v=voices[id],s=draft.s;
  const choices=suggestionsFor(draft,id,c);
+ const scene=awareness.scene(g,id,PEOPLE,act==='pitch'?key:'');
  if(c.done&&act!=='pitch')return null;
- let message=brief(typed,300),subject,topic,intent,reply,clue='',work='',offer=null,skip=false,revisit=false;
+ let message=brief(typed,300),subject,topic,intent,reply,clue='',work='',offer=null,skip=false,revisit=false,grounded=null;
  const memory=recall(draft,id),mood=attitude(p);
  if(act==='pitch'){
   if(!activeBuyer(s,id)||!Object.hasOwn(s.art,key)||!draft.canOffer(key,id))return null;
@@ -250,7 +258,10 @@ export function prepareTurn(g,route,typed=''){
    if(result==='@unsafe'){skip=true;result='@social'}
    if(result==='@social'&&needsRepair(draft,id)&&/\b(?:sorry|apologize|apologise|let you down)\b/i.test(message))result='@repair';
    const matching=choices.find(o=>o.text.toLowerCase()===message.toLowerCase());
-   topic=matching?.key||result.replace(/^@/,'');
+   const exact=PEOPLE[id].dialogue.some(n=>n.ask.toLowerCase()===message.toLowerCase());
+   if(!skip&&!exact&&(!matching||matching.key==='scene')&&!['@exit','@pressure','@repair'].includes(result))
+    grounded=awareness.answer(scene,message,PEOPLE,matching?.key==='scene');
+   topic=grounded?.topic||matching?.key||result.replace(/^@/,'');
    if(topic==='repeat'&&!matching){
     const all=PEOPLE[id].dialogue;
     const known=interpret(id,message,all.filter(n=>p.talked[n.id]),all);
@@ -260,9 +271,18 @@ export function prepareTurn(g,route,typed=''){
   }else{
    const choice=choices.find(o=>o.route===route);
    if(!choice)return null;
-   topic=choice.key;
-   subject=choice.text
+   subject=choice.text;
+   if(choice.key==='scene')grounded=awareness.answer(scene,subject,PEOPLE,true);
+   topic=grounded?.topic||choice.key
   }
+  if(grounded?.clarify){
+   let used=false;
+   return {id,packet:null,commit(){
+    if(used||original!==g.s||g.snapshot()!==baseline)return null;
+    used=true;return {id,clarification:grounded.reply}
+   }}
+  }
+  if(grounded){reply=grounded.reply;skip=true}
   const node=named(id,topic);
   if(node){
    // Reuse the already revealed answer and its normal validation. Only
@@ -290,10 +310,11 @@ export function prepareTurn(g,route,typed=''){
  // A spoken counter and a price-range answer stay in the game. Do not
  // forward their numbers when the player asks a subsequent question.
  const history=c.history.map(h=>({owner:h.owner,reply:h.topic==='budget'?'Discussed a price range.':/[$0-9]/.test(h.reply)?'Discussed terms.':h.reply}));
- const visible=work||(activeBuyer(s,id)?id==='bob'&&s.art.boat.status==='displayed'&&!p.buys.length?'boat':s.wall[s.visit.slot]:'');
+ const visible=scene?scene.work?.id:work||(activeBuyer(s,id)?id==='bob'&&s.art.boat.status==='displayed'&&!p.buys.length?'boat':s.wall[s.visit.slot]:'');
  const art=visible&&draft.works[visible];
  const packet={id,scene:draft.place(id)||s.location||'street',day:s.day,turn,final,topic,intent,
   message:message||subject,work:art?[art.title,art.medium,art.size].join(' · '):'',mood,memory:brief(memory?.detail,260),history,fallback:reply,clue};
+ if(scene)packet.context=scene.context;
  const spoken={owner:safeRoute(id,topic),topic,work,reply};
  c.turns=turn;c.done=final;c.source='written';c.last=reply;c.event=draft.s.sequence;
  c.history.push(spoken);
@@ -306,9 +327,9 @@ export function prepareTurn(g,route,typed=''){
    skip=true
   }
  }
- return pending(g,draft,original,baseline,id,c,skip?null:packet,offer,spoken)
+ return pending(g,draft,original,baseline,id,c,skip?null:packet,offer,spoken,scene)
 }
-function pending(game,draft,original,baseline,id,c,packet,offer,spoken){
+function pending(game,draft,original,baseline,id,c,packet,offer,spoken,scene){
  let applied=false,reserved=false;
  return {id,packet,offer,turn:c.turns,reserveLive(){
   if(!packet||applied||reserved||game.s!==original||game.snapshot()!==baseline)return false;
@@ -321,6 +342,10 @@ function pending(game,draft,original,baseline,id,c,packet,offer,spoken){
   return true
  },commit(result){
   if(applied||original!==game.s||game.snapshot()!==baseline)return null;
+  if(scene&&packet){
+   const now=awareness.scene(game,id,PEOPLE,spoken?.work);
+   if(!now||now.place!==scene.place||now.work?.id!==scene.work?.id)return null
+  }
   applied=true;
   if(spoken&&packet&&result){
    if(result.fallback===false&&validLine(result.line,packet)){
@@ -329,6 +354,7 @@ function pending(game,draft,original,baseline,id,c,packet,offer,spoken){
    }else c.source='fallback'
   }
   game.s=draft.s;game.notice=draft.notice;
+  if(offer)awareness.pitched(game,id,offer.work);
   return {id,offer,conversation:c,spoken:!!spoken}
  }}
 }

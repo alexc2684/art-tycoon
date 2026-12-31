@@ -10,12 +10,14 @@ const path = require('node:path');
 const {createHandler} = require('../api/dialogue.js');
 const {createService,validate} = require('../server/dialogue-service.cjs');
 const {quota} = require('../server/quota.cjs');
+const lineCheck=import('../World/quarry/line-check.mjs');
 const voices = require('../World/quarry/voices.json');
 const env = {OPENAI_API_KEY:'mock-key-only',OPENAI_MODEL:'qa-model'};
 const session = '34567ddf-afcc-478b-8712-777225e6c602';
 const packet = {id:'bob', scene:'gallery', day:2, turn:2, final:true, topic:'social', intent:'social',
   message:'Take your time.', work:'The Red Sail', mood:'relaxed', memory:'We met before.',
   history:[{owner:'Good morning.',reply:'Morning.'}], fallback:'That suits me.', clue:'', session};
+const witnessed={time:'Late afternoon',activity:'The room is quiet',nearby:['Inés'],objects:['brass lamp'],detail:'A blue boat sits beneath a pale sky in the framed print',heard:['Inés: I like this quiet light'],reaction:'I like the small blue boat'};
 const reserve = async()=>null;
 const calls = [];
 const usage = {input_tokens:250,output_tokens:18,total_tokens:268};
@@ -119,11 +121,16 @@ async function exerciseLocal(){
 }
 
 async function run(){
+  const {lineIssue}=await lineCheck;
   const handler = createHandler(service(()=>response()),{local:true});
   for (const invalid of [{id:'you'},{id:'__proto__'},{turn:4},{day:0},{message:''},{message:'a'.repeat(301)},
     {final:false,turn:3},{memory:'x'.repeat(261)},{topic:'unknown\nhello'},{intent:'purchase'},
     {session:'bad'},{history:Array(3).fill(packet.history[0])},{history:[{...packet.history[0],trust:99}]},
-    {model:'other'},{amount:2300},{deadlineMs:10000},{save:{}},{action:'sale'},{clue:null}]) {
+    {model:'other'},{amount:2300},{deadlineMs:10000},{save:{}},{action:'sale'},{clue:null},
+    {context:{}},{context:{...witnessed,extra:'bad'}},{context:{...witnessed,time:'x'.repeat(25)}},
+    {context:{...witnessed,nearby:Array(14).fill('Inés')}},{context:{...witnessed,nearby:['Unknown']}},
+    {context:{...witnessed,objects:Array(17).fill('chair')}},{context:{...witnessed,detail:'x'.repeat(201)}},
+    {context:{...witnessed,heard:['Unknown: hi']}},{context:{...witnessed,reaction:'x'.repeat(251)}}]) {
     assert.throws(()=>validate({...packet,...invalid}),/Invalid dialogue/);
     assert.equal((await http(handler,{...packet,...invalid})).status,400);
   }
@@ -143,9 +150,24 @@ async function run(){
   assert.equal(r.payload.model,'qa-model-pinned');
   assert.deepEqual(r.payload.usage,usage);
   assert(Number.isInteger(r.payload.latencyMs));
+  const witnessedPacket={...packet,context:witnessed};
+  assert.equal(validate(witnessedPacket).context,witnessed);
+  assert.equal(lineIssue('I can see Inés beside the brass lamp.',witnessedPacket),'');
+  assert.equal(lineIssue('Inés likes the brass lamp.',witnessedPacket),'attribution');
+  assert.equal(lineIssue('I can see the vase on the table.',{...witnessedPacket,
+    context:{...witnessed,objects:['table'],heard:['Inés: Pick a low vase.']}}),'unseen_object');
+  assert.equal(lineIssue('I hear a floorboard creak.',witnessedPacket),'ambient_event');
+  assert.equal(lineIssue('I saw a green sculpture.',witnessedPacket),'unsupported_object');
+  assert.equal(lineIssue('I met Morgan yesterday.',witnessedPacket),'unknown_name');
+  const backedService=service(()=>response({line:'I can see Inés beside the brass lamp.'}));
+  assert.equal((await backedService(witnessedPacket)).fallback,false,'backed witnessed details pass shared guard');
+  const fabricatedService=service(()=>response({line:'I saw a green sculpture.'}));
+  const rejected=await fabricatedService(witnessedPacket);
+  assert.equal(rejected.fallback,true);
+  assert.equal(rejected.issue,'unsupported_object');
   assert.equal(Object.keys(voices).length,12);
   for (const [id,voice] of Object.entries(voices)) {
-    const result=await http(handler,{...packet,id,fallback:voice.closing},{...local,host:'staging.invalid',origin:'https://staging.invalid'});
+    const result=await http(handler,{...packet,id,fallback:voice.closing,context:witnessed},{...local,host:'staging.invalid',origin:'https://staging.invalid'});
     assert.equal(result.status,200);
     assert.equal(result.payload.fallback,false,id);
     const {url,prompt} = calls.at(-1);
@@ -158,6 +180,7 @@ async function run(){
     const [system,user]=prompt.input;
     for (const word of [voice.name,voice.voice,voice.boundary,voice.example,'Final turn.'])assert(system.content.includes(word));
     const data=JSON.parse(user.content);
+    assert.deepEqual(data.witnessed_context,witnessed);
     assert.equal(data.written_beat,'','Generic closer was supplied as a fact');
     assert.equal(data.latest_owner_line,packet.message);
     assert.equal(data.shared_memory,packet.memory);

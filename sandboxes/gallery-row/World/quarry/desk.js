@@ -1,3 +1,4 @@
+import * as awareness from './awareness.js';
 import {optedIn,setPreference,supportsLive,pendingLine,requestLine} from './conversation-ui.js';
 import {beginConversation,prepareTurn} from './conversation.js';
 import {Career} from './career.js';
@@ -43,7 +44,7 @@ export function bindWorldActions(game,afterAction){
 }
 // Native horizontal scrolling handles swipes and trackpads. The buttons,
 // keyboard and mouse wheel step through the same snap points.
-function bindPortfolio(folio,start){
+function bindPortfolio(folio,start,select){
  const track=folio.querySelector('.works-track'),slides=[...track.children];
  const count=folio.querySelector('.work-count'),controls=folio.querySelectorAll('[data-step]');
  const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -51,7 +52,7 @@ function bindPortfolio(folio,start){
  function sync(){
   const next=Math.max(0,Math.min(slides.length-1,Math.round(track.scrollLeft/track.clientWidth)));
   if(index===next)return;
-  index=next;
+  index=next;select?.(slides[index].dataset.work);
   count.textContent=(index+1)+' of '+slides.length;
   slides.forEach((slide,i)=>{slide.inert=i!==index});
   for(const button of controls)button.disabled=index+Number(button.dataset.step)<0||index+Number(button.dataset.step)>=slides.length;
@@ -85,7 +86,7 @@ export function mount(game,makeCampaign=campaign){
    display(next,'cloud')
   },
   play(raw,fresh){
-   town.cancel();sim.restore(raw);clock=0;paused=false;game.load(sim.s.location);
+   town.cancel();sim.restore(raw);awareness.bind(sim,town);clock=0;paused=false;game.load(sim.s.location);
    lastTime=lastHint='';dismiss();flash(fresh?'Welcome to Harborlight.':'Welcome back to Harborlight.')
   },
   notify(issue,detail){
@@ -100,6 +101,7 @@ export function mount(game,makeCampaign=campaign){
  let cancelLine=null;
  const abortReply=()=>{if(cancelLine)cancelLine();cancelLine=null};
  const town=new Town(game);
+ awareness.bind(sim,town);
  // A new route, approach or panel supersedes older input, whether it came
  // from a world action, an on-screen control or a career shortcut.
  game.beforeAction=()=>{game.cancelPointers?.();town.cancel()};
@@ -122,6 +124,7 @@ export function mount(game,makeCampaign=campaign){
   abortReply();
   if(folio.open)folio.close();
   document.body.classList.remove('inbook');
+  awareness.leave(sim);
   folio.innerHTML='';town.setSpeaking(null);route='';page=null;
   $('world').focus({preventScroll:true});
   game.keys.clear();game.stick=null;
@@ -151,12 +154,16 @@ export function mount(game,makeCampaign=campaign){
   for(const img of folio.querySelectorAll('[data-art]'))img.src=window.artPack[img.dataset.art];
   document.body.classList.add('inbook');
   if(!folio.open)folio.showModal();
-  if(page.style==='portfolio')page.move=bindPortfolio(folio,page.start);
+  if(page.style==='portfolio'){
+   const current=page;
+   page.move=bindPortfolio(folio,page.start,k=>{if(page===current)awareness.select(sim,current.artist,k)})
+  }
   (folio.querySelector('#cloudEmail,#cloudCode,#cloudBeta,#voiceMode:enabled')||folio.querySelector('.quit')||folio.querySelector('button:not(:disabled)')||folio).focus({preventScroll:true});
  }
  function walk(target){
   game.beforeAction();
   if(folio.open)dismiss();
+  if(target?.type==='talk')awareness.approach(sim,target.id);
   if(!target||!town.approach(target,interact))flash('They’ve moved. Choose Here to find them again.');
  }
  function interact(t){
@@ -368,6 +375,7 @@ export function mount(game,makeCampaign=campaign){
     if(sim.notice){flash(sim.notice);sim.notice=''}
    }
    if(dirty)refresh();
+   awareness.track(sim);
    town.update(folio.open&&!page?.speaker?0:dt,view);
    hud();
   }
