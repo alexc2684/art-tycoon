@@ -138,6 +138,7 @@ export class Career extends Network {
 export function validate(s,works=WORKS){
  const require=(ok,msg)=>{if(!ok)throw Error('Cannot restore this gallery · '+msg)};
  require(s.version===1&&Number.isInteger(s.day)&&s.day>0&&Number.isInteger(s.minute)&&s.minute>=0&&s.minute<=1440,'calendar');
+ require(Number.isSafeInteger(s.unread)&&s.unread>=0,'unread letters');
  require(s.rules?.hours?.length===2&&s.rules.threshold&&s.rules.weights&&Number.isFinite(s.rules.minutesPerSecond)&&s.speed>0,'settings');
  require(!s.location||['gallery','cafe','insurance'].includes(s.location),'place');
  require(!s.visit||COLLECTORS.includes(s.visit.id)&&s.open&&[0,1,2,null].includes(s.visit.slot),'visitor');

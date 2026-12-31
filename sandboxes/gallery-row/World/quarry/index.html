@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="connect-src 'self' data: blob: @@CLOUD@@; script-src-attr 'none'; object-src 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#16332e">
 <title>Art Tycoon · Alder Cove</title>
@@ -62,7 +63,7 @@ article button{width:100%;margin-top:16px}
 /*CAREER*/
 </style>
 </head>
-<body>
+<body data-cloud="required">
 <canvas id="world" tabindex="0" aria-label="Walk Gallery Row. Use WASD and drag to look around. H shows controls."></canvas>
 <header id="header">
  <div id="title"><span class="mark"></span><div><b id="area">Quarry Steps</b><h1 id="name">Gallery Row</h1></div></div>
@@ -84,7 +85,6 @@ article button{width:100%;margin-top:16px}
 <div id="actions" hidden></div>
 <div id="nudge" role="status" hidden></div>
 <dialog id="folio" aria-label="Harborlight Gallery"></dialog>
-<input hidden id="restore" type="file" accept=".json,application/json">
 <section id="shade" hidden>
 <article><b>Quarry Steps</b><h2>Gallery Row</h2>
 <p>Visit Harborlight Gallery, Quarry Coffee and Cove Insurance, or climb Quarry Steps for a view of the harbor.</p>

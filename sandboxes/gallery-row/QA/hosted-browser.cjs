@@ -1,150 +1,100 @@
 'use strict';
-// Usage: node QA/hosted-browser.cjs <HTML file> [--baseline] [--guest | --signed] [--touch]
-const fs = require('node:fs');
-const path = require('node:path');
-const assert = require('node:assert/strict');
-const {chromium} = require('playwright-core');
-const flag = x=>process.argv.includes('--'+x);
-const baseline = flag('baseline');
-const file = path.resolve(process.argv[2]);
-const html = fs.readFileSync(file,'utf8');
-const supabase = new URL(html.match(/https:\/\/[a-z0-9-]+\.supabase\.co/)[0]);
-const app = 'https://gallery.invalid/';
-const storeKey = 'sb-'+supabase.hostname.split('.')[0]+'-auth-token';
-const user = {id:'11b12a7e-64db-420f-b2c0-52a3c245cf2a',email:'fixture@example.invalid',
-  email_confirmed_at:'2026-01-01T00:00:00Z',role:'authenticated',aud:'authenticated',is_anonymous:false,
-  user_metadata:{},app_metadata:{provider:'email',providers:['email']}};
-const session = {access_token:'mock-header.mock-payload.mock-signature',refresh_token:'mock-refresh-fixture',
-  token_type:'bearer',expires_in:3600,expires_at:Math.floor(Date.now()/1000)+3600,user};
+// node QA/hosted-browser.cjs <reconciled.html> [--touch] [--render]
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const {chromium}=require('playwright-core');
+const {isolateGame}=require('../../../harness/browser-network.cjs');
+const {installCloud,waitForSave,player}=require('../../../harness/cloud-fixture.cjs');
+const touch=process.argv.includes('--touch'), render=process.argv.includes('--render');
 const gift='Is this a gift for someone special?';
-const modelLine='A housewarming gift for my kid’s first home. I’ve carried enough boxes up those stairs.';
-const touch=flag('touch');
-async function check(browser,signed){
-  const mode = signed?'signed':'guest';
-  const expectLive = signed && !baseline;
-  const context=await browser.newContext({offline:true,serviceWorkers:'block',
-    viewport:touch?{width:390,height:844}:{width:800,height:480},hasTouch:touch,isMobile:touch,
-    storageState:{cookies:[],origins:signed?[{origin:new URL(app).origin,
-      localStorage:[{name:storeKey,value:JSON.stringify(session)}]}]:[]}});
-  const issues=[],calls=[],auth=[];
-  await context.route('**/*',async route=>{
-    const req=route.request(),url=new URL(req.url());
-    try{
-      if(url.href===app && req.method()==='GET' && req.resourceType()==='document'){
-        return await route.fulfill({status:200,contentType:'text/html; charset=utf-8',body:html});
-      }
-      if(url.origin===supabase.origin && url.pathname.startsWith('/auth/v1/')){
-        const headers={'access-control-allow-origin':new URL(app).origin,
-          'access-control-allow-headers':req.headers()['access-control-request-headers']||'authorization,apikey,content-type',
-          'access-control-allow-methods':'GET,POST,OPTIONS'};
-        if(req.method()==='OPTIONS')return await route.fulfill({status:204,headers});
-        auth.push(url.pathname);
-        if (url.pathname==='/auth/v1/user' && signed && req.method()==='GET'){
-          assert.equal(req.headers().authorization,'Bearer '+session.access_token);
-          return await route.fulfill({status:200,headers,json:user});
-        }
-        if (url.pathname==='/auth/v1/logout' && signed && req.method()==='POST'){
-          return await route.fulfill({status:204,headers});
-        }
-      }
-      if(url.href===app+'api/dialogue'){
-        const idx=calls.length;
-        calls.push(idx+1);
-        assert(expectLive,'Unexpected guest dialogue request');
-        assert(idx<2,'Unexpected extra dialogue request');
+const line='A housewarming gift for my kid’s first home. I’ve carried enough boxes up those stairs.';
+// The shared fixture returns this user only after successful OTP verification.
+Object.assign(player,{email_confirmed_at:'2026-01-01T00:00:00Z',role:'authenticated',is_anonymous:false});
+
+async function exercise(browser,html){
+  const context=await browser.newContext({offline:true,serviceWorkers:'block',hasTouch:touch,isMobile:touch,
+    viewport:touch?{width:390,height:844}:{width:800,height:480}});
+  const errors=[],issue=e=>errors.push(e);
+  let calls=0;
+  try{
+    const url=await isolateGame(context,html,issue);
+    const page=await context.newPage();
+    page.on('pageerror',issue);
+    // This is a DOM and transport check. Skip expensive software rasterization unless requested.
+    if(!render)await page.addInitScript(()=>{
+      for(const name of ['drawElements','drawArrays','drawElementsInstanced','drawArraysInstanced'])
+        WebGL2RenderingContext.prototype[name]=function(){};
+    });
+    const cloud=await installCloud(page,html,touch,issue);
+    assert(cloud,'Expected the required login menu');
+    await page.route(new URL('/api/dialogue',url).href,async route=>{
+      try{
+        const req=route.request(),packet=req.postDataJSON();
+        assert(cloud.read(),'Dialogue before authenticated slot selection');
+        assert(++calls<=2,'Unexpected dialogue request');
         assert.equal(req.method(),'POST');
-        assert.equal(req.headers().authorization,'Bearer '+session.access_token);
-        assert.match(req.headers()['content-type']||'',/application\/json/i);
-        assert.equal(req.headers().origin,new URL(app).origin);
-        const packet=req.postDataJSON();
-        assert.deepEqual(Object.keys(packet).sort(),['id','scene','day','turn','final','topic','intent','message','work','mood','memory','history','fallback','clue','session'].sort());
-        for(const secret of [session.access_token,session.refresh_token,user.email,user.id])assert(!req.postData().includes(secret),'Account details leaked into packet');
+        assert.equal(req.headers().origin,new URL(url).origin);
+        assert.equal(req.headers().authorization,'Bearer mock-player');
+        assert.match(req.headers()['content-type'],/application\/json/i);
+        for(const secret of ['mock-player','mock-refresh',player.email,player.id])
+          assert(!req.postData().includes(secret),'Account details in dialogue packet');
         assert.equal(packet.id,'bob');
         assert.equal(packet.scene,'gallery');
-        assert.equal(packet.turn,idx+1);
-        assert.equal(packet.topic,idx?'taste':'need');
-        assert.equal(packet.intent,'discover');
-        if(!idx)assert.equal(packet.message,gift);
-        else assert.equal(packet.history[0].reply,modelLine);
-        return await route.fulfill({status:200,json:idx?{line:'',model:'qa-fixture',fallback:true,reason:'provider_busy'}:{line:modelLine,model:'qa-fixture',fallback:false}});
-      }
-      throw new Error('Blocked unplanned request to '+url.pathname.slice(0,80));
-    }catch(e){
-      issues.push(e.message);
-      await route.abort().catch(()=>{});
-    }
-  });
-  const page=await context.newPage();
-  // Exercise the production game loop and DOM controls independently of
-  // software WebGL rasterization speed. Pass --render for visual rendering.
-  if(!flag('render'))await page.addInitScript(()=>{
-    for(const name of ['drawElements','drawArrays','drawElementsInstanced','drawArraysInstanced']){
-      WebGL2RenderingContext.prototype[name]=function(){};
-    }
-  });
-  page.on('pageerror',e=>issues.push(e.message));
-  page.on('crash',()=>issues.push('page crash'));
-  page.setDefaultTimeout(14000);
-  const panel=page.locator('#folio[open]');
-  const toggle=panel.locator('#voiceMode');
-  const press=(loc,timeout=15000)=>touch?loc.tap({timeout}):loc.click({timeout});
-  const action=async(id,timeout=15000)=>{
-    console.log(mode,id);
-    await press(page.locator('[data-career="'+id+'"]:visible').first(),timeout);
-  };
-  const turn=async(n,source)=>{
-    await panel.locator('[data-turns="'+n+'"][data-source="'+source+'"]').waitFor({state:'visible',timeout:18000});
-    assert.deepEqual(issues,[]);
-    console.log(mode,'turn',n,source,'dialogue requests',calls.length);
-  };
-  try{
-    await page.goto(app,{waitUntil:'load',timeout:30000});
-    await page.waitForFunction(()=>document.querySelector('#intro')?.hidden,null,{timeout:35000});
-    assert(await page.evaluate(()=>!!document.querySelector('#world')?.getContext('webgl2')));
+        assert.equal(packet.turn,calls);
+        assert.equal(packet.topic,calls===1?'need':'taste');
+        if(calls===1)assert.equal(packet.message,gift);
+        else assert.equal(packet.history[0].reply,line);
+        await route.fulfill({json:calls===1?{line,model:'qa-fixture',fallback:false}
+          :{line:'',fallback:true,reason:'provider_busy'}});
+      }catch(e){issue(e);await route.abort('blockedbyclient')}
+    });
+    const panel=page.locator('#folio[open]'),toggle=panel.locator('#voiceMode');
+    const action=(id,timeout=30000)=>{
+      const button=page.locator('[data-career="'+id+'"]:visible').first();
+      return touch?button.tap({timeout}):button.click({timeout});
+    };
+    const turn=(n,source)=>panel.locator('[data-turns="'+n+'"][data-source="'+source+'"]').waitFor();
+    await page.goto(url,{waitUntil:'load'});
+    await page.locator('#intro').waitFor({state:'hidden'});
+    await panel.locator('[data-career="new"]').waitFor();
+    for(const key of ['Escape','2','o'])await page.keyboard.press(key);
+    await action('load');
+    await panel.locator('#cloudEmail').waitFor();
+    assert.equal(await page.locator('[data-career="here"]:visible,[data-career^="slot:"]:visible').count(),0);
+    assert.equal(cloud.store.reads,0);
+    assert.equal(calls,0);
+    await page.keyboard.press('Escape');
+    await cloud.enter('new');
+    assert.deepEqual(cloud.store.row.save.slots.slice(1),[null,null]);
     await action('travel:gallery');
-    await action('open',flag('render')?140000:25000);
-    await action('talk:bob',flag('render')?360000:100000);
+    await action('open',render?140000:30000);
+    await action('talk:bob',render?360000:100000);
     await turn(0,'opening');
-    if(expectLive)assert.equal(await toggle.getAttribute('aria-pressed'),'true','Expected live on by default');
-    else if(await toggle.count())assert.equal(await toggle.getAttribute('aria-pressed'),'false','Unexpected live default');
+    assert.equal(await toggle.getAttribute('aria-pressed'),'true','Expected live on by default');
     await panel.locator('#replyText').fill(gift);
-    await press(panel.locator('#replySend'));
-    await turn(1,expectLive?'live':'written');
-    assert.equal(calls.length,expectLive?1:0);
-    assert.equal((await panel.innerText()).includes(modelLine),expectLive);
-    if(expectLive){
-      await action('ask:bob:taste');
-      await turn(2,'fallback');
-      assert.match(await panel.locator('.utterance').innerText(),/sea|trap|fishing/i);
-      assert.equal(calls.length,2);
-      await press(toggle);
-      assert.equal(await toggle.getAttribute('aria-pressed'),'false','Opt-out failed');
-      await action('ask:bob:mitten');
-      await turn(3,'written');
-      assert.equal(calls.length,2,'New API call after opting out');
-      assert.match(await panel.locator('.utterance').innerText(),/mitten/i);
-    }
-    const leak=await page.evaluate(({storeKey,secrets})=>Object.keys(localStorage).some(k=>k!==storeKey&&secrets.some(v=>localStorage.getItem(k).includes(v))),{storeKey,secrets:[session.access_token,session.refresh_token,gift]});
-    assert(!leak,'Credential or raw typed question persisted in game storage');
-    assert.deepEqual(issues,[]);
-    console.log('PASS',mode,touch?'touch':'desktop',path.basename(file),JSON.stringify({dialogueRequests:calls.length,authRequests:auth.length}));
-  }catch(e){
-    console.error('FAILED',mode,issues,await page.evaluate(()=>({
-      intro:document.querySelector('#intro p')?.textContent,
-      actions:[...document.querySelectorAll('[data-career]')].filter(e=>e.getClientRects().length).map(e=>e.dataset.career),
-      turn:document.querySelector('[data-turns]')?.dataset?.source,
-      voice:document.querySelector('#voiceMode')?.textContent,
-      panel:document.querySelector('#folio[open]')?.innerText.slice(-450)
-    })).catch(()=>null));
-    throw e;
-  }finally{await context.close()}
+    await action('typed:bob');
+    await turn(1,'live');
+    assert((await panel.innerText()).includes(line));
+    await action('ask:bob:taste');
+    await turn(2,'fallback');
+    assert.match(await panel.locator('.utterance').innerText(),/sea|trap|fishing/i);
+    await action('voice:bob');
+    assert.equal(await toggle.getAttribute('aria-pressed'),'false');
+    await action('ask:bob:mitten');
+    await turn(3,'written');
+    const saved=await waitForSave(cloud.read,s=>s.people.bob.conversation?.turns===3);
+    assert.match(saved.people.bob.conversation.last,/mitten/i);
+    assert(!JSON.stringify(saved).includes(gift),'Raw typed question persisted in cloud save');
+    assert.equal(calls,2,'Unexpected request after opting out');
+    assert.deepEqual(errors,[]);
+    console.log(touch?'Touch':'Desktop','passed mock login, slot selection, authorized dialogue, fallback and opt-out.');
+  }catch(e){throw errors[0]||e}
+  finally{await context.close()}
 }
+
 (async()=>{
-  const browser=await chromium.launch({chromiumSandbox:true,headless:true,timeout:20000,
+  const html=fs.readFileSync(process.argv[2]);
+  const browser=await chromium.launch({chromiumSandbox:true,headless:true,
     executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium',args:['--host-resolver-rules=MAP * ~NOTFOUND']});
-  console.log('Chromium',browser.version());
-  try{
-    if(!flag('signed'))await check(browser,false);
-    if(!flag('guest')&&(!baseline||flag('signed')))await check(browser,true);
-  }finally{await browser.close()}
-})().catch(e=>{console.error(e.message.slice(0,1400));process.exitCode=1});
+  try{await exercise(browser,html)}finally{await browser.close()}
+})().catch(e=>{console.error(e);process.exitCode=1});

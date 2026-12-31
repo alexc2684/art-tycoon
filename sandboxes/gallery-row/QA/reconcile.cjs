@@ -1,0 +1,166 @@
+'use strict';
+// The deployed night edition contains game code and art newer than the checkout.
+// Rebuild just the menu and controller against that exact, verified release.
+// node sandboxes/gallery-row/QA/reconcile.cjs .quality/release/baseline.html .quality/release/reconciled.html
+const assert=require('node:assert/strict');
+const crypto=require('node:crypto');
+const fs=require('node:fs');
+const path=require('node:path');
+const vm=require('node:vm');
+const {gzipSync,gunzipSync}=require('node:zlib');
+const esbuild=require('esbuild');
+const {sdkGzip}=require('./quarry.cjs');
+const source=name=>fs.readFileSync(path.join(__dirname,'../World/quarry',name),'utf8');
+const hash=bytes=>crypto.createHash('sha256').update(bytes).digest('hex');
+const baseline='e9863b542fe12b99053b488899be9a6f9b5e28e3dba49c81cae69c88c4d17e5c';
+
+function unique(text,marker){
+ const i=text.indexOf(marker);
+ if(i<0||i!==text.lastIndexOf(marker))throw Error('Expected one release marker: '+marker.slice(0,50));
+ return i
+}
+function section(text,from,to){
+ const start=unique(text,from),end=unique(text,to);
+ assert(start<end,'Unexpected order of release markers');
+ return text.slice(start,end)
+}
+function replace(text,marker,value){
+ const i=unique(text,marker);
+ return text.slice(0,i)+value+text.slice(i+marker.length)
+}
+
+function controller(old){
+ // Scope the source modules inside mount. Import the deployed Career (including
+ // migrations), journal, conversations and town directly from the game closure.
+ const modules=source('cloud.js').replace(/^import .*;$/gm,'').replace(/^export /gm,'');
+ const desk=source('desk.js');
+ let mount=desk.slice(unique(desk,'export function mount(')).slice('export '.length);
+ mount=replace(mount,'view=sim.view();','game.setTime(sim.s.minute);view=sim.view();');
+ mount=replace(mount,"['clock','speed','wait']","['clock','speed','wait','evening']");
+ mount=replace(mount,"'3','4'].includes(k)","'3','4','5'].includes(k)");
+ // Retain the live HUD, including Sunset, Night, To pub and overheard lines.
+ // Only its three cached labels are mutable in the surrounding scope.
+ const hud=section(old,'function Ye(){','document.addEventListener("click"')
+  .replace('Open the clock to export a copy','Open the clock to retry');
+ mount=replace(mount,section(mount,'function hud(){',"document.addEventListener('click'"),`
+  function hud(){
+   const i=game,e=folio,t=actions,n=almanac,s=nudge,o=sim,C=town,ue=clockButton,
+    c=saveIssue,_=paused,w=message,A=fade;
+   let b=lastTime,m=lastHUD,v=lastHint;
+   ${hud}
+   Ye();lastTime=b;lastHUD=m;lastHint=v
+  }`);
+ const code=`function c2(input){
+  const Career=yo,Journal=Cc,Town=f0,btn=Ie,primary=Jt,panel=Gt,buttons=bn,esc=Je,
+   dollars=ot,time=is,$=Hn,seed=r2,bindPortfolio=X_,choosePage=$p,PEOPLE=ke,
+   firstName=De,keepsake=Ac,days=_0,
+   optedIn=Up,setPreference=Op,supportsLive=vc,pendingLine=Bp,requestLine=dy,beginConversation=Cr,prepareTurn=xc;
+  ${modules}
+  ${mount}
+  return mount(input)
+ }`;
+ const define={__AUTH_GZIP__:JSON.stringify(sdkGzip()),__GALLERY_URL__:'nightConfig.url',__GALLERY_KEY__:'nightConfig.key'};
+ return esbuild.transformSync(code,{define,minify:true,target:'es2021'}).code.replace(/<\/script/gi,'<\\/script')
+}
+
+// The live build is already larger than 7 MiB. Pack the game as a whole,
+// without touching any scene data, shader text or embedded media. A classic
+// script preserves the original scope and script semantics.
+function packGame(script,config){
+ const call=config.slice(2,-'</script>'.length);
+ assert(script.endsWith(call),'Unexpected game initializer');
+ const code=script.slice(0,-call.length);
+ const data=gzipSync(Buffer.from(code),{level:9}).toString('base64');
+ assert(gunzipSync(Buffer.from(data,'base64')).equals(Buffer.from(code)),'Game compression failed');
+ return `(async (nightConfig)=>{
+  try{
+   const bytes=Uint8Array.from(atob("${data}"),c=>c.charCodeAt(0));
+   const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"));
+   const source=await new Response(stream).arrayBuffer();
+   const url=URL.createObjectURL(new Blob([source,"("+JSON.stringify(nightConfig)+");"],{type:"text/javascript"}));
+   try{
+    await new Promise((resolve,reject)=>{
+     const script=document.createElement("script");
+     script.onload=resolve;script.onerror=reject;script.async=false;script.src=url;
+     document.head.appendChild(script)
+    })
+   }finally{URL.revokeObjectURL(url)}
+  }catch{
+   document.querySelector("#intro p").textContent="Could not open Alder Cove. Reload in a current WebGL 2 browser."
+  }
+ })${call}`
+}
+
+function reconcile(bytes){
+ assert(hash(bytes)===baseline,'Unknown production HTML. Reconcile the new release before proceeding.');
+ const original=bytes.toString('utf8');
+ // Preserve the wrapper's original public configuration. Never place the
+ // project URL or key in source, diagnostic messages or command-line flags.
+ const config=original.match(/\}\)\(\{"url":"(https:\/\/[a-z0-9-]+\.supabase\.co)","key":"sb_publishable_[\w-]+"\}\);<\/script>/);
+ assert(config,'Missing hosted configuration');
+ const template=source('index.html'),css=source('career.css');
+ const csp=template.match(/<meta http-equiv="Content-Security-Policy"[^>]+>/)[0];
+ const styles=section(css,'#folio p strong{','#folio .notes{')+css.slice(unique(css,'/* Title screen'));
+ let html=original.replace(/<meta http-equiv="Content-Security-Policy"[^>]+>/,()=>csp.replace('@@CLOUD@@',config[1]));
+ html=replace(html,section(html,'#folio .cloud-form{','</style>'),styles);
+ html=replace(html,'<body>','<body data-cloud="required">');
+ html=replace(html,'<input hidden id="restore" type="file" accept=".json,application/json">','');
+ html=replace(html,section(html,'var galleryCloud=(()=>','(()=>{function bp('),'');
+ const old=section(html,'function c2(i){','function h2(s){');
+ html=replace(html,old,controller(old));
+ // Only a signed-in campaign reaches the composer. Respect an explicit opt-out.
+ html=replace(html,'function vc(){return false}', 'function vc(){return location.protocol==="https:"}');
+ html=replace(html,'window.localStorage.getItem(Np)==="1"', 'window.localStorage.getItem(Np)!=="0"');
+ html=replace(html,'function Bp(i,e,t=dy,n=3e3)','function Bp(i,e,t=dy,n=6500)');
+ // The calendar's evening and wait actions remain in the night edition.
+ const book=source('book.js');
+ const controls=section(book,"label('Cloud saves')","receipt('Cash',dollars(s.cash))").trim().replace(/\+$/,'');
+ const tail=section(book,"buttons(btn('menu','Main menu'))",",'','narrow','Alder Cove · Calendar')");
+ const evening='Cn("The Copper Harp fills up at 6 pm.';
+ html=replace(html,evening,`((label,esc,status,buttons,primary,btn)=>${controls})(An,Je,e,bn,Jt,Ie)+${evening}`);
+ html=replace(html,section(html,'An("Save & load")',',"","narrow","Alder Cove \\xB7 Calendar")'),
+  `((buttons,btn)=>${tail})(bn,Ie)`);
+ html=replace(html,section(html,'case"new":return Gt("Start a new gallery?"','}return h("That action is no longer available.'),'');
+ html=replace(html,section(html,'function qp(i,e,t=xp){','var ln="#283b34"'),'');
+ html=replace(html,',xp="harborlight.alder.v2.1"','');
+
+ const scripts=text=>Array.from(text.matchAll(/<script>([\s\S]*?)<\/script>/gi),m=>m[1]);
+ const output=scripts(html);
+ assert(output.length===2&&output[0]===scripts(original)[0],'Embedded assets changed');
+ assert(html.includes(config[0]),'Hosted configuration changed');
+ for(const script of output){
+  try{new vm.Script(script)}catch{throw Error('Invalid JavaScript in the reconciled release')}
+ }
+ for(const marker of ['function c2(','Wait until 6 pm','travel:tavern','overheard()','t.people.eric','t.art.cloth',
+  't.rules.night===20','window.shopSongs','title-screen','gallery_saves','save-status','data-cloud="required"',
+  'New Game','Load Game','slot:','cloud:verify','harborlight.dialogue.live','/api/dialogue','data-reply','replyText']){
+  assert(html.includes(marker),'Missing release marker: '+marker)
+ }
+ for(const marker of ['galleryCloud.attach','cloudDesk.','harborlight.alder.v2.1','confirmNew','id="restore"','__AUTH_GZIP__']){
+  assert(!html.includes(marker),'Stale release marker: '+marker)
+ }
+ if(Buffer.byteLength(html)>7*1024*1024){
+  html=replace(html,output[1],packGame(output[1],config[0]));
+  const packed=scripts(html);
+  assert(packed.length===2&&packed[0]===output[0]&&html.includes(config[0]),'Game wrapper changed the assets or config');
+  try{new vm.Script(packed[1])}catch{throw Error('Invalid release loader')}
+ }
+ assert(Buffer.byteLength(html)<=7*1024*1024,'Reconciled game exceeds 7 MiB');
+ return html
+}
+
+if(require.main===module){
+ const [, ,input,output]=process.argv;
+ if(!input||!output)throw Error('Usage: node sandboxes/gallery-row/QA/reconcile.cjs BASELINE.html .quality/release/OUTPUT.html');
+ const root=path.resolve(__dirname,'../../../.quality');
+ const dest=path.resolve(output);
+ assert(dest.startsWith(root+path.sep)&&dest.endsWith('.html')&&fs.realpathSync(path.dirname(dest))===path.dirname(dest),
+  'Output must be in an existing directory under .quality');
+ assert(fs.realpathSync(input)!==dest,'Keep the verified input intact');
+ const result=reconcile(fs.readFileSync(input));
+ const temp=dest+'.'+crypto.randomUUID();
+ fs.writeFileSync(temp,result,{mode:0o600,flag:'wx'});
+ fs.renameSync(temp,dest);
+ console.log('Reconciled production HTML',Buffer.byteLength(result),'bytes',hash(result))
+}
+module.exports={reconcile};

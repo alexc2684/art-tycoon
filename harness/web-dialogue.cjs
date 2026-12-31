@@ -3,6 +3,7 @@
 // The browser context stays offline. No game state is injected or edited.
 'use strict';
 const assert=require('node:assert/strict');
+const {waitForSave}=require('./cloud-fixture.cjs');
 const frames=['ruby-typing','ruby-closed','bob-open','bob-model-fixture','bob-fallback','bob-closed'];
 const gift='Is this a gift for someone special?';
 const modelLine='A housewarming gift for my kid’s first home. I’ve carried enough boxes up those stairs.';
@@ -130,13 +131,23 @@ async function inspectComposer(panel){
   return errors;
 }
 
-module.exports=async function checkDialogue({page,profile,action,read,record,standalone,capture,stage}){
+module.exports=async function checkDialogue({page,profile,action,read,record,standalone,cloud,capture,stage}){
   const {touch,width,height}=profile;
   const panel=page.locator('#folio[open]');
   const input=panel.locator('#replyText'),send=panel.locator('#replySend');
   const suggestions=panel.locator('[data-reply]');
   const command=name=>panel.locator('[data-career="'+name+'"]').first();
-  const stored=async id=>(await read()).people[id];
+  const stored=async(id,ready=()=>true)=>(await waitForSave(read,s=>ready(s.people[id]))).people[id];
+  const newGame=async slot=>{
+    await action('close');await action('clock');
+    if(cloud){await action('menu');await cloud.enter('new',slot)}
+    else{await action('new');await action('confirmNew')}
+  };
+  const reload=async()=>{
+    await page.reload({waitUntil:'load'});
+    await page.waitForFunction(()=>document.querySelector('#intro')?.hidden);
+    if(cloud)await cloud.enter('load',2);
+  };
   const toggle=panel.locator('#voiceMode');
   const press=el=>touch?el.tap({timeout:5000}):el.click({timeout:5000});
   const live=async()=>page.evaluate(key=>localStorage.getItem(key)==='1',modeKey);
@@ -162,7 +173,7 @@ module.exports=async function checkDialogue({page,profile,action,read,record,sta
   };
   const closed=async(id,n)=>{
     await turn(n);
-    const saved=await stored(id);
+    const saved=await stored(id,p=>p.conversation?.turns===n);
     assert.equal(saved.conversation.turns,n);
     assert(saved.conversation.done);
     assert.equal(await input.count(),0);
@@ -181,8 +192,7 @@ module.exports=async function checkDialogue({page,profile,action,read,record,sta
   const fixture=await installFixture(page,standalone,touch);
   try{
     stage('new session');
-    await action('close');
-    await action('clock');await action('new');await action('confirmNew');
+    await newGame(2);
     await action('here');await action('walk:talk:ruby');
     await turn(0,'opening');
     stage('composer');
@@ -193,7 +203,7 @@ module.exports=async function checkDialogue({page,profile,action,read,record,sta
       await page.setViewportSize({width:800,height:450});
       await verifyOpen('Waterfront 800 × 450');
     }
-    const first=await read();
+    const first=await waitForSave(read,s=>s.people.ruby.conversation?.turns===0);
     const keyProbe='1234 wasd j t i o h m r e ?';
     await input.pressSequentially(keyProbe);
     assert.equal(await input.inputValue(),keyProbe);
@@ -214,13 +224,12 @@ module.exports=async function checkDialogue({page,profile,action,read,record,sta
     await input.fill('');
     await number('ask:ruby:practice');
     await turn(1,'written');
-    const once=await stored('ruby');
+    const once=await stored('ruby',p=>p.conversation?.turns===1);
     assert(once.talked.practice&&!once.talked.goal);
     assert.equal(once.conversation.turns,1);
     assert.equal(await command('ask:ruby:practice').count(),0);
     stage('resume after reload');
-    await page.reload({waitUntil:'load'});
-    await page.waitForFunction(()=>document.querySelector('#intro')?.hidden);
+    await reload();
     await action('here');await action('walk:talk:ruby');await turn(1);
     const back=await stored('ruby');
     assert.deepEqual(back.talked,once.talked);
@@ -250,7 +259,7 @@ module.exports=async function checkDialogue({page,profile,action,read,record,sta
     assert(await live(),'Explicit live setting was not retained');
     assert.equal(await toggle.getAttribute('aria-pressed'),'true');
     assert.equal(await input.inputValue(),gift,'Switching modes discarded the draft');
-    const prior=await stored('bob');
+    const prior=await stored('bob',p=>p.conversation?.turns===0);
     await input.press('Enter');
     await fixture.started(1);await turn(0,'pending');
     await page.keyboard.press('1');
@@ -261,7 +270,7 @@ module.exports=async function checkDialogue({page,profile,action,read,record,sta
     await fixture.finish(1);
     await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
     assert(!await panel.isVisible(),'A late line reopened a dismissed panel');
-    const after=await stored('bob');
+    const after=await stored('bob',p=>p.conversation?.attempts===1);
     assert.deepEqual(after.talked,prior.talked);
     assert.equal(after.trust,prior.trust);
     assert.equal(after.conversation?.turns||0,0);
@@ -271,21 +280,22 @@ module.exports=async function checkDialogue({page,profile,action,read,record,sta
     for(const n of [2,3]){
       await input.fill(gift);await press(send);await fixture.started(n);await turn(0,'pending');
       await press(panel.locator('.quit'));await fixture.finish(n);
-      if(n===2){await page.reload({waitUntil:'load'});await page.waitForFunction(()=>document.querySelector('#intro')?.hidden)}
+      await stored('bob',p=>p.conversation?.attempts===n);
+      if(n===2)await reload();
       await action('talk:bob',95000);await turn(0);
       assert.equal((await stored('bob')).conversation.attempts,n);
     }
     await input.fill(gift);await press(send);await turn(1,'fallback');fixture.verify(3);
-    assert.equal((await stored('bob')).trust,prior.trust+4);
+    assert.equal((await stored('bob',p=>p.conversation?.turns===1)).trust,prior.trust+4);
     record('Cancelled call limit',true,'Three cancellations across a reload used the allowance. A fourth send used local writing and applied one discovery.');
-    await action('close');await action('clock');await action('new');await action('confirmNew');
+    await newGame(3);
     await action('travel:gallery');await action('open');await action('talk:bob',95000);await turn(0,'opening');
     assert(await live());
     stage('model response fixture');
     await input.fill(gift);
     if(touch)await press(send);else await input.press('Enter');
     await fixture.started(4);await turn(1,'live');await fixture.finish(4);
-    const bob=await stored('bob');
+    const bob=await stored('bob',p=>p.conversation?.turns===1);
     assert(bob.talked.need);
     assert((await panel.innerText()).includes(modelLine));
     assert(!JSON.stringify(await read()).includes(gift),'Raw typed text persisted');
@@ -293,7 +303,7 @@ module.exports=async function checkDialogue({page,profile,action,read,record,sta
     record('Model response fixture',true,'An intercepted response appeared in the dialogue panel, with the model source. The game retained the clue without saving the raw typed text.');
     stage('fallback');
     await number('ask:bob:taste');await fixture.started(5);await turn(2,'fallback');await fixture.finish(5);
-    const fallback=await stored('bob');
+    const fallback=await stored('bob',p=>p.conversation?.turns===2);
     assert(fallback.talked.taste);
     assert(/sea|fishing|trap/i.test(fallback.conversation.last));
     await capture('bob-fallback');
@@ -313,7 +323,7 @@ module.exports=async function checkDialogue({page,profile,action,read,record,sta
     await page.keyboard.press('1');await turn(3);
     await action('recommend:bob');await action('show:bob:boat');await action('pitch:bob:boat:personal');
     await command('deal:bob:full').waitFor({state:'visible',timeout:5000});
-    const offer=await read();
+    const offer=await waitForSave(read,s=>s.people.bob.deal?.work==='boat');
     assert.equal(offer.people.bob.conversation.turns,3);
     assert.equal(offer.ledger.length,0);
     fixture.verify(6);

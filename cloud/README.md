@@ -14,7 +14,7 @@ Read [AGENTS.md](../AGENTS.md) and [the current brief](../harness/BRIEF.md). Use
 
 1. Run `npm run cloud:check -- --offline` for the controller tests, Bob sandbox, Gallery Row build, simulation and CPU renders. Review the contact sheets under `.quality/runs/<run>/round-01/visual/` and `cast/`.
 2. Run `npm run cloud:check` to include isolated Chromium checks at 1440 × 810 and 390 × 844. Report browser launch failures, missing WebGL 2 or missed frame budgets separately. A CPU pass alone gives no release approval.
-3. For interactive work, run `npm --prefix sandboxes/gallery-row run build:hosted` and `npm run cloud:serve`. Open http://127.0.0.1:4173/ in the workspace browser. Only built static files are served. Rebuild after changing game source.
+3. For interactive work, run `npm --prefix sandboxes/gallery-row run build:hosted` and `npm run cloud:serve`. Open http://127.0.0.1:4173/ in the workspace browser. Without Supabase configuration the static build shows the menu only. Use `node harness/cloud-save.cjs` for isolated gameplay with intercepted sign-in and cloud storage. Rebuild after changing game source.
 4. Use `npm run status` and [the harness guide](../harness/README.md) for the latest report and reproduction instructions. After verification, follow [Push and deploy](../AGENTS.md#push-and-deploy) to publish completed changes to GitHub and Vercel.
 
 ## Production baseline
@@ -25,12 +25,22 @@ The December 29, 2026 production deployment included `public/index.html`, `publi
 
 For historical comparisons, the December 26 build at `0b412fe` produced 6,963,112 bytes with SHA-256 `ca3201dbbf308c63692b3a77868c5e963460f47d82b302389c6eb53193cf89da`. Use `sha256sum sandboxes/gallery-row/dist/index.html` to identify a local build.
 
-### Signed-in night edition
+### Cloud menu release
 
-Production uses the cloud-save client and the 13 voices from the December 30 night edition. Its input is retained as `night.html` on Vercel. Keep that file outside the public directory. Preserve the deployed public assets, classic and previous routes, the production versions of `World/quarry/{voices.json,line-check.mjs}`, and the existing security headers. The standalone checkout has an earlier roster. Reconcile newer changes before using a different input.
+The night edition that first shipped email saves contains a tavern, evening gameplay and save migrations absent from the repository build. Its source deployment is `dpl_HxpCoSxxguf3dsZ3QBBeMrevSrcR`. Keep a private copy of its original `public/index.html` under `.quality/release/baseline.html`. The [reconciliation builder](../sandboxes/gallery-row/QA/reconcile.cjs) verifies that exact input, compiles the current menu and game controller into the night edition and preserves its embedded art and music. Its output uses the existing production configuration. Recheck the active deployment for newer changes before every release.
 
-From the Gallery Row directory, run `node hosted/build.cjs /path/to/night.html /tmp/alder-release.html`. The build verifies the baseline hash before wiring dialogue to the existing Supabase session. The Vercel build uses `npm ci --ignore-scripts --omit=dev --no-fund --no-audit` and `node hosted/build.cjs` to create `public/index.html`. Include the lockfile, package manifest, API, server modules and build script. Run `node QA/hosted-browser.cjs /tmp/alder-release.html` and repeat with `--touch`. These offline UI checks use a fake session and skip drawing by default. Pass `--render` for graphics.
+```sh
+node sandboxes/gallery-row/QA/reconcile.cjs .quality/release/baseline.html .quality/release/reconciled.html
+node harness/cloud-save.cjs .quality/release/reconciled.html
+node harness/map-transition.cjs .quality/release/reconciled.html
+```
 
-The production API requires `DIALOGUE_ENABLED=1` and the same `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` as cloud saves. It checks the bearer token with Supabase and requires a verified email account. The server uses Vercel OIDC for GPT-6 Luna via AI Gateway. Only the conversation packet goes to the model. Written lines cover guests, opt-outs, excluded actions, refusals, timeouts and outages. Check `/api/dialogue?status=1` for configuration without calling a model. Keep previews disabled. To stop generation set production `DIALOGUE_ENABLED=0` and redeploy.
+For this release, replace only `public/index.html` in the verified source manifest. Preserve the other pages, API, headers and assets by their existing hashes. Compare every deployed path and hash after publishing. Keep the baseline, release HTML and all test data out of Git.
 
-With `DIALOGUE_QUOTA=regional` the function uses Vercel Runtime Cache in iad1 and local counters. The defaults are 250 calls per UTC day, 90 per account per day and 20 per account per minute. These are best-effort limits. Evictions or simultaneous isolates can affect counts. Configure the atomic Redis counter with `KV_REST_API_URL` and `KV_REST_API_TOKEN` for a hard shared limit before opening registration widely. Never test with a real session or player quota.
+### Signed-in character dialogue
+
+Production uses the original verified night HTML as `night.html` outside the public directory. [The hosted build](../sandboxes/gallery-row/hosted/build.cjs) runs the reconciliation above and writes `public/index.html`. Keep the other public files, night voice profiles, line validator and security headers from the active deployment. Include the current API, server modules, locked npm dependencies (including esbuild), reconciliation sources and controller. Check the release with `node sandboxes/gallery-row/QA/hosted-browser.cjs .quality/release/reconciled.html` and repeat with `--touch`. These checks intercept all requests and skip WebGL drawing unless given `--render`.
+
+Set `DIALOGUE_ENABLED=1` only in production. The endpoint checks the Supabase session and confirmed email before requesting GPT-6 Luna from Vercel AI Gateway using the deployment identity. Keep previews and Cloud QA on fixtures. A GET to `/api/dialogue?status=1` checks configuration without invoking a model. Players can turn off live requests in the conversation panel. Failed or rejected replies use the original written line.
+
+For limited access, production uses `DIALOGUE_QUOTA=regional` in a single region. The default targets are 250 requests per UTC day across the game, 90 per account per day and 20 per account per minute. Cache eviction and concurrent instances can undercount requests. Use the atomic Redis path with both KV REST variables for enforceable shared counters before wider access.
