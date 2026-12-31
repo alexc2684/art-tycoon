@@ -152,7 +152,7 @@ export function mount(game,makeCampaign=campaign){
   document.body.classList.add('inbook');
   if(!folio.open)folio.showModal();
   if(page.style==='portfolio')page.move=bindPortfolio(folio,page.start);
-  (folio.querySelector('#cloudEmail,#cloudCode,#voiceMode:enabled')||folio.querySelector('.quit')||folio.querySelector('button:not(:disabled)')||folio).focus({preventScroll:true});
+  (folio.querySelector('#cloudEmail,#cloudCode,#cloudBeta,#voiceMode:enabled')||folio.querySelector('.quit')||folio.querySelector('button:not(:disabled)')||folio).focus({preventScroll:true});
  }
  function walk(target){
   game.beforeAction();
@@ -198,9 +198,9 @@ export function mount(game,makeCampaign=campaign){
    return display(panel('Settings',body,cloud.active?'clock':'menu','narrow settings','Alder Cove'),'settings')
   }
   if(['cloud','new','load','slot','menu'].includes(act)){
-   const field=x==='send'&&$('cloudEmail')||x==='verify'&&$('cloudCode');
+   const field=x==='send'&&$('cloudEmail')||x==='verify'&&$('cloudCode')||x==='unlock'&&$('cloudBeta');
    if(field&&!field.reportValidity())return;
-   return cloud.handle(to,field?field.value.trim():'')
+   return cloud.handle(to,field?(x==='unlock'?field.value:field.value.trim()):'')
   }
   if(!cloud.active)return;
   if(['ask','say','typed','pitch'].includes(act)){
@@ -325,8 +325,8 @@ export function mount(game,makeCampaign=campaign){
    }
    else if(k==='backspace'&&e.target.tagName!=='INPUT'&&page?.back){e.preventDefault();navigate(page.back)}
    else if(k==='enter'&&e.target.id==='price'){e.preventDefault();navigate('setprice:'+route.split(':')[1])}
-   else if(k==='enter'&&['cloudEmail','cloudCode'].includes(e.target.id)){
-    e.preventDefault();if(!e.repeat)navigate(e.target.id==='cloudEmail'?'cloud:send':'cloud:verify')
+   else if(k==='enter'&&['cloudEmail','cloudCode','cloudBeta'].includes(e.target.id)){
+    e.preventDefault();if(!e.repeat)navigate({cloudEmail:'cloud:send',cloudCode:'cloud:verify',cloudBeta:'cloud:unlock'}[e.target.id])
    }
    return
   }

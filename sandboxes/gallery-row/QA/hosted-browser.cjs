@@ -4,7 +4,7 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const {chromium}=require('playwright-core');
 const {isolateGame}=require('../../../harness/browser-network.cjs');
-const {installCloud,waitForSave,player}=require('../../../harness/cloud-fixture.cjs');
+const {installCloud,waitForSave,player,betaPassword,token}=require('../../../harness/cloud-fixture.cjs');
 const {checkDialoguePanel}=require('../../../harness/web-dialogue.cjs');
 const touch=process.argv.includes('--touch'), render=process.argv.includes('--render');
 const gift='Is this a gift for someone special?';
@@ -78,6 +78,7 @@ async function exercise(browser,html){
     assert.equal(calls,0);
     await page.keyboard.press('Escape');
     await cloud.enter('new');
+    assert.equal(cloud.store.betaUnlocks,1);
     assert.deepEqual(cloud.store.row.save.slots.slice(1),[null,null]);
     await action('travel:gallery');
     await action('open',render?140000:30000);
@@ -112,6 +113,30 @@ async function exercise(browser,html){
     assert.match(saved.people.bob.conversation.last,/mitten/i);
     assert(!JSON.stringify(saved).includes(gift),'Raw typed question persisted in cloud save');
     assert.equal(calls,2,'Unexpected request after opting out');
+
+    // Sign-out starts a new beta session even for the same account. The
+    // second login must be gated again, and the locked session cannot read
+    // the existing cloud row until the correct password is supplied.
+    await action('close');
+    await action('clock');
+    await action('menu');
+    await action('cloud:logout');
+    const relogReads=cloud.store.reads;
+    await action('load');
+    await page.fill('#cloudEmail',player.email);
+    await action('cloud:send');
+    await page.fill('#cloudCode',token);
+    await action('cloud:verify');
+    await page.locator('#cloudBeta').waitFor();
+    await page.fill('#cloudBeta','wrong-beta-password');
+    await action('cloud:unlock');
+    await panel.getByText('Incorrect beta password.').waitFor();
+    assert.equal(cloud.store.reads,relogReads,'Re-login beta lock allowed a cloud read');
+    await page.fill('#cloudBeta',betaPassword);
+    await action('cloud:unlock');
+    await page.locator('[data-career="slot:1"]:visible').waitFor();
+    assert.equal(cloud.store.betaUnlocks,2,'Same-account re-login did not require a fresh unlock');
+    await cloud.selectSlot(1,relogReads);
     assert.deepEqual(errors,[]);
     console.log(touch?'Touch':'Desktop','passed mock login, slot selection, quiet dialogue, hidden fallback and Settings opt-out.');
   }catch(e){throw errors[0]||e}

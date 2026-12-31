@@ -164,7 +164,7 @@ function reconcile(bytes){
  }
  for(const marker of ['function c2(','Wait until 6 pm','travel:tavern','overheard()','t.people.eric','t.art.cloth',
   't.rules.night===20','window.shopSongs','title-screen','gallery_saves','save-status','data-cloud="required"',
-  'New Game','Load Game','slot:','cloud:verify','harborlight.dialogue.live','/api/dialogue','data-reply','replyText']){
+  'New Game','Load Game','slot:','cloud:verify','cloud:unlock','/api/beta','harborlight.dialogue.live','/api/dialogue','data-reply','replyText']){
   assert(html.includes(marker),'Missing release marker: '+marker)
  }
  for(const marker of ['galleryCloud.attach','cloudDesk.','harborlight.alder.v2.1','confirmNew','id="restore"','__AUTH_GZIP__']){

@@ -32,7 +32,20 @@ for(const action of ['new','load']){
 
 // Use the production SDK for both Auth and PostgREST. Only the HTTP transport is mocked.
 const emails=[],writes=[],errors=[];
-let row=null,delay,revision=0,exchanges=0;
+let row=null,delay,revision=0,exchanges=0,reads=0;
+const betaPassword='fixture-only-password';
+let unlocked=false,betaUnavailable=false;
+globalThis.fetch=async (url,options)=>{
+ assert.equal(url,'/api/beta');
+ assert.equal(options.redirect,'error');
+ assert.equal(options.credentials,'same-origin');
+ assert.equal(options.method,'POST');
+ assert.equal(options.headers.authorization,'Bearer mock-'+player.id);
+ const body=JSON.parse(options.body);
+ if(betaUnavailable)return Response.json({ok:false},{status:503});
+ if(body.password===betaPassword)unlocked=true;
+ return Response.json({ok:unlocked},{status:unlocked||!body.password?200:403})
+};
 const stamp=()=>'2026-12-30T09:00:00.'+String(++revision).padStart(6,'0')+'+00:00';
 const session=user=>Response.json({user,access_token:'mock-'+user.id,refresh_token:'mock-refresh',expires_in:3600});
 function pause(method){
@@ -65,6 +78,9 @@ async function fixture(input,{method,body,headers}){
   return Response.json({message:'Mock revocation failure'},{status:400})
  }
  assert.equal(pathname,'/rest/v1/gallery_saves');
+ assert(unlocked,'Cloud request before the beta password was accepted');
+ if(method==='GET')reads++;
+ assert(!body?.includes(betaPassword));
  assert.equal(new Headers(headers).get('authorization'),'Bearer mock-'+player.id);
  if(method!=='POST')assert.equal(q.get('user_id'),'eq.'+player.id);
  if(delay?.method===method){
@@ -117,6 +133,25 @@ await cloud.start();
 assert.equal(exchanges,1);
 assert.equal(location.href,origin+'?from=mail');
 assert.equal(page.title,'New Game');
+assert.match(page.body,/id="cloudBeta" type="password"/);
+await cloud.handle('slot:1');
+await cloud.handle('cloud:replace');
+await cloud.handle('cloud:unlock','wrong');
+assert.match(page.body,/Incorrect beta password/);
+await cloud.handle('menu');
+await cloud.handle('load');
+assert.match(page.body,/id="cloudBeta"/);
+betaUnavailable=true;
+await cloud.handle('cloud:unlock',betaPassword);
+assert.match(page.body,/Could not verify beta access/);
+betaUnavailable=false;
+await cloud.handle('new');
+assert.match(page.body,/id="cloudBeta"/);
+assert.equal(reads,0);
+assert.equal(launches,0);
+await cloud.handle('cloud:unlock',betaPassword);
+assert.equal(reads,1);
+assert(!JSON.stringify([...memory]).includes(betaPassword));
 assert.match(page.body,/slot:3/);
 assert.equal(writes.length,0);
 assert.equal(launches,0);

@@ -1,49 +1,6 @@
 'use strict';
 const {dialogue, validate} = require('../server/dialogue-service.cjs');
-const maxBody = 16384;
-function sameOrigin(headers) {
-  const host = headers.host;
-  if (!host || !headers.origin) return false;
-  if (headers['sec-fetch-site'] && headers['sec-fetch-site']!=='same-origin') return false;
-  // Loopback is the only HTTP host. Never construct a URL from forwarded headers.
-  const protocol = /^(?:127\.0\.0\.1|localhost)(?::[0-9]+)?$/.test(host) ? 'http:' : 'https:';
-  try {
-    const u = new URL(headers.origin);
-    return u.protocol===protocol && u.host===host && headers.origin===u.origin;
-  } catch { return false; }
-}
-const error = status=>Object.assign(new Error('Invalid request'),{status});
-async function readBody(req) {
-  if (Number(req.headers['content-length']) > maxBody) throw error(413);
-  // Vercel supplies parsed JSON. Node's HTTP server supplies a readable body.
-  if (req.body!==undefined) {
-    const raw = typeof req.body==='string' || Buffer.isBuffer(req.body) ? req.body : JSON.stringify(req.body);
-    if (Buffer.byteLength(raw)>maxBody) throw error(413);
-    return JSON.parse(raw);
-  }
-  const chunks = [];
-  let size = 0;
-  for await (const chunk of req) {
-    size += Buffer.byteLength(chunk);
-    if (size>maxBody) throw error(413);
-    chunks.push(chunk);
-  }
-  return JSON.parse(Buffer.concat(chunks).toString('utf8'));
-}
-async function account(authorization, env, fetchImpl, signal) {
-  if (typeof authorization!=='string' || !/^Bearer [\w.-]{1,8192}$/.test(authorization)) throw error(401);
-  const {SUPABASE_URL:url,SUPABASE_PUBLISHABLE_KEY:apikey} = env;
-  if (!apikey || !/^https:\/\/[a-z0-9-]+\.supabase\.co\/?$/.test(url)) throw error(503);
-  const result = await fetchImpl(new URL('/auth/v1/user',url),{
-    method:'GET',headers:{apikey,authorization},cache:'no-store',redirect:'error',
-    signal:AbortSignal.any([signal,AbortSignal.timeout(2500)])
-  });
-  if (!result.ok) throw error([401,403].includes(result.status) ? 401 : 503);
-  const user = await result.json().catch(()=>null);
-  if (user?.role!=='authenticated' || !user.email_confirmed_at || user.is_anonymous ||
-      !/^[a-f\d]{8}-(?:[a-f\d]{4}-){3}[a-f\d]{12}$/i.test(user.id)) throw error(401);
-  return user.id;
-}
+const {sameOrigin,readBody,account,betaKey,hasBeta} = require('../server/access.cjs');
 function createHandler(service=dialogue,{env=process.env,fetch:fetchImpl=globalThis.fetch,local=false}={}) {
   return async (req,res)=>{
     function send(status,payload) {
@@ -61,7 +18,7 @@ function createHandler(service=dialogue,{env=process.env,fetch:fetchImpl=globalT
       let configured = false;
       try {
         configured = !!(env.VERCEL_ENV==='production' && env.DIALOGUE_ENABLED==='1' &&
-          env.SUPABASE_URL && env.SUPABASE_PUBLISHABLE_KEY &&
+          env.SUPABASE_URL && env.SUPABASE_PUBLISHABLE_KEY && betaKey(env) &&
           (env.DIALOGUE_QUOTA==='regional' || (env.KV_REST_API_URL && env.KV_REST_API_TOKEN)) &&
           (env.OPENAI_API_KEY?.trim() || require('@vercel/functions/oidc').getVercelOidcTokenSync()));
       } catch { /* No deployment identity. */ }
@@ -80,7 +37,9 @@ function createHandler(service=dialogue,{env=process.env,fetch:fetchImpl=globalT
         if (env.VERCEL_ENV!=='production' || env.DIALOGUE_ENABLED!=='1') return fail(503,'disabled');
         // Only the loopback launcher opts out. A Host header or client session
         // can never turn the deployed endpoint into an anonymous model proxy.
-        body.session = await account(req.headers.authorization,env,fetchImpl,controller.signal);
+        const user = await account(req.headers.authorization,env,fetchImpl,controller.signal);
+        if (!hasBeta(req.headers,user,betaKey(env))) return fail(403,'beta_required');
+        body.session = user.id;
       }
       const {issue,...out} = await service(body,{signal:controller.signal});
       // Keep hosted failures diagnosable without logging the player or the conversation.

@@ -7,7 +7,7 @@ const path = require('node:path');
 const {chromium} = require('playwright-core');
 const {views} = require('./browser-common.cjs');
 const {isolateGame} = require('./browser-network.cjs');
-const {testGame, createStore, host, player, token} = require('./cloud-fixture.cjs');
+const {testGame, createStore, host, player, token, betaPassword} = require('./cloud-fixture.cjs');
 const errors = [];
 const store = createStore({issue:error => errors.push(error)});
 const table = '/rest/v1/gallery_saves';
@@ -22,6 +22,7 @@ async function exercise(browser, html, out, {name, width, height, touch}) {
     const origin = html.toString().match(/https:\/\/[a-z0-9-]+\.supabase\.co\b/)?.[0];
     assert(origin, 'Missing Supabase origin in cloud build');
     await page.route(origin+'/**', store.handler);
+    await page.route('**/api/beta', store.betaHandler);
     // Advance the clock explicitly for autosave. All campaign changes use the UI.
     const now = Date.now();
     await page.clock.install({time:now});
@@ -74,7 +75,22 @@ async function exercise(browser, html, out, {name, width, height, touch}) {
     await page.fill('#cloudCode', token);
     if (touch) await press('cloud:verify');
     else await page.press('#cloudCode', 'Enter');
+    await page.locator('#cloudBeta').waitFor();
+    assert.equal(await page.locator('#cloudBeta').getAttribute('type'), 'password');
+    await capture('beta');
+    const beforeBetaReads = store.reads;
+    const beforeBetaFailures = store.betaFailures;
+    const beforeBetaUnlocks = store.betaUnlocks;
+    await page.fill('#cloudBeta', 'wrong-beta-password');
+    await press('cloud:unlock');
+    await folio.getByText('Incorrect beta password.').waitFor();
+    assert.equal(store.reads, beforeBetaReads, 'Beta lock allowed a cloud read');
+    await page.fill('#cloudBeta', betaPassword);
+    if (touch) await press('cloud:unlock');
+    else await page.press('#cloudBeta', 'Enter');
     await button('slot:1').waitFor();
+    assert.equal(store.betaFailures, beforeBetaFailures+1, 'Wrong beta password was not rejected');
+    assert.equal(store.betaUnlocks, beforeBetaUnlocks+1, 'Correct beta password did not unlock the session');
     await capture('slots');
     assert.equal(store.row, before, 'Sign-in changed the cloud save');
     if (!touch) {
@@ -114,11 +130,17 @@ async function exercise(browser, html, out, {name, width, height, touch}) {
       await calendar(2);
     }
     // Reload with the same browser storage. No second email is required.
+    const unlocksBeforeReload = store.betaUnlocks;
+    const checksBeforeReload = store.betaChecks;
     await page.reload({timeout:90000});
     await main();
     await press('load');
     await press('slot:1');
     await calendar(2);
+    assert.equal(store.betaUnlocks, unlocksBeforeReload,
+      'Reload of an unlocked session asked for a new beta password');
+    assert(store.betaChecks>checksBeforeReload,
+      'Reload did not perform the remembered beta session check');
     if (touch) {
       await press('menu');
       await press('new');

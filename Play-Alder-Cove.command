@@ -16,10 +16,10 @@ if [[ -z "${OPENAI_API_KEY:-}" && -z "${OPENAI_KEY_FILE:-}" && -r "$pointer" ]];
 fi
 cd sandboxes/gallery-row
 if [[ ! -s dist/Gallery-Row-3D.html ]]; then
-  npm run build
+  node --env-file-if-exists=.env.local QA/quarry.cjs
 fi
 echo 'Alder Cove · Turn on Live dialogue in Settings to opt in. Control-C stops the server.'
 if [[ "${1:-}" == '--no-open' ]]; then
-  exec node server/local.cjs
+  exec node --env-file-if-exists=.env.local server/local.cjs
 fi
-exec node server/local.cjs --open
+exec node --env-file-if-exists=.env.local server/local.cjs --open

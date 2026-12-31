@@ -2,6 +2,7 @@
 const path = require('node:path');
 const http = require('node:http');
 const fs = require('node:fs');
+const beta = require('../api/beta.js');
 const handler = require('../api/dialogue.js').createHandler(undefined,{local:true});
 
 function createServer(dialogueHandler=handler) {
@@ -12,6 +13,7 @@ function createServer(dialogueHandler=handler) {
     if (host!=='127.0.0.1:'+port && host!=='localhost:'+port) {
       res.writeHead(403); res.end(); return;
     }
+    if (req.url==='/api/beta') return beta(req,res);
     if (req.url==='/api/dialogue') return dialogueHandler(req,res);
     if (req.url!=='/' || !['GET','HEAD'].includes(req.method)) {
       res.writeHead(404); res.end(); return;

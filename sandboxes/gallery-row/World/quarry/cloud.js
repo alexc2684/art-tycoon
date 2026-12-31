@@ -39,6 +39,16 @@ export async function connectCloud(){
 export function campaign({show,play,notify},connect=connectCloud){
  let db,user,mode='',selected=0,viewed=null,active=null,task=0,busy=false;
  let email='',checking=false,screen='home',pending=null;
+ // This identifier only discards stale UI in other tabs. The server verifies
+ // the bearer token and binds beta access to its authenticated session.
+ let loginId=null;
+ function sessionId(session){
+  if(!session)return null;
+  try{
+   const body=session.access_token.split('.')[1].replace(/-/g,'+').replace(/_/g,'/');
+   return JSON.parse(atob(body)).session_id
+  }catch{return null}
+ }
  const live=id=>user?.id===id;
  const account=()=>user?'<small class="account">'+esc(user.email)+'</small>':'';
  const back=()=>active?'clock':'menu';
@@ -63,6 +73,12 @@ export function campaign({show,play,notify},connect=connectCloud){
    buttons(primary('cloud:send',signup?'Sign up or sign in':'Send sign-in email'));
   render(panel(title(mode),note(message)+fields,'menu'),'login')
  }
+ function beta(message=''){
+  const fields='<label class="label" for="cloudBeta">Beta password</label>'+
+   '<input id="cloudBeta" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="256" required>'+
+   buttons(primary('cloud:unlock','Continue'),!active&&btn('cloud:logout','Sign out'));
+  render(panel(title(mode),account()+note(message)+fields,back(),'narrow','Private beta'),'beta')
+ }
  function problem(message,retry=mode){
   render(panel(title(mode),note(message)+buttons(retry&&primary(retry,'Try again'),btn(back(),active?'Back to game':'Main menu')),back()),'error')
  }
@@ -84,13 +100,13 @@ export function campaign({show,play,notify},connect=connectCloud){
    '<div class="rows">'+rows+'</div>'+(empty?buttons(primary('new','New Game')):''),back(),'narrow','Cloud saves'),'slots')
  }
  function signOut(message){
-  task++;active=user=viewed=pending=null;busy=checking=false;email='';mode='';
+  task++;active=user=viewed=pending=loginId=null;busy=checking=false;email='';mode='';
   notify('','');home(message)
  }
  async function session(){
   const {data,error}=await db.auth.getSession();
   if(error)throw error;
-  return data.session?.user||null
+  return data.session||null
  }
  // Use the same refreshed credentials as cloud saves. A response belongs
  // only to the campaign that requested it, even across same-account reloads.
@@ -107,12 +123,27 @@ export function campaign({show,play,notify},connect=connectCloud){
   if(!current())throw Error(signInAgain);
   return response
  }
- async function openSlots(ticket){
+ async function openSlots(ticket,password){
   const current=await session();
   if(ticket!==task)return;
   if(!current){if(active)return signOut(signInAgain);user=null;return login()}
-  if(user&&current.id!==user.id)return signOut(signInAgain);
-  user=current;
+  if(user&&current.user.id!==user.id)return signOut(signInAgain);
+  user=current.user;loginId=sessionId(current);
+  // All entry points, including restored sessions and email callbacks, must
+  // pass the same server check before we even read the player's slots.
+  viewed=null;
+  const response=await fetch('/api/beta',{
+   method:'POST',credentials:'same-origin',cache:'no-store',redirect:'error',
+   headers:{'content-type':'application/json',authorization:'Bearer '+current.access_token},
+   body:JSON.stringify({password}),signal:AbortSignal.timeout(10000)
+  }).catch(()=>null);
+  const result=response?.ok?await response.json().catch(()=>null):null;
+  if(ticket!==task)return;
+  if(password===undefined&&result?.ok===false)return beta();
+  if(response?.status===403&&password!==undefined)return beta('Incorrect beta password.');
+  if(response?.status===429)return beta('Too many attempts. Try again in a minute.');
+  if(response?.status===401)return beta('Sign out and verify your email again.');
+  if(result?.ok!==true)return beta('Could not verify beta access. Try again.');
   const {data,error}=await db.from('gallery_saves').select('save,updated_at').eq('user_id',user.id)
    .abortSignal(AbortSignal.timeout(20000)).maybeSingle();
   if(ticket!==task)return;
@@ -124,7 +155,7 @@ export function campaign({show,play,notify},connect=connectCloud){
   slots[index]={state:JSON.parse(raw),savedAt:new Date().toISOString()};
   const save={version:1,slots,revision:crypto.randomUUID()};
   if(new Blob([JSON.stringify(save)]).size>maxBytes)throw Error('Too large');
-  if((await session())?.id!==owner||!live(owner))throw Error(signInAgain);
+  if((await session())?.user.id!==owner||!live(owner))throw Error(signInAgain);
   const table=db.from('gallery_saves');
   // The timestamp protects older single-save rows. A revision also protects
   // databases where the timestamp has only second precision.
@@ -171,7 +202,7 @@ export function campaign({show,play,notify},connect=connectCloud){
  }
  async function choose(ticket){
   const owner=user.id,index=selected-1,row=viewed;
-  if((await session())?.id!==owner||ticket!==task||!live(owner)){
+  if((await session())?.user.id!==owner||ticket!==task||!live(owner)){
    if(ticket===task)signOut(signInAgain);
    return
   }
@@ -200,7 +231,7 @@ export function campaign({show,play,notify},connect=connectCloud){
    if(!client)return;
    db=client;
    db.auth.onAuthStateChange((event,session)=>{
-    if(user&&event!=='INITIAL_SESSION'&&session?.user.id!==user.id)signOut(signInAgain)
+    if(user&&event!=='INITIAL_SESSION'&&(session?.user.id!==user.id||sessionId(session)!==loginId))signOut(signInAgain)
    });
    const url=new URL(location.href);
    const code=url.searchParams.get('code'),error=url.searchParams.has('error')||url.hash.startsWith('#error');
@@ -212,7 +243,7 @@ export function campaign({show,play,notify},connect=connectCloud){
     if(ticket===task)await openSlots(ticket)
    }else{
     const current=await session();
-    if(ticket===task){user=current;home()}
+    if(ticket===task){user=current?.user;loginId=sessionId(current);home()}
    }
   }).catch(()=>{
    if(ticket===task)home('Could not restore your sign-in. Please try again.')
@@ -221,6 +252,7 @@ export function campaign({show,play,notify},connect=connectCloud){
  }
  async function handle(to,value=''){
   if(busy)return;
+  if(to==='cloud:unlock'&&(screen!=='beta'||!user||!value))return;
   if(to==='cloud:email'){checking=false;return login()}
   const [act,n]=to.split(':');
   if(act==='slot'){
@@ -275,7 +307,7 @@ export function campaign({show,play,notify},connect=connectCloud){
    }
    if(act==='slot'||to==='cloud:replace')return await choose(ticket);
    if(active?.saving)await active.saving;
-   if(ticket===task)await openSlots(ticket)
+   if(ticket===task)await openSlots(ticket,to==='cloud:unlock'?value:undefined)
   }catch(error){
    if(ticket!==task)return;
    if(to==='cloud:logout')return home('Could not confirm sign-out. Please try again.');

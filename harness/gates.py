@@ -71,6 +71,8 @@ def career_package(html, game):
     tokens=('data-career','folio','almanac','actions','nudge')
     if (game/'World/quarry/cloud.js').is_file():
         tokens+=('data-cloud="required"','gallery_saves','slot:','New Game','Load Game','cloud:verify')
+        if (game/'api/beta.js').is_file():
+            tokens+=('cloud:unlock','/api/beta','cloudBeta')
         removed=('id="restore"','Load file','Save to cloud','Load from cloud')
         yield 'Cloud-only saves',not any(t in html for t in removed),'No file controls or separate cloud import/export'
     else:
@@ -83,7 +85,7 @@ def career_package(html, game):
         missing=[word for word in tokens if word not in html]
         yield 'Dialogue integration',not missing,('Missing '+', '.join(missing) if missing else
               'Suggested and typed replies, turn counter and opt-in service present')
-        server_only=('OPENAI_API_KEY','OPENAI_KEY_FILE','KV_REST_API_TOKEN','api.openai.com')
+        server_only=('BETA_PASSWORD_SHA256','OPENAI_API_KEY','OPENAI_KEY_FILE','KV_REST_API_TOKEN','api.openai.com')
         leaked=[word for word in server_only if word in html]
         yield 'Dialogue service isolation',not leaked,('Server references in bundle: '+', '.join(leaked) if leaked else
               'No provider endpoint or credential environment names in the browser bundle')
