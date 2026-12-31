@@ -14,7 +14,7 @@ Read [AGENTS.md](../AGENTS.md) and [the current brief](../harness/BRIEF.md). Use
 
 1. Run `npm run cloud:check -- --offline` for the controller tests, Bob sandbox, Gallery Row build, simulation and CPU renders. Review the contact sheets under `.quality/runs/<run>/round-01/visual/` and `cast/`.
 2. Run `npm run cloud:check` to include isolated Chromium checks at 1440 × 810 and 390 × 844. Report browser launch failures, missing WebGL 2 or missed frame budgets separately. A CPU pass alone gives no release approval.
-3. For interactive work, run `npm --prefix sandboxes/gallery-row run build:hosted` and `npm run cloud:serve`. Open http://127.0.0.1:4173/ in the workspace browser. Only built static files are served. Rebuild after changing game source.
+3. For interactive work, run `npm --prefix sandboxes/gallery-row run build:hosted` and `npm run cloud:serve`. Open http://127.0.0.1:4173/ in the workspace browser. Without Supabase configuration the static build shows the menu only. Use `node harness/cloud-save.cjs` for isolated gameplay with intercepted sign-in and cloud storage. Rebuild after changing game source.
 4. Use `npm run status` and [the harness guide](../harness/README.md) for the latest report and reproduction instructions. After verification, follow [Push and deploy](../AGENTS.md#push-and-deploy) to publish completed changes to GitHub and Vercel.
 
 ## Production baseline
@@ -24,3 +24,15 @@ Inspect the deployment currently serving [art-tycoon.vercel.app](https://art-tyc
 The December 29, 2026 production deployment included `public/index.html`, `public/classic.html` and `public/previous.html`. Its game HTML, `World/quarry/voices.json`, `World/quarry/line-check.mjs` and `server/dialogue-service.cjs` differed from the build at GitHub commit `997ee8c`. Compare the active Vercel source files with the starting revision before shipping gameplay changes. Uploading only a fresh `dist/` would lose the other pages and the API.
 
 For historical comparisons, the December 26 build at `0b412fe` produced 6,963,112 bytes with SHA-256 `ca3201dbbf308c63692b3a77868c5e963460f47d82b302389c6eb53193cf89da`. Use `sha256sum sandboxes/gallery-row/dist/index.html` to identify a local build.
+
+### Cloud menu release
+
+The night edition that first shipped email saves contains a tavern, evening gameplay and save migrations absent from the repository build. Its source deployment is `dpl_HxpCoSxxguf3dsZ3QBBeMrevSrcR`. Keep a private copy of its original `public/index.html` under `.quality/release/baseline.html`. The [reconciliation builder](../sandboxes/gallery-row/QA/reconcile.cjs) verifies that exact input, compiles the current menu and game controller into the night edition and preserves its embedded art and music. Its output uses the existing production configuration. Recheck the active deployment for newer changes before every release.
+
+```sh
+node sandboxes/gallery-row/QA/reconcile.cjs .quality/release/baseline.html .quality/release/reconciled.html
+node harness/cloud-save.cjs .quality/release/reconciled.html
+node harness/map-transition.cjs .quality/release/reconciled.html
+```
+
+For this release, replace only `public/index.html` in the verified source manifest. Preserve the other pages, API, headers and assets by their existing hashes. Compare every deployed path and hash after publishing. Keep the baseline, release HTML and all test data out of Git.

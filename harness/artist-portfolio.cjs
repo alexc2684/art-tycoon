@@ -1,4 +1,4 @@
-// Run after npm --prefix sandboxes/gallery-row run build.
+// Builds an isolated game with the intercepted cloud fixture.
 // node harness/artist-portfolio.cjs [--on-demand]
 // The optional software-renderer fixture draws 3D scenes only for captures.
 // It cannot test frame pacing or replace the full browser gate.
@@ -8,6 +8,7 @@ const path=require('node:path');
 const assert=require('node:assert/strict');
 const {chromium}=require('playwright-core');
 const {isolateGame}=require('./browser-network.cjs');
+const {testGame,installCloud,waitForSave}=require('./cloud-fixture.cjs');
 const {views,rooms}=require('./browser-common.cjs');
 const {Career}=require('../sandboxes/gallery-row/World/quarry/career.js');
 const {ARTISTS,PEOPLE,WORKS}=require('../sandboxes/gallery-row/World/quarry/content.js');
@@ -18,7 +19,7 @@ fs.mkdirSync(out,{recursive:true});
 const onDemand=process.argv.includes('--on-demand');
 const trace={onDemand,steps:[],issues:[],ok:false};
 const issue=error=>trace.issues.push(String(error));
-let html=fs.readFileSync('sandboxes/gallery-row/dist/Gallery-Row-3D.html','utf8');
+let html=testGame().toString('utf8');
 trace.build=require('node:crypto').createHash('sha256').update(html).digest('hex');
 if(onDemand){
   // Only change the call site in the in-memory fixture, never the build.
@@ -55,7 +56,6 @@ async function exercise(browser,{name,width,height,touch}){
     trace.steps.push({name,route});
     await hit(page.locator('[data-career="'+route+'"]:visible').first());
   };
-  const read=()=>page.evaluate(key=>JSON.parse(localStorage.getItem(key)),saveKey);
   const capture=async(id,stage)=>{
     const filename=name+'-'+id+'-'+stage+'.png';
     await panel.evaluate(el=>Promise.all(el.getAnimations().map(a=>a.finished)));
@@ -78,10 +78,13 @@ async function exercise(browser,{name,width,height,touch}){
     // Start with a fresh day-one save during all four artists' working hours.
     const game=new Career(1708);
     game.advance(11*60+30-game.s.minute);
-    await page.addInitScript(({key,save})=>{if(!localStorage.getItem(key))localStorage.setItem(key,save)},
+    const cloud=await installCloud(page,html,touch,issue,JSON.parse(game.snapshot()));
+    if(!cloud)await page.addInitScript(({key,save})=>{if(!localStorage.getItem(key))localStorage.setItem(key,save)},
       {key:saveKey,save:game.snapshot()});
+    const read=cloud?.read||(()=>page.evaluate(key=>JSON.parse(localStorage.getItem(key)),saveKey));
     await page.goto(url);
     await page.waitForFunction(()=>document.querySelector('#intro')?.hidden);
+    if(cloud)await cloud.enter('load');
     for(const id of ARTISTS){
       const location=game.place(id);
       if(rooms[location]){
@@ -102,7 +105,7 @@ async function exercise(browser,{name,width,height,touch}){
       }else await action('ask:'+id+':practice');
       assert.doesNotMatch(await panel.innerText(),/other works\?/i);
       await action('ask:'+id+':goal');
-      const invited=await read();
+      const invited=await waitForSave(read,s=>s.people[id].conversation?.turns===2);
       assert.equal(invited.people[id].conversation.turns,2);
       assert.equal(invited.people[id].conversation.history[0].topic,'practice');
       assert.match(await panel.locator('.utterance').innerText(),/Do you want to see my other works\?/);
@@ -114,6 +117,7 @@ async function exercise(browser,{name,width,height,touch}){
         assert.equal((await read()).people[id].career.studio,false);
         await page.reload();
         await page.waitForFunction(()=>document.querySelector('#intro')?.hidden);
+        if(cloud)await cloud.enter('load');
         await meet();
         assert.equal((await read()).people[id].conversation.turns,2);
         if(onDemand)await page.evaluate(()=>window.drawScene());
@@ -159,7 +163,7 @@ async function exercise(browser,{name,width,height,touch}){
         await hit(first);
         const source=touch?'consignment':'direct';
         await action('acquire:'+work.id+':'+source);
-        const bought=await read();
+        const bought=await waitForSave(read,s=>s.art[work.id].source===source);
         assert.equal(bought.art[work.id].source,source);
         assert.equal(bought.art[work.id].status,'storage');
         assert.equal(bought.cash,after.cash-(touch?0:work.cost));

@@ -4,7 +4,7 @@
   "private": true,
   "description": "Art Tycoon v2 • Harborlight Gallery, Alder Cove",
   "scripts": {
-    "test": "node QA/quarry.mjs && node QA/quarry-scene.mjs && node QA/quarry-audio.cjs && node QA/catalog.mjs && node QA/town.mjs && node QA/career.mjs && node QA/collections.mjs && node QA/controls.mjs && node QA/desk.mjs && node QA/intent.mjs && node QA/service.cjs && node QA/conversation.mjs",
+    "test": "node QA/quarry.mjs && node QA/quarry-scene.mjs && node QA/quarry-audio.cjs && node QA/catalog.mjs && node QA/town.mjs && node QA/career.mjs && node QA/collections.mjs && node QA/controls.mjs && node QA/desk.mjs && node QA/cloud.mjs && node QA/intent.mjs && node QA/service.cjs && node QA/conversation.mjs",
     "test:mock": "node QA/service.cjs && node QA/conversation.mjs",
     "start": "node server/local.cjs",
     "build": "node QA/quarry.cjs",
@@ -17,5 +17,8 @@
   "devDependencies": {
     "esbuild": "0.28.2",
     "three": "0.188.0"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "2.121.0"
   }
 }

@@ -13,17 +13,17 @@ The v2 target uses Three.js 0.188.0 and ES modules with esbuild 0.28.2. Node 24 
 5. Connect referrals, conditional conversations, journal entries and commitments to dated events. Keep the gallery open-ended after early requests.
 6. Add controls, saving, diagnostics and repeatable simulation, navigation, render and browser tests. Retain failed runs. Treat the requested Steam quality as a release standard. There is no request to publish a depot.
 
-Use a separate storage key for this game. Keep the workbook’s longer-term character ambitions as background when they concern out-of-scope travel or activities. Test in isolation from existing player saves.
+Store campaigns in a dedicated table with row-level security. Keep the workbook’s longer-term character ambitions as background when they concern out-of-scope travel or activities. Test in isolation from existing player saves.
 
 ## Short conversations · 26 December 2026
 
 The [dialogue revision](harness/BRIEF.md) supersedes the original live-generation exclusion. The day, visit count and relevant social events determine whether an encounter is new. Choosing a reply or typing a question stages the same campaign decision on an isolated copy of the save. A commit checks the original state and consumes its result once. Closing a pending exchange cancels it. A loaded save relinks the active offer and the matching pitch so comparing works cannot reset a rejected price.
 
-The approved memory, work, recent exchanges and player line are sent only after opt-in. The provider writes dialogue. The simulation owns discoveries, cash, offers, friendships, referrals and artist invitations. The browser and server both check the written response before it reaches a save. Each saved player line is a fixed summary or authored question. Export an existing save in the calendar and import it on the new origin if switching between the standalone file and the local server.
+The approved memory, work, recent exchanges and player line are sent only after opt-in. The provider writes dialogue. The simulation owns discoveries, cash, offers, friendships, referrals and artist invitations. The browser and server both check the written response before it reaches a save. Each saved player line is a fixed summary or authored question.
 
 ## Play
 
-[Open the game](sandboxes/gallery-row/dist/Gallery-Row-3D.html) in a browser with WebGL 2. The game is a single file with its own art, fonts and existing soundtrack. Keep it at a stable path so the browser can find its save. Use the calendar to export a JSON copy before changing browsers or moving the file.
+[Open the game](https://art-tycoon.vercel.app/) in a WebGL 2 browser. **New Game** uses Supabase email sign-up and prompts for a cloud slot. **Load Game** uses the existing session or prompts for email sign-in. Choose an occupied slot to resume. The calendar has **Save now** and **Load** controls. See [account setup](sandboxes/gallery-row/README.md#cloud-saves) for hosted and local builds.
 
 Walk with WASD or the thumbstick. Tap a shop or press 1 for insurance, 2 for the gallery, 3 for Quarry Steps and 4 for coffee. Click a person, easel or frame to approach it. E interacts nearby. **Here** or N lists people and objects in your part of town. M opens the map. The gold ring marks your position. Select a numbered marker or a destination button to start walking. R resets your position and view in the current area. Press Escape to dismiss a page or leave an interior. H displays the controls. The speaker button toggles the existing music.
 
@@ -61,6 +61,7 @@ All game modules below are under [World/quarry](sandboxes/gallery-row/World/quar
 | intent.js, voices.json | Typed intent rules and twelve voice profiles. Each uses the corresponding character's authored goals and eligible dialogue. |
 | conversation-ui.js, line-check.mjs | Consent, composer, cancellation, hard timeout, plain text and shared response checks. |
 | network.js | Social links, dialogue conditions, delayed mail, opportunities, promises, referrals and consequences. |
+| cloud.js | Account session, cloud slot selection, queued writes, conflict handling and single-save compatibility. |
 | career.js | Calendar, schedules, visitors, end-of-day processing, scene projection, save validation and restore. |
 | book.js and desk.js | Player-facing pages and command routing, HUD, shortcuts, menu pause and local storage. |
 | main.js, pointers.js and play.js | Three.js scene, camera, game loop, path following, thresholds and controls. |
@@ -79,7 +80,7 @@ The initial decision weights are 35% aesthetics, 20% motivation, 20% price, 10% 
 
 ## Developer diagnostics
 
-Run from the Gallery Row folder. The diagnostic command works on a fresh game or a copy of an exported save. It cannot alter the player’s browser profile. It prints the hidden profile, score factors, relationships, active schedules, network, portfolio access, request definitions, queue, ledger and events. Only the command-line entry point exposes this combined view.
+Run from the Gallery Row folder. The diagnostic command works on a fresh game or an isolated campaign JSON fixture. It cannot alter the player’s browser profile. It prints the hidden profile, score factors, relationships, active schedules, network, portfolio access, request definitions, queue, ledger and events. Only the command-line entry point exposes this combined view.
 
 ```sh
 node QA/diagnose.mjs --reset --seed 1708 --open --minutes 15 --person bob --work boat --pitch personal
@@ -87,4 +88,4 @@ node QA/diagnose.mjs --save Harborlight-day-2.json --days 3 --person andy --work
 node QA/diagnose.mjs --save Harborlight-day-2.json --minutes 60 --snapshot
 ```
 
-The browser uses a dedicated versioned key and a backup of the previous successful save. It saves after actions, on room changes, periodically and when the tab hides. A damaged primary record is protected until a manual save. The player returns to the saved room at a safe starting position. The exact walking path and camera angle are transient.
+Each account has one private row containing up to three campaigns. Older single-campaign JSON is read as Slot 1. Cloud writes check the server timestamp and, when present, the previous revision. Only one write runs at a time. Failed saves warn the player until a manual retry succeeds or the player reloads. Autosaving runs after actions, on room changes, periodically and when the tab hides. Wait for **Save now** to finish before closing the browser. The player returns to the saved room at a safe starting position. The exact walking path and camera angle are transient.

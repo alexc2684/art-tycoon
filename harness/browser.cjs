@@ -16,6 +16,7 @@ const hasDialogue=fs.existsSync(path.join(game,'World/quarry/intent.js'));
 const firstSale=require('./web-career.cjs');
 const dialogue=require('./web-dialogue.cjs');
 const {isolateGame}=require('./browser-network.cjs');
+const {installCloud,waitForSave}=require('./cloud-fixture.cjs');
 const chapters=['conversation','inspection','offer','journal','morning','reload'];
 const result = {ok:false, checks:[], shots:[], careerShots:[], dialogueShots:[], errors:[], warnings:[], pacing:{}, images:{}};
 const {views,rooms,observeAudio,hudProblems,pixelStats,changed,pacing}=require('./browser-common.cjs');
@@ -73,6 +74,7 @@ async function exercise(html,profile) {
     // exact packaged document to a private, offline browser origin instead.
     const standalone=await isolateGame(context,html,issue);
     const page=await context.newPage();
+    const cloud=await installCloud(page,html,touch,issue);
     page.setDefaultTimeout(30000);
     page.on('pageerror',issue);
     page.on('crash',()=>issue('Page crashed'));
@@ -97,6 +99,11 @@ async function exercise(html,profile) {
     });
     assert(boot.live&&boot.intro,'WebGL startup failed: '+boot.text);
     check(name+' / fonts',boot.fonts.length>=2&&boot.fonts.every(([,status])=>status==='loaded'),JSON.stringify(boot.fonts));
+    if(cloud){
+      phase='sign in and start a new game';
+      await cloud.enter('new');
+      check(name+' / account',cloud.read().day===1,'Started a new gallery in slot one with a mock email code');
+    }
     const capture=async scene=>{
       const file=name+'-'+scene+'.png';
       const problems=await page.evaluate(hudProblems);
@@ -192,19 +199,11 @@ async function exercise(html,profile) {
       await activate('#bar button[data-act="go:gallery"]');
       await page.waitForFunction(()=>document.querySelector('#name').textContent==='Harborlight Gallery'
         &&!document.querySelector('#pad').hidden&&!document.querySelector('#back').hidden);
-      const read=()=>page.evaluate(()=>{
+      const read=cloud?.read||(()=>page.evaluate(()=>{
         const raw=JSON.parse(localStorage.getItem('harborlight.alder.v2.1')||'{}');
         return raw.s||raw.state||raw;
-      });
-      const waitSave=async ok=>{
-        const deadline=Date.now()+7000;
-        while(Date.now()<deadline){
-          const snapshot=await read();
-          if(ok(snapshot))return snapshot;
-          await page.waitForTimeout(80);
-        }
-        throw Error('Expected career update did not reach browser storage');
-      };
+      }));
+      const waitSave=(ok,timeout)=>waitForSave(read,ok,timeout);
       const button=id=>page.locator('[data-career="'+id+'"]:visible').first();
       const action=async(id,timeout=15000)=>{
         phase=id;
@@ -239,24 +238,30 @@ async function exercise(html,profile) {
       };
       // In our disposable context only, reject a later write after an
       // acknowledged save. Recover through the same UI the player uses.
+      const waitStatus=pattern=>page.locator('#folio').getByText(pattern).first().waitFor({timeout:7000});
       await action('clock');await action('save');
+      await waitStatus(/Saved · Day/);
       record('Manual save',await hasText(/Saved · Day/),'Initial manual save acknowledged');
       await action('close');
       const checkAction=async(id,timeout)=>{
-        if(id==='deal:bob:full')await page.evaluate(()=>{
-          window.__write=Storage.prototype.setItem;
-          Storage.prototype.setItem=function(key,value){
-            if(key.startsWith('harborlight.alder.'))throw new DOMException('Quota exceeded','QuotaExceededError');
-            return window.__write.call(this,key,value)
-          };
-        });
+        if(id==='deal:bob:full'){
+          // Wait for earlier writes before failing the transaction itself.
+          await waitSave(s=>s.people.bob.deal?.work==='boat');
+          if(cloud)cloud.store.failWrites=true;
+          else await page.evaluate(()=>{
+            window.__write=Storage.prototype.setItem;
+            Storage.prototype.setItem=function(key,value){
+              if(key.startsWith('harborlight.alder.'))throw new DOMException('Quota exceeded','QuotaExceededError');
+              return window.__write.call(this,key,value)
+            };
+          });
+        }
         await action(id,timeout);
         if(id==='open'){
           if(!touch)await page.setViewportSize({width:800,height:450});
-          await page.waitForFunction(()=>JSON.parse(localStorage.getItem('harborlight.alder.v2.1')||'{}').visit?.observed,null,{timeout:90000});
-          const info=await page.evaluate(()=>{
+          const saved=await waitSave(s=>s.visit?.observed,90000);
+          const info=await page.evaluate(remark=>{
             const n=document.getElementById('nudge'),rect=n.getBoundingClientRect();
-            const saved=JSON.parse(localStorage.getItem('harborlight.alder.v2.1'));
             const clear=['#pad','#actions button','#header button','#almanac button'].every(sel=>
               [...document.querySelectorAll(sel)].every(el=>{
                 const r=el.getBoundingClientRect();
@@ -264,21 +269,25 @@ async function exercise(html,profile) {
               })
             );
             return {ok:!!rect.width&&!!rect.height&&rect.left>=0&&rect.right<=innerWidth&&rect.top>=0&&rect.bottom<=innerHeight&&
-              clear&&n.textContent.includes(saved.visit.remark),w:innerWidth,h:innerHeight,text:n.textContent}
-          });
+              clear&&n.textContent.includes(remark),w:innerWidth,h:innerHeight,text:n.textContent}
+          },saved.visit.remark);
           record('Visible reaction',info.ok,info.w+' × '+info.h+' · '+info.text);
           await page.screenshot({path:path.join(out,name+'-reaction.png')});
           if(!touch)await page.setViewportSize({width,height});
         }
         if(id==='deal:bob:full'){
-          record('Write failure',await hasText(/Unsaved progress/)&&await button('export').isVisible()&&!(await read()).ledger.length,
-            'Failed autosave must expose an export action without modifying the last good save');
+          await waitStatus(/Unsaved progress/);
+          const failure=cloud?cloud.store.failedWrites>0&&!await button('export').isVisible():await button('export').isVisible();
+          record('Write failure',failure&&!(await read()).ledger.length,
+            'Failed autosave warned the player and left the last good save unchanged');
           await action('close');
           await page.locator('#almanac .risk:visible').waitFor({timeout:5000});
           await action('clock');
           record('Save warning',await hasText(/Unsaved progress/)&&!await hasText(/Saved · Day/),'Calendar shows the latest failure');
-          await page.evaluate(()=>{Storage.prototype.setItem=window.__write;delete window.__write});
+          if(cloud)cloud.store.failWrites=false;
+          else await page.evaluate(()=>{Storage.prototype.setItem=window.__write;delete window.__write});
           await action('save');
+          await waitStatus(/Saved · Day/);
           record('Retry',await hasText(/Saved · Day/)&&!await hasText(/Unsaved progress/),'Restored storage acknowledges the retry');
         }
       };
@@ -287,6 +296,16 @@ async function exercise(html,profile) {
       phase='reload';
       await page.reload({waitUntil:'load'});
       await page.waitForFunction(()=>document.querySelector('#intro')?.hidden);
+      if(cloud){
+        await cloud.enter('load');
+        // Re-save the restored simulation. Reading the same untouched mock
+        // row twice would miss a bug in loading its contents into the game.
+        const previous=cloud.store.row;
+        await action('clock');await action('save');
+        await waitStatus(/Saved · Day/);
+        assert(cloud.store.row!==previous,'No cloud write after reloading');
+        await action('close');
+      }
       await action('journal');
       const restored=await read();
       const equal=part=>JSON.stringify(part(saved))===JSON.stringify(part(restored));
@@ -297,7 +316,7 @@ async function exercise(html,profile) {
       await mark('reload');
       if(hasDialogue){
         phase='short conversations';
-        await dialogue({page,profile,action,read,record,standalone,
+        await dialogue({page,profile,action,read,record,standalone,cloud,
           capture:label=>mark(label,result.dialogueShots),
           stage:label=>{phase='dialogue / '+label}});
       }

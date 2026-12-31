@@ -6,7 +6,7 @@ import {Texture} from 'three';
 import {RowGame} from '../World/quarry/play.js';
 import {WORKS} from '../World/quarry/content.js';
 import {mount,bindWorldActions,bindKeyboard} from '../World/quarry/desk.js';
-import {saveKey} from '../World/quarry/rules.js';
+
 
 const paint=new Proxy({createLinearGradient:()=>paint,createRadialGradient:()=>paint},{get:(o,k)=>o[k]??(()=>{})});
 class Stub extends EventTarget {
@@ -16,7 +16,7 @@ class Stub extends EventTarget {
   this.firstElementChild={children:[{},{},{}]};
  }
  get innerHTML(){return this.markup}
- querySelector(what){return this}
+ querySelector(what){return ['.savewarning','.save-status'].includes(what)?null:this}
  setAttribute(){}
  querySelectorAll(){return []}
  focus(){}
@@ -24,7 +24,22 @@ class Stub extends EventTarget {
  close(){this.open=false}
  getContext(){return paint}
 }
-const db=new Map(),load=()=>JSON.parse(db.get(saveKey));
+const db=new Map(),load=()=>JSON.parse(db.get('slot'));
+let failWrites=false;
+// Synchronous in-memory slot for deterministic movement tests. The cloud
+// suite separately exercises the async account and PostgREST adapter.
+function testSlot({play,notify}){
+ return {
+  active:true,busy:false,
+  start(){if(db.has('slot'))play(db.get('slot'),false)},
+  save(raw,manual){
+   if(!manual&&raw===db.get('slot'))return;
+   if(failWrites)return notify('Unsaved progress. Retry with Save now.','');
+   db.set('slot',raw);
+   notify('',manual?'Saved · Day '+load().day:'Autosaved')
+  }
+ }
+}
 function boot(){
  const ids={};
  const $=id=>ids[id]??=new Stub(id);
@@ -34,10 +49,10 @@ function boot(){
  });
  globalThis.window=Object.assign(new EventTarget(),{
   artPack:Object.fromEntries(Object.values(WORKS).map(w=>[w.asset,w.asset])),
-  localStorage:{getItem:k=>db.get(k)??null,setItem:(k,v)=>db.set(k,v)}
+
  });
  const g=new RowGame(Object.fromEntries(['bay','fruit','boat'].map(k=>[k,new Texture({src:WORKS[k].asset})])));
- const desk=mount(g);bindWorldActions(g,()=>{});bindKeyboard(g,()=>{});
+ const desk=mount(g,testSlot);bindWorldActions(g,()=>{});bindKeyboard(g,()=>{});
  const tick=(n=1)=>{for(let i=0;i<n;i++){g.update(.025);desk.tick(.025)}};
  const wait=(fn,label)=>{for(let i=0;i<1200&&!fn();i++)tick();assert(fn(),label)};
  const available=cmd=>($('folio').open?[$('folio')]:[$('actions'),$('almanac')]).some(el=>!el.hidden&&el.innerHTML.includes('data-career="'+cmd+'"'));
@@ -72,18 +87,17 @@ wait(()=>available('talk:bob'),'Bob must walk into gallery');
 click('talk:bob');wait(()=>available('ask:bob:need'),'player reaches Bob');
 click('ask:bob:need');click('recommend:bob');click('show:bob:boat');
 click('pitch:bob:boat:personal');
-const write=window.localStorage.setItem;
-window.localStorage.setItem=()=>{throw Error('quota exceeded')};
+failWrites=true;
 click('deal:bob:full');
-assert.match($('folio').innerHTML,/Unsaved progress/);assert(available('export'));
+assert.match($('folio').innerHTML,/Unsaved progress/);assert(!available('export')&&!available('import'));
 assert.equal(load().ledger.length,0);click('close');tick(400);
 assert.equal($('almanac').firstElementChild.children[2].textContent,'Unsaved');
-click('clock');assert(available('export'));assert.match($('folio').innerHTML,/Unsaved progress/);
+click('clock');assert(!available('export')&&!available('import'));assert.match($('folio').innerHTML,/Unsaved progress/);
 assert(!/Saved · Day/.test($('folio').innerHTML));
-window.localStorage.setItem=write;
+failWrites=false;
 click('save');assert.match($('folio').innerHTML,/Saved · Day/);click('close');
 assert.notEqual($('almanac').firstElementChild.children[2].textContent,'Unsaved');
-console.log('A failed autosave after a manual save showed a persistent warning and export option. Retrying saved the sale once.');
+console.log('A failed autosave after a manual save showed a persistent warning and no file controls. Retrying saved the sale once.');
 assert.equal(load().art.boat.owner,'bob');assert.equal(load().ledger.length,1);
 click('journal');assert(available('entry:bob'));click('close');
 click('clock');click('sleep');click('tomorrow');click('close');

@@ -1,10 +1,10 @@
 import {optedIn,setPreference,supportsLive,pendingLine} from './conversation-ui.js';
 import {beginConversation,prepareTurn} from './conversation.js';
-import {Career,storage} from './career.js';
-import {PEOPLE} from './content.js';
+import {Career} from './career.js';
+import {campaign} from './cloud.js';
 import {firstName} from './foundation.js';
-import {Journal,btn,esc,choosePage,buttons,panel,primary} from './book.js';
-import {days,time,dollars,LOCATIONS} from './rules.js';
+import {Journal,btn,esc,choosePage} from './book.js';
+import {days,time,dollars} from './rules.js';
 import {Town} from './town.js';
 import {keepsake} from './keepsakes.js';
 
@@ -73,12 +73,25 @@ function bindPortfolio(folio,start){
  },{passive:false});
  return move
 }
-export function mount(game){
- const folio=$('folio'),actions=$('actions'),almanac=$('almanac'),nudge=$('nudge'),file=$('restore');
- const sim=new Career(seed()),book=new Journal(sim),vault=storage(sim,()=>window.localStorage);
- let saveIssue=vault.load(),status=saveIssue,dirty=true,clock=0,saveIn=10,view,route='',page=null,
-  lastHUD='',lastTime='',lastHint='',message='',fade=0,paused=false,queuedFile=null;
- if(sim.s.location)game.load(sim.s.location);
+export function mount(game,makeCampaign=campaign){
+ const folio=$('folio'),actions=$('actions'),almanac=$('almanac'),nudge=$('nudge');
+ const sim=new Career(seed()),book=new Journal(sim);
+ let saveIssue='',status='',dirty=true,clock=0,saveIn=15,view,route='',page=null,
+  lastHUD='',lastTime='',lastHint='',message='',fade=0,paused=false;
+ const cloud=makeCampaign({
+  show:next=>display(next,'cloud'),
+  play(raw,fresh){
+   town.cancel();sim.restore(raw);clock=0;paused=false;game.load(sim.s.location);
+   lastTime=lastHint='';dismiss();flash(fresh?'Welcome to Harborlight.':'Welcome back to Harborlight.')
+  },
+  notify(issue,detail){
+   saveIssue=issue;status=detail;lastTime='';
+   const warning=folio.querySelector('.savewarning');
+   if(warning){warning.hidden=!issue;warning.textContent=issue}
+   const saved=folio.querySelector('.save-status');
+   if(saved)saved.textContent=detail
+  }
+ });
  book.live=optedIn();
  let cancelLine=null;
  const abortReply=()=>{if(cancelLine)cancelLine();cancelLine=null};
@@ -95,21 +108,13 @@ export function mount(game){
   message=msg;fade=seconds
  }
  function save(manual=false){
-  sim.s.location=game.place;
-  const ok=vault.save(manual);
-  if(!ok){
-   if(!saveIssue)saveIssue='Unsaved progress. Export a copy before closing the game.';
-   status=saveIssue
-  }else{
-   if(saveIssue)status='';
-   saveIssue='';
-   if(manual)status='Saved · Day '+sim.s.day+' at '+time(sim.s.minute)
-  }
-  saveIn=15;return ok
+  if(!cloud.active)return;
+  sim.s.location=game.place;saveIn=15;
+  return cloud.save(sim.snapshot(),manual)
  }
-
  const touch=()=>{dirty=true;lastHUD='';save()};
  function dismiss(){
+  if(!cloud.active||cloud.busy)return;
   abortReply();
   if(folio.open)folio.close();
   document.body.classList.remove('inbook');
@@ -124,23 +129,24 @@ export function mount(game){
   game.beforeAction();
   game.keys.clear();game.stick=null;
   if(!game.crossing&&!game.entry)game.stop();
-  touch();
+  if(to!=='cloud')touch();
   const calendar=['clock','speed','wait'].includes(to.split(':')[0]);
-  page=calendar?book.clock(saveIssue?'Save now retries local storage.':status):next;route=to;
-  const warning=saveIssue?'<div class="savewarning" role="alert">'+esc(saveIssue)+
-    (calendar?'':btn('export','Export save'))+'</div>':'';
+  page=calendar?book.clock(status):next;route=to;
+  const warning='<div class="savewarning" role="alert"'+(saveIssue?'':' hidden')+'>'+esc(saveIssue)+'</div>';
   town.setSpeaking(page.speaker||null);
   folio.className=page.style;
-  folio.innerHTML='<div class="top">'+(page.back?btn(page.back,'←','prev'):'')+
-   '<div><b>'+esc(page.eyebrow)+'</b><h2>'+esc(page.title)+'</h2></div>'+btn('close','×','quit')+
+  folio.setAttribute('aria-label',page.title);
+  folio.innerHTML=page.style==='title-screen'?page.body:
+   '<div class="top">'+(page.back?btn(page.back,'←','prev'):'')+
+   '<div><b>'+esc(page.eyebrow)+'</b><h2>'+esc(page.title)+'</h2></div>'+(to==='cloud'?'':btn('close','×','quit'))+
    '</div><div class="body">'+warning+page.body+'</div>';
-  folio.querySelector('.quit').setAttribute('aria-label','Close');
+  folio.querySelector('.quit')?.setAttribute('aria-label','Close');
   folio.querySelector('.prev')?.setAttribute('aria-label','Back');
   for(const img of folio.querySelectorAll('[data-art]'))img.src=window.artPack[img.dataset.art];
   document.body.classList.add('inbook');
   if(!folio.open)folio.showModal();
   if(page.style==='portfolio')page.move=bindPortfolio(folio,page.start);
-  folio.querySelector('.quit').focus({preventScroll:true});
+  (folio.querySelector('#cloudEmail,#cloudCode')||folio.querySelector('.quit')||folio.querySelector('button:not(:disabled)')||folio).focus({preventScroll:true});
  }
  function walk(target){
   game.beforeAction();
@@ -171,8 +177,15 @@ export function mount(game){
  function navigate(to){
   const [act,x,y,z,who]=to.split(':'),s=sim.s;
   book.present=town.arrived?s.visit?.id:null;
+  if(cloud.busy)return;
   if(act==='close'){dismiss();return}
   if(cancelLine)return;
+  if(['cloud','new','load','slot','menu'].includes(act)){
+   const field=x==='send'&&$('cloudEmail')||x==='verify'&&$('cloudCode');
+   if(field&&!field.reportValidity())return;
+   return cloud.handle(to,field?field.value.trim():'')
+  }
+  if(!cloud.active)return;
   if(act==='voice'){
    if(!supportsLive()||page?.speaker!==x)return;
    const draft=$('replyText')?.value;
@@ -217,33 +230,10 @@ export function mount(game){
   }
   if(act==='pause'){paused=!paused;flash(paused?'Time paused · Space resumes':'Clock running');return}
   if(act==='save'){save(true);return navigate('clock')}
-  if(act==='export'){
-   const link=document.createElement('a');
-   link.href=URL.createObjectURL(new Blob([sim.snapshot()],{type:'application/json'}));
-   link.download='Harborlight-day-'+s.day+'.json';link.click();
-   setTimeout(()=>URL.revokeObjectURL(link.href),8000);return
-  }
-  if(act==='import'){file.value='';file.click();return}
-  if(act==='confirmNew'||act==='confirmLoad'){
-   const raw=act==='confirmNew'?new Career(seed()).snapshot():queuedFile;
-   if(!raw)return;
-   town.cancel();sim.restore(raw);queuedFile=null;clock=0;paused=false;game.load(sim.s.location);
-   save(true);dismiss();flash(act==='confirmNew'?'A fresh start in Alder Cove.':'Welcome back to Harborlight.');return
-  }
   if(act==='zoom'||act==='view'||act==='show'||act==='inspect')sim.notice='';
   if(act==='tomorrow'){clock=0;paused=false}
   display(choosePage(book,to,{status,waitForArrival,items:town.here(),price:$('price')?.value}),to);
  }
- file.addEventListener('change',async()=>{
-  const f=file.files?.[0];if(!f)return;
-  try{
-   if(f.size>12*1024*1024)throw Error('Oversize file');
-   const raw=await f.text(),next=new Career().restore(raw);
-   queuedFile=raw;
-   display(panel('Restore day '+next.s.day+'?', '<p>Replace your local game with this save at '+dollars(next.s.cash)+'?</p>'+
-    buttons(btn('export','Export current game'),primary('confirmLoad','Restore save')),'clock'),'restore');
-  }catch{display(panel('Could not restore','<p>Choose an intact Harborlight save. Your current game is unchanged.</p>','clock'),'restore')}
- });
  almanac.innerHTML=btn('clock','<span></span><strong></strong><span></span>');
  const clockButton=almanac.firstElementChild;
  clockButton.title='Calendar, speed, ledger and saves (T)';
@@ -260,7 +250,7 @@ export function mount(game){
    clockButton.children[2].textContent=saveIssue?'Unsaved':s.open?'Open':'';
    clockButton.children[2].className=saveIssue?'risk':'';
    clockButton.children[2].hidden=!s.open&&!saveIssue;
-   clockButton.title=saveIssue?'Unsaved · Open the clock to export a copy':'Calendar, speed, ledger and saves (T)';
+   clockButton.title=saveIssue?'Unsaved · Open the clock to retry':'Calendar, speed, ledger and saves (T)';
   }
   const call=indoor&&v&&town.arrived?'talk:'+v.id:null;
   const nearby=near&&(!game.near()||game.near().id==='steps')&&!game.atDoor()&&!town.pending;
@@ -298,14 +288,18 @@ export function mount(game){
   if(button.dataset.career==='near')walk(town.near());
   else navigate(button.dataset.career)
  });
- folio.addEventListener('cancel',e=>{e.preventDefault();dismiss()});
+ function escape(){
+  if(route==='cloud'){if(page.back)navigate(page.back);return}
+  dismiss()
+ }
+ folio.addEventListener('cancel',e=>{e.preventDefault();escape()});
  window.addEventListener('keydown',e=>{
   if(e.ctrlKey||e.altKey||e.metaKey)return;
   const k=e.key.toLowerCase();
   if(folio.open){
    e.stopImmediatePropagation();
    if(e.isComposing||e.keyCode===229)return;
-   if(k==='escape'){e.preventDefault();dismiss()}
+   if(k==='escape'){e.preventDefault();escape()}
    else if(page?.move&&(k==='arrowleft'||k==='arrowright')){
     e.preventDefault();if(!e.repeat)page.move(k==='arrowleft'?-1:1)
    }
@@ -322,6 +316,9 @@ export function mount(game){
    }
    else if(k==='backspace'&&e.target.tagName!=='INPUT'&&page?.back){e.preventDefault();navigate(page.back)}
    else if(k==='enter'&&e.target.id==='price'){e.preventDefault();navigate('setprice:'+route.split(':')[1])}
+   else if(k==='enter'&&['cloudEmail','cloudCode'].includes(e.target.id)){
+    e.preventDefault();if(!e.repeat)navigate(e.target.id==='cloudEmail'?'cloud:send':'cloud:verify')
+   }
    return
   }
   if(e.target.tagName==='BUTTON'&&['enter',' '].includes(k))return;
@@ -337,11 +334,13 @@ export function mount(game){
  for(const el of [$('pad'),$('header'),$('bar'),$('foot')])el.addEventListener('pointerdown',()=>town.cancel());
  document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
  window.addEventListener('pagehide',()=>{if(cancelLine)dismiss();else save()});
+ cloud.start();
  return {
   town,walk,syncHud:hud,
   blocked:()=>folio.open,
   tick(dt){
    const s=sim.s;
+   if(!cloud.active){hud();return}
    if(s.location!==game.place){s.location=game.place;touch()}
    const active=!game.paused&&!game.wide&&!folio.open&&!document.hidden;
    if(active){

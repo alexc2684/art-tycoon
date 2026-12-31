@@ -177,8 +177,10 @@ assert(game.s.opportunities.some(o=>o.kind==='referral'&&o.status==='completed')
 close();action('journal');action('journal:town');action('entry:andy');assert.match(text(),/At the Foot of the Quarry/);
 close();action('clock');action('speed:0.5');assert.equal(game.s.speed,.5);action('speed:3');action('speed:1');
 const time=game.s.minute;action('wait');assert.equal(game.s.minute,time+60);
-const beforeReset=game.snapshot();
-action('new');back();assert.equal(game.snapshot(),beforeReset,'Cancelling a new game changed progress');close();checkpoint();
+const beforeClose=game.snapshot();
+for(const cmd of ['save','load','menu'])assert(buttons().includes(cmd));
+for(const cmd of ['new','export','import','cloud'])assert(!buttons().includes(cmd));
+close();assert.equal(game.snapshot(),beforeClose,'Closing the calendar changed progress');checkpoint();
 // Check every scheduled person using only commands actually returned by
 // Here today. Navigation tests also cover each stop in the physical scene.
 const all=[...ARTISTS,...COLLECTORS],tested=new Set();

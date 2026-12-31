@@ -14,7 +14,7 @@ npm --prefix sandboxes/bob ci
 
 The root lockfile includes the native canvas package for CPU and browser evidence. Keep npm optional dependencies enabled.
 
-The full browser check needs a sandboxed Chromium with WebGL 2 compatible with the installed Playwright Core. Supply a matching local browser in Playwright's cache or set `CHROMIUM_PATH` to its executable. The harness does not install browsers or disable sandboxing. It serves the exact built bytes through an intercepted offline browser origin in a fresh context. Real storage and page reloads work without a server or network access.
+The full browser check needs a sandboxed Chromium with WebGL 2 compatible with the installed Playwright Core. Supply a matching local browser in Playwright's cache or set `CHROMIUM_PATH` to its executable. The harness does not install browsers or disable sandboxing. It serves the exact built bytes through an intercepted offline browser origin in a fresh context. A browser fixture intercepts Supabase email and database requests. The bundled client manages its own session across reloads. No account or network access is needed.
 
 ## Check a build
 
@@ -28,6 +28,7 @@ npm run status
 - `npm test` checks the quality controller, review rules and generated WebGL test scripts.
 - `npm run preview` runs the build, game rules, simulation and CPU images. It skips the browser. A passing preview provides no release approval.
 - `npm run check` adds the mandatory browser pass. A successful one-shot run reports `checked`. It has no independent creative review.
+- `node harness/cloud-save.cjs` builds a test-only page with a mock project URL, exercises the cloud menu on desktop and touch, and checks cross-device progress, replacement, retry and sign-out. Pass an HTML file to test an existing configured build with the same intercepted services.
 - `node harness/artist-portfolio.cjs` checks all four introductions, the art, browsing controls and return to conversation on desktop and touch after building Gallery Row. The optional `--on-demand` mode renders the 3D scene for captures on slow machines. Use the full browser check for continuous WebGL rendering and frame pacing.
 - `node harness/map-transition.cjs` checks the first map hit targets after walking and resetting, then checks the settled map and the return to walk. It runs three times per layout. Pass a standalone HTML path to test another build. After publishing, pass `--production` followed by the release HTML path to require a byte match with the public game and check all five destinations, including The Copper Harp.
 - `python3 harness/mutations.py sandboxes/gallery-row` verifies that five deliberate gameplay defects trigger their intended failures in disposable copies.
@@ -52,7 +53,7 @@ Open `.quality/runs/ID/index.html` to compare rounds. Each run records its brief
 | `browser/career.jpg` | 12 page captures spanning conversation, inspection, offer, journal, morning and reload |
 | `browser/result.json` | Browser availability, control fit, runtime errors, audio and 90 frame intervals per viewport |
 
-The browser suite also simulates a local quota failure on the first sale in an isolated context, checks for an unsaved warning and export option, then retries and reloads. The frame-time limits are 34 ms median, 51 ms at the 95th percentile and 150 ms maximum. CPU captures test camera geometry and visibility. Only the browser exercises WebGL, real playback, rendered controls and storage across a reload. Touch emulation and a short performance sample still need follow-up on target hardware. Run human playtests against the design brief before distributing a build.
+The browser suite also simulates a failed cloud write on the first sale in an isolated context, checks for a persistent warning, retries and reloads the saved game. The frame-time limits are 34 ms median, 51 ms at the 95th percentile and 150 ms maximum. CPU captures test camera geometry and visibility. Only the browser exercises WebGL, real playback, rendered controls and storage across a reload. Touch emulation and a short performance sample still need follow-up on target hardware. Run human playtests against the design brief before distributing a build.
 
 ## Review and revision
 

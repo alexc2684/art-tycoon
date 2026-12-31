@@ -18,7 +18,8 @@ function createServer(dialogueHandler=handler) {
     }
     res.writeHead(200,{
       'content-type':'text/html; charset=utf-8','cache-control':'no-store',
-      'content-security-policy':"connect-src 'self' data: blob:; frame-ancestors 'none'; base-uri 'none'; object-src 'none'",
+      // The HTML's additional policy restricts cloud connections to the configured project.
+      'content-security-policy':"connect-src 'self' data: blob: https://*.supabase.co; frame-ancestors 'none'; base-uri 'none'; object-src 'none'",
       'x-content-type-options':'nosniff','referrer-policy':'no-referrer'
     });
     res.end(req.method==='GET'?html:undefined);

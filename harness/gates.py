@@ -67,11 +67,17 @@ def has_dialogue(game):
 
 def career_package(html, game):
     # A disconnected simulation can pass every Node test. Require the actual
-    # bundled UI, private save key and exact artwork bytes in the playable page.
-    tokens=('harborlight.alder.v2.1','data-career','folio','almanac','actions','nudge')
+    # bundled UI, save controls and exact artwork bytes in the playable page.
+    tokens=('data-career','folio','almanac','actions','nudge')
+    if (game/'World/quarry/cloud.js').is_file():
+        tokens+=('data-cloud="required"','gallery_saves','slot:','New Game','Load Game','cloud:verify')
+        removed=('id="restore"','Load file','Save to cloud','Load from cloud')
+        yield 'Cloud-only saves',not any(t in html for t in removed),'No file controls or separate cloud import/export'
+    else:
+        tokens+=('harborlight.alder.v2.1',)
     missing=[word for word in tokens if word not in html]
     linked=not missing and '/*CAREER*/' not in html
-    yield 'Career integration',linked,'Career UI and save key present' if linked else 'Missing or unresolved '+', '.join(missing)
+    yield 'Career integration',linked,'Career UI and save controls present' if linked else 'Missing or unresolved '+', '.join(missing)
     if has_dialogue(game):
         tokens=('harborlight.dialogue.live','/api/dialogue','data-reply','replyText','replySend','voiceMode','data-turns')
         missing=[word for word in tokens if word not in html]
@@ -103,6 +109,10 @@ def game_suites(game):
         filename=name+'.mjs'
         if career or (game/'QA'/filename).exists():
             yield name,filename,title
+    if (game/'World/quarry/cloud.js').is_file():
+        yield 'cloud','cloud.mjs','Account and save conflict handling with mock storage'
+    if (game/'World/quarry/collections.js').is_file():
+        yield 'collections','collections.mjs','Collector stories, gifts and reloads'
     dialogue = has_dialogue(game)
     for name,filename,title in [('intent','intent.mjs','Dialogue routing and character voices'),
                                 ('service','service.cjs','Dialogue service and quotas with mock providers'),
@@ -145,6 +155,11 @@ def evaluate(game, folder, offline, baseline=None):
     def invoke(label,args,timeout=60):
         log = folder/(label+'.log')
         try:
+            build_env = env
+            if label in ('build','repeat') and (game/'World/quarry/cloud.js').is_file():
+                # Only the isolated test build uses the intercepted Supabase fixture.
+                build_env = dict(env, SUPABASE_URL='https://gallery-test.supabase.co',
+                                 SUPABASE_PUBLISHABLE_KEY='sb_publishable_mock_only_for_gallery_row_tests')
             with log.open('w') as out:
                 # Preload the guard even when checking a snapshot made before
                 # mock-only QA. The browser uses isolated contexts and routes.
@@ -155,7 +170,7 @@ def evaluate(game, folder, offline, baseline=None):
                         preload = SOURCE/'QA/mock-only.cjs'
                     guard = ['--require', str(preload.resolve())]
                 r = subprocess.run(['node',*guard,*map(str,args)],cwd=game,stdout=out,stderr=subprocess.STDOUT,
-                                   env=env,timeout=timeout,stdin=subprocess.DEVNULL)
+                                   env=build_env,timeout=timeout,stdin=subprocess.DEVNULL)
             msg = log.read_text(errors='replace').strip().replace(str(game),'game').replace(str(folder),'round')
             if any(s in msg for s in ("Cannot find package 'three'","Cannot find module 'esbuild'","Cannot find module '@napi-rs/canvas'",'Install the Node development headers','spawnSync clang++ ENOENT')):
                 unavailable.append(label)

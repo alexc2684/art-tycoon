@@ -318,12 +318,13 @@ export class Journal extends Book{
  clock(status){
   const s=this.s,rest=s.minute>=s.rules.night*60;
   return panel(date(s),'<div class="stamp">'+time(s.minute)+'</div>'+p((s.open?'Open · ':'Closed · ')+'Gallery hours '+time(s.rules.hours[0]*60)+' to '+time(s.rules.hours[1]*60)+'. Time pauses in menus and conversations.')+
+   label('Cloud saves')+'<small class="save-status" role="status">'+esc(status||'Autosave is on')+'</small>'+
+   buttons(primary('save','Save now'),btn('load','Load'))+
    receipt('Cash',dollars(s.cash))+receipt('Rent on day '+(Math.ceil(s.day/7)*7),dollars(s.rules.weeklyRent))+
    receipt('Local reputation',s.recognition<10?'New arrival':s.recognition<30?'Familiar face':s.recognition<60?'Well connected':'Town fixture')+
    label('Clock speed')+this.tabs([['speed:0.5','Half speed'],['speed:1','Normal'],['speed:3','Triple speed']],'speed:'+s.speed)+
    rows(!rest&&btn('wait','Wait one hour'),primary('sleep','Finish the day'),btn('ledger','View transactions'),btn('journal:post','Letters · '+s.unread+' unread'))+
-   label('Save & load')+small(status||'This browser saves your progress automatically. Export a copy to carry it to another browser.')+
-   buttons(btn('save','Save now'),btn('export','Export'),btn('import','Load file'))+buttons(btn('new','Start over')),'','narrow','Alder Cove · Calendar')
+   buttons(btn('menu','Main menu')),'','narrow','Alder Cove · Calendar')
  }
  ledger(){
   const s=this.s;
@@ -413,7 +414,6 @@ export function choosePage(book,route,options={}){
   const w=g.works[y];
   return panel(w.title,'<img class="zoom" data-art="'+esc(w.asset)+'" alt="'+esc(w.title)+'">',route.slice(5),'',PEOPLE[w.artist].name)
  }
- case 'new':return panel('Start a new gallery?',p('This replaces your current local game. Export a save first to keep this one.')+buttons(btn('export','Export a copy'),primary('confirmNew','Replace local game')),'clock');
  }
  return problem('That action is no longer available. Check your journal for the latest news.')
 }

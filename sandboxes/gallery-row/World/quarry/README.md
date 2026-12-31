@@ -1,8 +1,10 @@
 # Art Tycoon v2 · Gallery Row
 
-[Play Alder Cove](../../dist/Gallery-Row-3D.html) · [Game guide](../../../../IMPLEMENTATION.md) · [Character and artwork authoring](CATALOG.md) · [QA](../../../../harness/README.md)
+[Play Alder Cove](https://art-tycoon.vercel.app/) · [Game guide](../../../../IMPLEMENTATION.md) · [Character and artwork authoring](CATALOG.md) · [QA](../../../../harness/README.md)
 
-At Harborlight your grandmother left three framed originals and one more in storage. Enter the gallery, open the doors and watch where your visitors stop. Conversations pause time. Try a personal question before recommending a work. Press J to review what you know. The journal also holds requests, introductions and letters. The calendar can advance the day or export a copy of your save.
+Choose **New Game** to sign up by email and pick one of three cloud slots. **Load Game** opens your slots after sign-in or immediately with a remembered session.
+
+At Harborlight your grandmother left three framed originals and one more in storage. Enter the gallery, open the doors and watch where your visitors stop. Conversations pause time. Try a personal question before recommending a work. Press J to review what you know. The journal also holds requests, introductions and letters. The calendar lets you advance the day, save to your current cloud slot, load a different slot or return to the main menu.
 
 | Place | People you may meet | Things to try |
 | --- | --- | --- |

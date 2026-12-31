@@ -70,6 +70,8 @@
 #folio .receipt strong{white-space:nowrap;font-variant-numeric:tabular-nums}
 #folio .stamp{font:650 33px/1.2 var(--serif);color:var(--leaf);margin:9px 0 13px}
 #folio input{border:1px solid var(--line);border-radius:6px;background:#fffdf8;color:var(--ink);padding:12px;font:inherit;width:100%;user-select:text}
+#folio p strong{overflow-wrap:anywhere}
+#cloudCode{letter-spacing:.2em}
 #folio .notes{padding:0 0 0 19px;font-size:14px;line-height:1.5}
 #folio .notes li{margin-bottom:4px}#folio .notes li::marker{color:var(--red)}
 #folio .portrait{font:650 28px var(--serif);background:#c85a37;color:white;border-radius:100%;width:47px;height:47px;flex:none;display:grid;place-items:center}
@@ -256,4 +258,39 @@ body.inbook :is(#header,#foot,#pad,#actions,#almanac,#nudge){visibility:hidden}
  #folio.exchange .say{font-size:17px;margin:0 0 7px}
  #folio .reply-grid{gap:4px}
  #folio .reply-grid button{min-height:34px;padding:6px 9px}
+}
+
+/* Title screen and account pages share the gallery's type and colors. */
+#folio.title-screen{margin:0;width:100%;height:100%;max-width:none;max-height:none;border-radius:0;box-shadow:none;background:linear-gradient(90deg,#092b28f7,#0b302de0 27%,#0e302c38 65%,transparent);color:var(--paper);align-items:flex-start;justify-content:center;overflow:auto}
+#folio.title-screen::backdrop{background:#082e2b14;backdrop-filter:none}
+.cover{width:min(41vw,540px);margin: auto 0 auto 6vw;padding:32px 0;text-align:center}
+.cover .sunrise{color:#ffda83;height:44px;width:112px;stroke-width:1.6}
+.town-name{display:block;margin:6px 0 10px;letter-spacing:.36em;text-indent:.36em;text-transform:uppercase;font-weight:700;color:#ffda83;font-size:clamp(12px,1.12vw,16px)}
+#folio .cover h2{font:600 clamp(48px,6.8vw,94px)/1.04 var(--serif);letter-spacing:-.064em;text-shadow:0 3px 12px #001f1e35}
+.start-options{width:min(100%,310px);margin:clamp(30px,6vh,64px) auto 0;display:grid;gap:12px}
+#folio .start-options button{color:var(--paper);background:#0d3431b8;border:1px solid #fff6dcb3;font-size:18px;min-height:56px;border-radius:9px}
+#folio .start-options .begin{background:#ffda83;color:#143931;border-color:#ffda83}
+#folio .start-options button:is(:hover,:focus-visible){background:var(--paper);color:var(--leaf)}
+#folio .cover .note{background:#102e29;color:var(--paper);margin:18px auto 0;max-width:330px;text-align:left}
+.signed{display:flex;align-items:center;justify-content:center;gap:10px;max-width:100%;margin:18px auto 0}
+#folio .signed small{color:var(--paper)}
+#folio .signed button{font-weight:500;color:#ffdc91;border:none;background:transparent;text-decoration:underline;padding:6px;flex:none}
+#folio .account{overflow-wrap:anywhere}
+#folio .rows .save-slot{justify-content:flex-start;gap:16px;background:#fffaf0;min-height:80px}
+.save-slot strong,.save-slot small{display:block}
+#folio .rows .save-slot:hover{background:var(--leaf);color:var(--paper)}
+.slot-index{display:grid;place-items:center;width:38px;height:42px;border:1px solid #c18843;border-radius:3px;color:#965323;background:#ffefc9;font:600 24px var(--serif);flex:none}
+@media(max-aspect-ratio:6/5){
+ #folio.title-screen{background:linear-gradient(0deg,#082927 0%,#0d3532eb 34%,#0c3531c9 54%,#1839321c 83%);align-items:center}
+ .cover{width:min(88vw,470px);margin:auto auto 0;padding:28px 0 max(11vh,env(safe-area-inset-bottom))}
+ #folio .cover h2{font-size:clamp(48px,15vw,80px)}
+ .start-options{margin-top:32px}
+}
+@media(max-height:520px){
+ .cover{padding:14px 0;width:min(45vw,360px)}
+ .cover .sunrise{height:26px}
+ #folio .cover h2{font-size:clamp(38px,6.5vw,56px)}
+ .start-options{margin-top:16px;gap:8px}
+ #folio .start-options button{font-size:16px;min-height:44px}
+ .signed{margin-top:6px}
 }
